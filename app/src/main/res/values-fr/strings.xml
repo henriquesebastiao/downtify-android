@@ -323,6 +323,11 @@
     <string name="settings_change_server">Changer de serveur</string>
     <string name="settings_open_web">Paramètres du serveur</string>
     <string name="settings_playback">Lecture</string>
+    <string name="settings_lyrics">Paroles</string>
+    <string name="settings_lyrics_translation">Traduire les paroles</string>
+    <string name="settings_lyrics_translation_body">Affiche une ligne traduite sous chaque ligne, sur l’appareil et hors ligne après le premier téléchargement</string>
+    <string name="settings_lyrics_language">Langue cible</string>
+    <string name="settings_lyrics_language_app">Langue de l’app</string>
     <string name="settings_normalize_volume">Normaliser le volume</string>
     <string name="settings_normalize_volume_hint">Lit les morceaux à un volume semblable d’après les mesures du serveur, dès le morceau suivant. Les morceaux sans mesure gardent leur volume d’origine.</string>
     <string name="settings_quality_wifi">Qualité de diffusion en Wi-Fi</string>
@@ -399,6 +404,10 @@
     <string name="player_lyrics_later">Paroles plus tard</string>
     <string name="player_lyrics_timing_reset">Réinitialiser la synchronisation</string>
     <string name="player_lyrics_offset">%1$s\u00A0s</string>
+    <string name="player_lyrics_translate">Traduire les paroles</string>
+    <string name="player_lyrics_translating">Traduction…</string>
+    <string name="player_lyrics_translation_failed">La traduction a échoué</string>
+    <string name="player_lyrics_translation_unavailable">Traduction indisponible pour cette langue</string>
     <string name="player_error_network">Impossible de joindre le serveur pour lire ce titre.</string>
     <string name="player_error_not_found">Ce titre n’est plus sur le serveur.</string>
     <string name="player_error_old_server">Le serveur est trop ancien pour la diffusion : mettez Downtify à jour sur le serveur.</string>

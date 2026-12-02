@@ -36,7 +36,7 @@ class SettingsScreenTest {
     @Test
     fun groupsTheSettings() {
         show()
-        listOf("Playback", "Downloads", "Appearance", "About", "Server").forEach {
+        listOf("Playback", "Lyrics", "Downloads", "Appearance", "About", "Server").forEach {
             compose.onNodeWithText(it).performScrollTo().assertExists()
         }
     }
@@ -203,5 +203,35 @@ class SettingsScreenTest {
         show(state = SettingsUiState(locationChange = OfflineLocationChange.Failed(Throwable("denied"))))
         compose.onNodeWithText("Could not move offline music. Check folder access and try again.")
             .performScrollTo().assertExists()
+    }
+
+    @Test
+    fun lyricsTranslationIsASwitch() {
+        var value: Boolean? = null
+        show(
+            actions = SettingsActions(
+                onLyricsTranslation = { value = it },
+                supportedTargetLanguages = listOf("es", "fr"),
+            ),
+        )
+        compose.onNodeWithText("Translate lyrics").performScrollTo().performClick()
+        assertEquals(true, value)
+    }
+
+    @Test
+    fun lyricsTargetLanguageOpensADialogWithAppLanguageAndSupportedLanguages() {
+        var language: String? = null
+        show(
+            state = SettingsUiState(
+                settings = UserSettings(lyricsTranslation = true, lyricsTargetLanguage = null),
+            ),
+            actions = SettingsActions(
+                onLyricsTargetLanguage = { language = it },
+                supportedTargetLanguages = listOf("es", "fr"),
+            ),
+        )
+        compose.onNodeWithText("Target language").performScrollTo().assertExists()
+        compose.onNodeWithText("App language").performScrollTo().performClick()
+        assertEquals(null, language)
     }
 }

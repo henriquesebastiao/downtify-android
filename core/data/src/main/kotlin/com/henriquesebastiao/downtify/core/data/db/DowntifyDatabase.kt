@@ -17,8 +17,9 @@ import androidx.room.TypeConverters
         OfflineFileEntity::class,
         PlaybackStateEntity::class,
         LyricsOffsetEntity::class,
+        LyricsTranslationEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     // Offline collections and lyrics offsets are the user's choices, not a copy of the server's:
     // migrate, never drop. 3 to 4 is MIGRATION_3_4, written by hand.
@@ -26,6 +27,7 @@ import androidx.room.TypeConverters
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
     ],
 )
 @TypeConverters(Converters::class)
@@ -38,4 +40,5 @@ abstract class DowntifyDatabase : RoomDatabase() {
     abstract fun offline(): OfflineDao
     abstract fun playback(): PlaybackStateDao
     abstract fun lyricsOffsets(): LyricsOffsetDao
+    abstract fun lyricsTranslations(): LyricsTranslationDao
 }

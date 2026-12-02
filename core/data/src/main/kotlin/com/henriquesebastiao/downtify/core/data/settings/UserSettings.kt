@@ -44,6 +44,10 @@ data class UserSettings(
     /** Persisted SAF tree for offline media, or null for Android/media/<package>. */
     val offlineDirectoryUri: String? = null,
     val readAhead: ReadAheadPolicy = ReadAheadPolicy(),
+    /** Show an on-device translation under each lyric line. */
+    val lyricsTranslation: Boolean = false,
+    /** BCP-47 target language, or null to follow the app's locale. */
+    val lyricsTargetLanguage: String? = null,
 ) {
     companion object {
         const val DEFAULT_OFFLINE_LIMIT = 8_000_000_000L

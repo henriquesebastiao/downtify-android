@@ -2,6 +2,8 @@ package com.henriquesebastiao.downtify.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.henriquesebastiao.downtify.core.data.lyrics.LyricsSettingsRepository
+import com.henriquesebastiao.downtify.core.data.lyrics.LyricsTranslator
 import com.henriquesebastiao.downtify.core.data.offline.OfflineLocationChange
 import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.data.session.ConnectionState
@@ -44,6 +46,8 @@ class SettingsViewModel @Inject constructor(
     private val server: ServerRepository,
     private val settings: SettingsRepository,
     private val offline: OfflineRepository,
+    private val lyricsSettings: LyricsSettingsRepository,
+    val translator: LyricsTranslator,
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -91,6 +95,8 @@ class SettingsViewModel @Inject constructor(
     fun setReadAhead(tracks: Int) = launch { settings.setReadAhead(tracks) }
     fun setStreamCacheMb(mb: Int) = launch { settings.setStreamCacheMb(mb) }
     fun setReadAheadMobile(enabled: Boolean) = launch { settings.setReadAheadMobile(enabled) }
+    fun setLyricsTranslation(value: Boolean) = launch { lyricsSettings.setLyricsTranslation(value) }
+    fun setLyricsTargetLanguage(value: String?) = launch { lyricsSettings.setLyricsTargetLanguage(value) }
     fun setClientCertificate(alias: String?) = launch {
         server.setClientCertificate(alias)
         server.refresh()

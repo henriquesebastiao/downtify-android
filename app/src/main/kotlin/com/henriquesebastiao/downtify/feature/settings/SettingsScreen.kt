@@ -40,6 +40,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -88,6 +89,7 @@ import com.henriquesebastiao.downtify.ui.common.GroupedList
 import com.henriquesebastiao.downtify.ui.common.GroupedRow
 import com.henriquesebastiao.downtify.ui.common.RowAction
 import com.henriquesebastiao.downtify.ui.common.chooseClientCertificate
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -124,6 +126,9 @@ fun SettingsRoute(
             onReadAhead = viewModel::setReadAhead,
             onStreamCacheMb = viewModel::setStreamCacheMb,
             onReadAheadMobile = viewModel::setReadAheadMobile,
+            onLyricsTranslation = viewModel::setLyricsTranslation,
+            onLyricsTargetLanguage = viewModel::setLyricsTargetLanguage,
+            supportedTargetLanguages = viewModel.translator.supportedTargetLanguages(),
             onSelectClientCertificate = {
                 chooseClientCertificate(
                     context = context,
@@ -162,6 +167,9 @@ data class SettingsActions(
     val onReadAhead: (Int) -> Unit = {},
     val onStreamCacheMb: (Int) -> Unit = {},
     val onReadAheadMobile: (Boolean) -> Unit = {},
+    val onLyricsTranslation: (Boolean) -> Unit = {},
+    val onLyricsTargetLanguage: (String?) -> Unit = {},
+    val supportedTargetLanguages: List<String> = emptyList(),
     val onSelectClientCertificate: () -> Unit = {},
     val onClearClientCertificate: () -> Unit = {},
     val onUnpair: () -> Unit = {},
@@ -175,6 +183,7 @@ private enum class SettingsDialog {
     OfflineLimit,
     ReadAhead,
     StreamCache,
+    LyricsLanguage,
     ClientCertificate,
     Unpair,
 }
@@ -207,6 +216,9 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: M
             GroupedList(playbackRows(state, actions) { dialog = it })
             Spacer(Modifier.height(Spacing.lg))
             GroupedList(bufferRows(state, actions) { dialog = it })
+
+            GroupTitle(stringResource(R.string.settings_lyrics))
+            GroupedList(lyricsRows(state, actions) { dialog = it })
 
             GroupTitle(stringResource(R.string.settings_downloads))
             GroupedList(downloadRows(state, actions) { dialog = it })
@@ -309,6 +321,13 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: M
         SettingsDialog.StreamCache -> CacheLimitDialog(
             state.settings.readAhead.cacheMb,
             actions.onStreamCacheMb,
+            onDismiss = { dialog = null },
+        )
+
+        SettingsDialog.LyricsLanguage -> LyricsLanguageDialog(
+            options = actions.supportedTargetLanguages,
+            selected = state.settings.lyricsTargetLanguage,
+            onSelect = actions.onLyricsTargetLanguage,
             onDismiss = { dialog = null },
         )
 
@@ -585,6 +604,64 @@ private fun bufferRows(
         action = RowAction.Toggle(state.settings.readAhead.mobile, actions.onReadAheadMobile),
     ),
 )
+
+@Composable
+private fun lyricsRows(
+    state: SettingsUiState,
+    actions: SettingsActions,
+    open: (SettingsDialog) -> Unit,
+): List<GroupedRow> = listOf(
+    GroupedRow(
+        title = stringResource(R.string.settings_lyrics_translation),
+        summary = stringResource(R.string.settings_lyrics_translation_body),
+        icon = DowntifyIcons.Language,
+        action = RowAction.Toggle(state.settings.lyricsTranslation, actions.onLyricsTranslation),
+    ),
+    GroupedRow(
+        title = stringResource(R.string.settings_lyrics_language),
+        summary = targetLanguageLabel(state.settings.lyricsTargetLanguage),
+        enabled = state.settings.lyricsTranslation,
+        action = RowAction.Click({ open(SettingsDialog.LyricsLanguage) }),
+    ),
+)
+
+@Composable
+private fun targetLanguageLabel(tag: String?): String = if (tag == null) {
+    stringResource(R.string.settings_lyrics_language_app)
+} else {
+    Locale.forLanguageTag(tag).getDisplayName(LocalLocale.current.platformLocale)
+        .replaceFirstChar { it.titlecase(LocalLocale.current.platformLocale) }
+}
+
+@Composable
+private fun LyricsLanguageDialog(
+    options: List<String>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val locale = LocalLocale.current.platformLocale
+    val choices = remember(options, locale) {
+        listOf(null) + options.sortedBy {
+            Locale.forLanguageTag(it).getDisplayName(locale).ifBlank { it }
+        }
+    }
+    ChoiceDialog(
+        title = stringResource(R.string.settings_lyrics_language),
+        options = choices,
+        selected = selected,
+        label = { tag ->
+            if (tag == null) {
+                stringResource(R.string.settings_lyrics_language_app)
+            } else {
+                Locale.forLanguageTag(tag).getDisplayName(locale)
+                    .replaceFirstChar { it.titlecase(locale) }
+            }
+        },
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
+}
 
 /** The cache size on a stepped slider (10 to 200 MB), the value over it; nothing is saved until Apply. */
 @Composable

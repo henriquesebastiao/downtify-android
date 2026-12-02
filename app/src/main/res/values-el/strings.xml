@@ -314,6 +314,11 @@
     <string name="settings_change_server">Αλλαγή διακομιστή</string>
     <string name="settings_open_web">Ρυθμίσεις διακομιστή</string>
     <string name="settings_playback">Αναπαραγωγή</string>
+    <string name="settings_lyrics">Στίχοι</string>
+    <string name="settings_lyrics_translation">Μετάφραση στίχων</string>
+    <string name="settings_lyrics_translation_body">Εμφάνιση μεταφρασμένου στίχου κάτω από κάθε γραμμή, εντός συσκευής και εκτός σύνδεσης μετά την πρώτη λήψη</string>
+    <string name="settings_lyrics_language">Γλώσσα στόχος</string>
+    <string name="settings_lyrics_language_app">Γλώσσα εφαρμογής</string>
     <string name="settings_normalize_volume">Κανονικοποίηση έντασης</string>
     <string name="settings_normalize_volume_hint">Παίζει τα τραγούδια σε παρόμοια ένταση με τις μετρήσεις του διακομιστή, από το επόμενο τραγούδι. Τα τραγούδια χωρίς μέτρηση κρατούν την αρχική τους ένταση.</string>
     <string name="settings_quality_wifi">Ποιότητα ροής μέσω Wi-Fi</string>
@@ -390,6 +395,10 @@
     <string name="player_lyrics_later">Στίχοι αργότερα</string>
     <string name="player_lyrics_timing_reset">Επαναφορά συγχρονισμού</string>
     <string name="player_lyrics_offset">%1$s\u00A0δ</string>
+    <string name="player_lyrics_translate">Μετάφραση στίχων</string>
+    <string name="player_lyrics_translating">Μετάφραση…</string>
+    <string name="player_lyrics_translation_failed">Η μετάφραση απέτυχε</string>
+    <string name="player_lyrics_translation_unavailable">Η μετάφραση δεν είναι διαθέσιμη για αυτή τη γλώσσα</string>
     <string name="player_error_network">Δεν είναι δυνατή η πρόσβαση στον διακομιστή για να παιχτεί αυτό το τραγούδι.</string>
     <string name="player_error_not_found">Αυτό το τραγούδι δεν υπάρχει πια στον διακομιστή.</string>
     <string name="player_error_old_server">Ο διακομιστής είναι πολύ παλιός για ροή — ενημέρωσε το Downtify στον διακομιστή.</string>
