@@ -9,8 +9,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.model.PodcastEpisode
 import com.henriquesebastiao.downtify.core.model.PodcastShow
+import com.henriquesebastiao.downtify.core.model.SearchResultShow
 import com.henriquesebastiao.downtify.ui.common.LoadError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -163,5 +165,119 @@ class PodcastsScreensTest {
             }
         }
         compose.onNodeWithContentDescription("The server is downloading it").assertIsDisplayed()
+    }
+
+    @Test
+    fun theHeaderAddsAPodcast() {
+        var added = false
+        compose.setContent {
+            DowntifyTheme {
+                PodcastsScreen(
+                    PodcastsUiState(loading = false, shows = listOf(show)),
+                    onBack = {},
+                    onShow = {},
+                    onRefresh = {},
+                    onAdd = { added = true },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Add podcast").performClick()
+        assertTrue(added)
+    }
+
+    @Test
+    fun aSearchResultCanBeSubscribed() {
+        var feed: String? = null
+        compose.setContent {
+            DowntifyTheme {
+                PodcastsScreen(
+                    PodcastsUiState(
+                        loading = false,
+                        addSheet = AddPodcastSheetState(
+                            visible = true,
+                            searchQuery = "Radiolab",
+                            searchResults = listOf(
+                                SearchResultShow(
+                                    name = "Radiolab",
+                                    author = "WNYC Studios",
+                                    feedUrl = "https://feeds.example.com/r.xml",
+                                    artworkUrl = "",
+                                ),
+                            ),
+                        ),
+                    ),
+                    onBack = {},
+                    onShow = {},
+                    onRefresh = {},
+                    onSubscribe = { feed = it.feedUrl },
+                )
+            }
+        }
+        compose.onNodeWithText("Subscribe").performClick()
+        assertEquals("https://feeds.example.com/r.xml", feed)
+    }
+
+    @Test
+    fun subscribingWithoutAWebSessionAsksToSignIn() {
+        compose.setContent {
+            DowntifyTheme {
+                PodcastsScreen(
+                    PodcastsUiState(
+                        loading = false,
+                        addSheet = AddPodcastSheetState(visible = true, signInVisible = true),
+                        deviceUsername = "maria",
+                    ),
+                    onBack = {},
+                    onShow = {},
+                    onRefresh = {},
+                )
+            }
+        }
+        compose
+            .onNodeWithText("Subscribing needs your Downtify account password once to get a web session.")
+            .assertIsDisplayed()
+        compose.onNodeWithText("maria").assertIsDisplayed()
+    }
+
+    @Test
+    fun aShowCanBeUnsubscribedKeepingItsDownloads() {
+        var keepFiles: Boolean? = null
+        compose.setContent {
+            DowntifyTheme {
+                ShowScreen(
+                    ShowUiState(loading = false, show = show),
+                    onBack = {},
+                    onRefresh = {},
+                    actions = EpisodeActions(),
+                    onUnsubscribe = { keepFiles = it },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Options for Radiolab").performClick()
+        compose.onNodeWithText("Unsubscribe").performClick()
+        compose.onNodeWithText("Keep downloaded episodes").assertIsDisplayed()
+        compose.onNodeWithText("Unsubscribe").performClick()
+        assertEquals(true, keepFiles)
+    }
+
+    @Test
+    fun aSubscriptionCanBeEdited() {
+        var edited: Triple<Int?, Int?, Boolean?>? = null
+        compose.setContent {
+            DowntifyTheme {
+                ShowScreen(
+                    ShowUiState(loading = false, show = show),
+                    onBack = {},
+                    onRefresh = {},
+                    actions = EpisodeActions(),
+                    onEdit = { retention, interval, enabled -> edited = Triple(retention, interval, enabled) },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Options for Radiolab").performClick()
+        compose.onNodeWithText("Edit subscription").performClick()
+        compose.onNodeWithText("Keep episodes").assertIsDisplayed()
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(Triple(0, 720, true), edited)
     }
 }

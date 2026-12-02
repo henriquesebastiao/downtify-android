@@ -25,9 +25,9 @@ Deleting library files stays out: the contract answers `403` for devices, so the
 
 The web UI's album search exists in the server's code (`api.py`, `search_albums_endpoint`) and the reference only mentions it in passing (`search_albums` preference). The app uses it for the albums under "Not in your library yet". It answers `[]` when the user turned album search off, which the app shows as "no albums". Worth a section in the reference, with the album summary's fields.
 
-### A paired phone can't subscribe to a podcast
+### Podcast writes need the web session, not the device token
 
-`POST /api/podcasts/subscribe`, `PATCH`/`DELETE /api/podcasts/shows/{id}` and `DELETE /api/podcasts/episodes/{id}` are admin-only (`auth.py`, the `ADMIN` rules for `/api/podcasts/`), and a device is never an admin, even when the account it belongs to is. So the app can list shows and episodes, play, download an episode on demand and save progress, but not add or remove a show or an episode's file. Letting a device act for an admin account (or a per-account "may manage podcasts" switch) would let the app subscribe from a pasted feed or Spotify link, as the web page does.
+`POST /api/podcasts/subscribe`, `PATCH`/`DELETE /api/podcasts/shows/{id}` and `DELETE /api/podcasts/episodes/{id}` need a signed-in browser session — any account, not a device token (`auth.py`'s `USER` rules for `/api/podcasts/`; a device token is always client scope, even for an admin account). Reads (shows, episodes, search, resolve, downloads, playback progress) work with the device token. For writes the app signs in through `POST /api/auth/login` with the account password, keeps the returned `downtify_session` cookie encrypted on the phone, and sends the cookie (with `Origin`) instead of a Bearer token — the same session the web page uses. It does not ask for or use admin endpoints. The cost is a password entry per session; a device-scoped "may manage podcasts" permission, or an account-level switch, would remove that. `DELETE /api/podcasts/episodes/{id}` (remove a downloaded file) stays out: the app still leaves downloads to the server's retention rules.
 
 ## Nice to have
 

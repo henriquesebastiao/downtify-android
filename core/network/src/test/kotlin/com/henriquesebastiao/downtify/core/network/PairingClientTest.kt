@@ -12,7 +12,7 @@ import org.junit.Test
 
 class PairingClientTest {
     private val server = MockWebServer()
-    private val client = PairingClient(ApiFactory(OkHttpClient()))
+    private val client = PairingClient(ApiFactory(OkHttpClient(), OkHttpClient()))
 
     @Before
     fun setUp() = server.start()

@@ -10,6 +10,13 @@ data class PodcastShow(
     val artworkUrl: String,
     val episodeCount: Int,
     val downloadedCount: Int,
+    /** The feed URL the show was subscribed with; blank on older servers. */
+    val feedUrl: String = "",
+    val sourceUrl: String = "",
+    /** 0 means keep every episode. */
+    val retention: Int = 0,
+    val intervalMinutes: Int = 720,
+    val enabled: Boolean = true,
 )
 
 /** One episode of a show, with what the server knows of this user's progress in it. */
@@ -91,6 +98,33 @@ object EpisodeIds {
 
     private fun encodeSegment(value: String): String = java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }
+
+/** A show from a podcast search (`GET /api/podcasts/search`). */
+data class SearchResultShow(val name: String, val author: String, val feedUrl: String, val artworkUrl: String)
+
+/** A show previewed from a pasted link (`POST /api/podcasts/resolve`). */
+data class ResolvedShow(
+    val name: String,
+    val author: String,
+    val description: String,
+    val artworkUrl: String,
+    val feedUrl: String,
+    val sourceUrl: String,
+    val episodes: List<ResolvedEpisode>,
+    val matchedEpisodeGuid: String?,
+    val alreadySubscribed: Boolean,
+)
+
+/** One episode in a resolved show preview. */
+data class ResolvedEpisode(
+    val title: String,
+    val description: String,
+    /** ISO 8601, or blank. */
+    val publishedAt: String,
+    val durationSeconds: Int,
+    val seasonNumber: Int?,
+    val episodeNumber: Int?,
+)
 
 /** The speeds an episode can play at, and the step from one to the next. */
 object PlaybackSpeeds {

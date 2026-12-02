@@ -19,6 +19,8 @@ import com.henriquesebastiao.downtify.core.network.dto.PlaylistDto
 import com.henriquesebastiao.downtify.core.network.dto.PodcastEpisodeDto
 import com.henriquesebastiao.downtify.core.network.dto.PodcastEpisodesDto
 import com.henriquesebastiao.downtify.core.network.dto.PodcastPlaybackRequest
+import com.henriquesebastiao.downtify.core.network.dto.PodcastResolveResultDto
+import com.henriquesebastiao.downtify.core.network.dto.PodcastSearchResultsDto
 import com.henriquesebastiao.downtify.core.network.dto.PodcastShowDto
 import com.henriquesebastiao.downtify.core.network.dto.PrefetchRequestDto
 import com.henriquesebastiao.downtify.core.network.dto.ServerInfoDto
@@ -72,6 +74,14 @@ interface WebApi {
 
     @GET("api/podcasts/shows/{id}/episodes")
     suspend fun podcastEpisodes(@Path("id") showId: Long): PodcastEpisodesDto
+
+    /** Searches iTunes for shows matching [query]. Device-callable. */
+    @GET("api/podcasts/search")
+    suspend fun searchPodcasts(@Query("q") query: String): PodcastSearchResultsDto
+
+    /** Previews a feed or Spotify link before subscribing. Device-callable. */
+    @POST("api/podcasts/resolve")
+    suspend fun resolvePodcast(@Body body: Map<String, String>): PodcastResolveResultDto
 
     /** Blocks until the server has the file: use a patient client. */
     @POST("api/podcasts/episodes/{id}/download")

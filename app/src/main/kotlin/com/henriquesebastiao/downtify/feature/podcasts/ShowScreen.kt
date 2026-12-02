@@ -13,21 +13,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.henriquesebastiao.downtify.R
 import com.henriquesebastiao.downtify.core.designsystem.component.Artwork
 import com.henriquesebastiao.downtify.core.designsystem.component.ArtworkTone
+import com.henriquesebastiao.downtify.core.designsystem.component.ChoiceGroup
 import com.henriquesebastiao.downtify.core.designsystem.component.CircleButton
 import com.henriquesebastiao.downtify.core.designsystem.component.DowntifyIcons
 import com.henriquesebastiao.downtify.core.designsystem.component.EmptyState
@@ -72,12 +79,22 @@ fun ShowRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: Show
     val resources = LocalContext.current.resources
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
-            snackbar.showSnackbar(
-                when (message) {
-                    is ShowMessage.DownloadFailed -> resources.getString(R.string.show_download_failed, message.title)
-                    ShowMessage.Unreachable -> resources.getString(R.string.load_error_unreachable)
-                },
-            )
+            when (message) {
+                is ShowMessage.DownloadFailed -> snackbar.showSnackbar(
+                    resources.getString(R.string.show_download_failed, message.title),
+                )
+
+                ShowMessage.Unreachable -> snackbar.showSnackbar(resources.getString(R.string.load_error_unreachable))
+
+                ShowMessage.Unsubscribed -> {
+                    snackbar.showSnackbar(resources.getString(R.string.podcasts_unsubscribe))
+                    onBack()
+                }
+
+                ShowMessage.Edited -> snackbar.showSnackbar(resources.getString(R.string.podcasts_action_save))
+
+                ShowMessage.ActionFailed -> snackbar.showSnackbar(resources.getString(R.string.load_error_failed))
+            }
         }
     }
     ShowScreen(
@@ -85,6 +102,11 @@ fun ShowRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: Show
         onBack = onBack,
         onRefresh = viewModel::refresh,
         actions = EpisodeActions(viewModel::play, viewModel::download, viewModel::setPlayed),
+        onUnsubscribe = viewModel::unsubscribe,
+        onEdit = viewModel::edit,
+        onSignIn = viewModel::signIn,
+        onDismissSignIn = viewModel::dismissSignIn,
+        onClearSignInError = viewModel::clearSignInError,
         snackbarHostState = snackbar,
         modifier = modifier,
     )
@@ -105,8 +127,15 @@ fun ShowScreen(
     onRefresh: () -> Unit,
     actions: EpisodeActions,
     modifier: Modifier = Modifier,
+    onUnsubscribe: (Boolean) -> Unit = {},
+    onEdit: (Int?, Int?, Boolean?) -> Unit = { _, _, _ -> },
+    onSignIn: (String, String) -> Unit = { _, _ -> },
+    onDismissSignIn: () -> Unit = {},
+    onClearSignInError: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    var showUnsubscribeDialog by remember { mutableStateOf(false) }
+    var showEditSheet by remember { mutableStateOf(false) }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
@@ -121,6 +150,15 @@ fun ShowScreen(
                         onBack,
                         Modifier.padding(start = Spacing.xs),
                     )
+                },
+                actions = {
+                    state.show?.let {
+                        SubscriptionMenu(
+                            showName = it.name,
+                            onEdit = { showEditSheet = true },
+                            onUnsubscribe = { showUnsubscribeDialog = true },
+                        )
+                    }
                 },
             )
         },
@@ -170,6 +208,184 @@ fun ShowScreen(
             }
         }
     }
+
+    if (showUnsubscribeDialog) {
+        UnsubscribeDialog(
+            show = state.show,
+            busy = state.actionBusy,
+            onDismiss = { showUnsubscribeDialog = false },
+            onConfirm = { keepFiles ->
+                showUnsubscribeDialog = false
+                onUnsubscribe(keepFiles)
+            },
+        )
+    }
+    if (showEditSheet && state.show != null) {
+        EditSubscriptionSheet(
+            show = state.show,
+            busy = state.actionBusy,
+            onDismiss = { showEditSheet = false },
+            onSave = { retention, intervalMinutes, enabled ->
+                showEditSheet = false
+                onEdit(retention, intervalMinutes, enabled)
+            },
+        )
+    }
+    if (state.signInVisible) {
+        AlertDialog(
+            onDismissRequest = onDismissSignIn,
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = onDismissSignIn) {
+                    Text(stringResource(R.string.podcasts_action_cancel))
+                }
+            },
+            text = {
+                PodcastSignInForm(
+                    initialUsername = state.deviceUsername,
+                    signingIn = state.signingIn,
+                    error = state.signInError,
+                    onSignIn = onSignIn,
+                    onErrorConsumed = onClearSignInError,
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun SubscriptionMenu(showName: String, onEdit: () -> Unit, onUnsubscribe: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        CircleButton(
+            DowntifyIcons.MoreVert,
+            stringResource(R.string.show_episode_options, showName),
+            { open = true },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.podcasts_edit_title)) },
+                onClick = {
+                    open = false
+                    onEdit()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.podcasts_unsubscribe)) },
+                onClick = {
+                    open = false
+                    onUnsubscribe()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnsubscribeDialog(
+    show: PodcastShow?,
+    busy: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (keepFiles: Boolean) -> Unit,
+) {
+    var keepFiles by remember { mutableStateOf(true) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.podcasts_unsubscribe_confirm_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(stringResource(R.string.podcasts_unsubscribe_confirm_body, show?.name.orEmpty()))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.podcasts_keep_downloaded), style = MaterialTheme.typography.bodyMedium)
+                    Switch(checked = keepFiles, onCheckedChange = { keepFiles = it })
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(keepFiles) }, enabled = !busy) {
+                Text(stringResource(R.string.podcasts_unsubscribe))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.podcasts_action_cancel)) }
+        },
+    )
+}
+
+private val retentionOptions = listOf(0, 1, 5, 10, 25)
+
+private val intervalOptions = listOf(60, 360, 720, 1440)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditSubscriptionSheet(
+    show: PodcastShow,
+    busy: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (retention: Int, intervalMinutes: Int, enabled: Boolean) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var retention by remember(show.id) { mutableStateOf(show.retention) }
+    var interval by remember(show.id) { mutableStateOf(show.intervalMinutes) }
+    var enabled by remember(show.id) { mutableStateOf(show.enabled) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Text(stringResource(R.string.podcasts_edit_title), style = MaterialTheme.typography.headlineSmallEmphasized)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.podcasts_edit_enabled), style = MaterialTheme.typography.bodyLarge)
+                Switch(checked = enabled, onCheckedChange = { enabled = it })
+            }
+            Text(stringResource(R.string.podcasts_edit_retention), style = MaterialTheme.typography.titleMedium)
+            ChoiceGroup(
+                options = retentionOptions,
+                selected = retention,
+                label = { retentionLabel(it) },
+                onSelect = { retention = it },
+            )
+            Text(stringResource(R.string.podcasts_edit_interval), style = MaterialTheme.typography.titleMedium)
+            ChoiceGroup(
+                options = intervalOptions,
+                selected = interval,
+                label = { intervalLabel(it) },
+                onSelect = { interval = it },
+            )
+            FilledTonalButton(
+                onClick = { onSave(retention, interval, enabled) },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.podcasts_action_save))
+            }
+        }
+    }
+}
+
+@Composable
+private fun retentionLabel(retention: Int): String = when (retention) {
+    0 -> stringResource(R.string.podcasts_edit_retention_all)
+    1 -> stringResource(R.string.podcasts_edit_retention_1)
+    5 -> stringResource(R.string.podcasts_edit_retention_5)
+    10 -> stringResource(R.string.podcasts_edit_retention_10)
+    else -> stringResource(R.string.podcasts_edit_retention_25)
+}
+
+@Composable
+private fun intervalLabel(minutes: Int): String = when (minutes) {
+    60 -> stringResource(R.string.podcasts_edit_interval_1h)
+    360 -> stringResource(R.string.podcasts_edit_interval_6h)
+    720 -> stringResource(R.string.podcasts_edit_interval_12h)
+    else -> stringResource(R.string.podcasts_edit_interval_1d)
 }
 
 @Composable

@@ -3,6 +3,7 @@ package com.henriquesebastiao.downtify.core.data.sync
 import com.henriquesebastiao.downtify.core.data.catalog.ServerQueueRepository
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.listens.ListenReporter
+import com.henriquesebastiao.downtify.core.data.podcasts.PodcastSubscriptionRepository
 import com.henriquesebastiao.downtify.core.data.session.ConnectionState
 import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
@@ -13,6 +14,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -28,6 +30,7 @@ class SyncCoordinatorTest {
     private val settings = mockk<SettingsRepository>(relaxed = true)
     private val live = mockk<LiveUpdatesClient>()
     private val queue = mockk<ServerQueueRepository>(relaxed = true)
+    private val podcasts = mockk<PodcastSubscriptionRepository>(relaxed = true)
     private val session = Session("http://localhost", "server", "Test", "device", "test-token")
 
     @Test
@@ -38,11 +41,25 @@ class SyncCoordinatorTest {
             emit(LiveEvent.Connected)
             awaitCancellation()
         }
-        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, backgroundScope)
+        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, podcasts, backgroundScope)
         backgroundScope.launch { coordinator.whilePaired(session) }
         runCurrent()
         coVerify(exactly = 1) { library.sync(false) }
         coVerify(exactly = 0) { library.sync(true) }
+    }
+
+    @Test
+    fun `a podcasts_changed socket event asks the podcasts screens to refresh`() = runTest {
+        coEvery { server.refresh() } returns ConnectionState.Connected
+        coEvery { library.sync(any()) } returns true
+        every { live.events(any(), any()) } returns flow {
+            emit(LiveEvent.PodcastsChanged)
+            awaitCancellation()
+        }
+        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, podcasts, backgroundScope)
+        backgroundScope.launch { coordinator.whilePaired(session) }
+        runCurrent()
+        verify(exactly = 1) { podcasts.signalRefresh() }
     }
 
     @Test
@@ -56,7 +73,7 @@ class SyncCoordinatorTest {
                 if (++connections > 1) awaitCancellation()
             }
         }
-        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, backgroundScope)
+        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, podcasts, backgroundScope)
         backgroundScope.launch { coordinator.whilePaired(session) }
         runCurrent()
         coVerify(exactly = 1) { library.sync(false) }
@@ -79,7 +96,7 @@ class SyncCoordinatorTest {
                 }
             }
         }
-        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, backgroundScope)
+        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, podcasts, backgroundScope)
         backgroundScope.launch { coordinator.whilePaired(session) }
         runCurrent()
         coVerify(exactly = 1) { library.sync(false) }
@@ -94,7 +111,7 @@ class SyncCoordinatorTest {
         coEvery { server.refresh() } returns ConnectionState.Connected
         coEvery { library.sync(any()) } coAnswers { awaitCancellation() }
         every { live.events(any(), any()) } returns flow { awaitCancellation() }
-        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, backgroundScope)
+        val coordinator = SyncCoordinator(server, library, listens, settings, live, queue, podcasts, backgroundScope)
         val job = backgroundScope.launch { coordinator.whilePaired(session) }
         runCurrent()
         job.cancel()

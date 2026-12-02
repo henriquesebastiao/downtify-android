@@ -263,6 +263,7 @@ class SearchViewModel @Inject constructor(
                 is ServerResult.Ok -> SearchMessage.Queued(title, count)
                 ServerResult.Unreachable -> SearchMessage.Unreachable
                 is ServerResult.Failed -> SearchMessage.RequestFailed
+                else -> SearchMessage.RequestFailed
             }
             messageChannel.send(message)
         }
@@ -287,6 +288,7 @@ class SearchViewModel @Inject constructor(
         is ServerResult.Ok -> transform(value)
         ServerResult.Unreachable -> ServerResults.Unreachable
         is ServerResult.Failed -> ServerResults.Failed(status)
+        else -> ServerResults.Failed(null)
     }
 
     private fun search(
