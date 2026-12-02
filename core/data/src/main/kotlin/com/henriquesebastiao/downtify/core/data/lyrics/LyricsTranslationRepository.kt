@@ -45,10 +45,11 @@ class LyricsTranslationRepository @Inject constructor(
         }
         val normalizedSource = source?.let { LyricsTranslationHelper.normalizeLanguageTag(it) }
         if (normalizedSource.isNullOrBlank() || !translator.isSupported(normalizedSource)) return Unavailable
+        if (!translator.isSupported(targetLanguage)) return Unavailable
         if (normalizedSource == LyricsTranslationHelper.normalizeLanguageTag(targetLanguage)) return NotNeeded
 
         return try {
-            translator.ensureModelDownloaded(targetLanguage)
+            translator.ensureModelDownloaded(normalizedSource, targetLanguage)
             val translatedSubset = translator.translate(subset, normalizedSource, targetLanguage)
             val aligned = LyricsTranslationHelper.alignTranslations(lines.size, indices, translatedSubset)
             db.lyricsTranslations().upsert(

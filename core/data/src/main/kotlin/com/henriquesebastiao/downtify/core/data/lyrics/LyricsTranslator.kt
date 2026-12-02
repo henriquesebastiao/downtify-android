@@ -11,8 +11,8 @@ interface LyricsTranslator {
     /** Languages the on-device translator can target, as BCP-47 tags. */
     fun supportedTargetLanguages(): List<String>
 
-    /** Ensures the on-device model for [targetLanguage] is downloaded; throws if it cannot. */
-    suspend fun ensureModelDownloaded(targetLanguage: String)
+    /** Ensures the on-device models for the [sourceLanguage] to [targetLanguage] pair are downloaded. */
+    suspend fun ensureModelDownloaded(sourceLanguage: String, targetLanguage: String)
 
     /** Translates [texts] from [sourceLanguage] to [targetLanguage]. */
     suspend fun translate(texts: List<String>, sourceLanguage: String, targetLanguage: String): List<String>

@@ -19,7 +19,7 @@ class LyricsTranslationRepositoryTest {
         override suspend fun detectLanguage(text: String): String = "en"
         override fun isSupported(languageTag: String): Boolean = true
         override fun supportedTargetLanguages(): List<String> = listOf("es")
-        override suspend fun ensureModelDownloaded(targetLanguage: String) {
+        override suspend fun ensureModelDownloaded(sourceLanguage: String, targetLanguage: String) {
             // Model is assumed present for tests.
         }
 
@@ -57,6 +57,30 @@ class LyricsTranslationRepositoryTest {
             val repository = LyricsTranslationRepository(db, translator)
             val result = repository.translations("t2", listOf("Hello"), LyricsTranslationKind.Plain, "en")
             assertEquals(LyricsTranslationResult.NotNeeded, result)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `returns unavailable when the target language is not supported`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val db = Room.inMemoryDatabaseBuilder(context, DowntifyDatabase::class.java).build()
+        try {
+            val strictTranslator = object : LyricsTranslator {
+                override suspend fun detectLanguage(text: String): String = "en"
+                override fun isSupported(languageTag: String): Boolean = languageTag == "es"
+                override fun supportedTargetLanguages(): List<String> = listOf("es")
+                override suspend fun ensureModelDownloaded(sourceLanguage: String, targetLanguage: String) = Unit
+                override suspend fun translate(
+                    texts: List<String>,
+                    sourceLanguage: String,
+                    targetLanguage: String,
+                ): List<String> = texts
+            }
+            val repository = LyricsTranslationRepository(db, strictTranslator)
+            val result = repository.translations("t3", listOf("Hello"), LyricsTranslationKind.Synced, "xx")
+            assertEquals(LyricsTranslationResult.Unavailable, result)
         } finally {
             db.close()
         }
