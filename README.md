@@ -121,4 +121,8 @@ These are designs, not code: Downtify implements them in its own components (`:c
 
 GPL-3.0 — see [LICENSE](LICENSE).
 
+### Server library-only mode
+
+When the server enables Library-only mode in General settings, the app searches the synced library, uses library-only similar-track results and drops external streams. The server controls the setting; Android keeps its last known value and still plays downloaded library files. Older servers without the field retain their existing behavior.
+
 Android Auto stability: see [the diagnostic and receiver acceptance checklist](docs/android-auto.md#stability-follow-up-full-phone-freeze-report). Launcher visibility and unit tests alone do not validate a full-phone freeze fix.

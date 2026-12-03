@@ -53,12 +53,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
@@ -95,6 +97,8 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var catalog: CatalogRepository
 
     @Inject lateinit var resolver: StreamResolver
+  
+    @Inject lateinit var server: com.henriquesebastiao.downtify.core.data.session.ServerRepository
 
     @Inject lateinit var loudness: LoudnessProfiles
 
@@ -194,6 +198,19 @@ class PlaybackService : MediaLibraryService() {
         readAhead.start(player, scope)
         keepLikeButtonCurrent(player)
         stopWhenSignedOut(player)
+        scope.launch {
+            while (isActive) {
+                server.refresh()
+                delay(15_000L)
+            }
+        }
+        server.serverInfo.onEach { info ->
+            if (info?.libraryOnly == true) {
+                for (index in player.mediaItemCount - 1 downTo 0) {
+                    if (MediaItems.streamOf(player.getMediaItemAt(index)) != null) player.removeMediaItem(index)
+                }
+            }
+        }.launchIn(scope)
         removeDeletedLibraryTracks(player)
         persistence = PlaybackPersistence(player, playback, sessions, scope).also { it.start() }
     }
@@ -465,6 +482,16 @@ class PlaybackService : MediaLibraryService() {
             }
             val snapshot = library.library.value
             val baseUrl = sessions.current?.baseUrl
+            val resolved = mediaItems.mapNotNull { item ->
+                // An episode carries its file's address in the request metadata.
+                if (EpisodeIds.isEpisode(item.mediaId)) {
+                    return@mapNotNull item.requestMetadata.mediaUri?.let { item.buildUpon().setUri(it).build() }
+                }
+                // A stream rebuilt as a library address would point the
+                // resolver at `/api/v1/tracks/stream:…` (404): keep its own.
+                StreamIds.videoIdOf(item.mediaId)?.let { videoId ->
+                    if (server.serverInfo.value?.libraryOnly == true) return@mapNotNull null
+                    return@mapNotNull item.buildUpon().setUri(MediaItems.streamUri(videoId)).build()
             return scope.future {
                 val resolved = withContext(Dispatchers.Default) {
                     mediaItems.mapNotNull { item ->
