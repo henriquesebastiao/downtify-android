@@ -314,6 +314,11 @@
     <string name="settings_change_server">Sunucuyu değiştir</string>
     <string name="settings_open_web">Sunucu ayarları</string>
     <string name="settings_playback">Oynatma</string>
+    <string name="settings_lyrics">Sözler</string>
+    <string name="settings_lyrics_translation">Sözleri çevir</string>
+    <string name="settings_lyrics_translation_body">Her satırın altında çevrilmiş bir satır gösterir, cihazda ve ilk indirmeden sonra çevrimdışı</string>
+    <string name="settings_lyrics_language">Hedef dil</string>
+    <string name="settings_lyrics_language_app">Uygulama dili</string>
     <string name="settings_normalize_volume">Ses seviyesini normalleştir</string>
     <string name="settings_normalize_volume_hint">Sunucunun ölçümlerini kullanarak şarkıları bir sonraki şarkıdan itibaren benzer ses seviyesinde çalar. Ölçümü olmayan şarkılar özgün ses seviyelerini korur.</string>
     <string name="settings_quality_wifi">Wi-Fi\'de akış kalitesi</string>
@@ -390,6 +395,10 @@
     <string name="player_lyrics_later">Sözler daha geç</string>
     <string name="player_lyrics_timing_reset">Zamanlamayı sıfırla</string>
     <string name="player_lyrics_offset">%1$s\u00A0sn</string>
+    <string name="player_lyrics_translate">Sözleri çevir</string>
+    <string name="player_lyrics_translating">Çeviriliyor…</string>
+    <string name="player_lyrics_translation_failed">Çeviri başarısız oldu</string>
+    <string name="player_lyrics_translation_unavailable">Bu dil için çeviri kullanılamıyor</string>
     <string name="player_error_network">Bu şarkıyı çalmak için sunucuya ulaşılamıyor.</string>
     <string name="player_error_not_found">Bu şarkı artık sunucuda değil.</string>
     <string name="player_error_old_server">Sunucu akış için çok eski — sunucudaki Downtify\'ı güncelle.</string>

@@ -314,6 +314,11 @@
     <string name="settings_change_server">Смяна на сървъра</string>
     <string name="settings_open_web">Настройки на сървъра</string>
     <string name="settings_playback">Възпроизвеждане</string>
+    <string name="settings_lyrics">Текст</string>
+    <string name="settings_lyrics_translation">Преведи текста</string>
+    <string name="settings_lyrics_translation_body">Показва преведен ред под всеки ред от текста, на устройството и офлайн след първото изтегляне</string>
+    <string name="settings_lyrics_language">Целеви език</string>
+    <string name="settings_lyrics_language_app">Език на приложението</string>
     <string name="settings_normalize_volume">Нормализиране на звука</string>
     <string name="settings_normalize_volume_hint">Пуска песните с близка сила по измерванията на сървъра, от следващата песен. Песните без измерване запазват оригиналната си сила.</string>
     <string name="settings_quality_wifi">Качество на потока по Wi-Fi</string>
@@ -390,6 +395,10 @@
     <string name="player_lyrics_later">Текстът по-късно</string>
     <string name="player_lyrics_timing_reset">Нулирай синхрона</string>
     <string name="player_lyrics_offset">%1$s\u00A0с</string>
+    <string name="player_lyrics_translate">Преведи текста</string>
+    <string name="player_lyrics_translating">Превеждане…</string>
+    <string name="player_lyrics_translation_failed">Преводът не успя</string>
+    <string name="player_lyrics_translation_unavailable">Преводът не е наличен за този език</string>
     <string name="player_error_network">Няма достъп до сървъра, за да се пусне тази песен.</string>
     <string name="player_error_not_found">Тази песен вече не е на сървъра.</string>
     <string name="player_error_old_server">Сървърът е твърде стар за поточно възпроизвеждане — обнови Downtify на сървъра.</string>

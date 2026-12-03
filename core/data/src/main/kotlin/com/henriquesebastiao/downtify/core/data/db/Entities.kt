@@ -79,6 +79,22 @@ data class LikeEntity(
 @Entity(tableName = "lyrics_offsets")
 data class LyricsOffsetEntity(@PrimaryKey val trackId: String, val offsetMs: Long)
 
+/** Cached on-device translation of a track's lyrics, keyed by track, kind and target language. */
+@Entity(
+    tableName = "lyrics_translations",
+    primaryKeys = ["trackId", "kind", "targetLanguage"],
+)
+data class LyricsTranslationEntity(
+    val trackId: String,
+    val kind: String,
+    val targetLanguage: String,
+    val sourceLanguage: String,
+    val fingerprint: String,
+    /** JSON array of the aligned translated lines (empty strings where the original was skipped). */
+    val linesJson: String,
+    val createdAt: Long,
+)
+
 @Entity(tableName = "recent_contexts")
 data class RecentContextEntity(
     @PrimaryKey val key: String,

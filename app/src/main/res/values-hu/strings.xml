@@ -314,6 +314,11 @@
     <string name="settings_change_server">Szerver váltása</string>
     <string name="settings_open_web">Szerverbeállítások</string>
     <string name="settings_playback">Lejátszás</string>
+    <string name="settings_lyrics">Dalszöveg</string>
+    <string name="settings_lyrics_translation">Dalszöveg fordítása</string>
+    <string name="settings_lyrics_translation_body">Fordított sor megjelenítése minden sor alatt, a készüléken és offline az első letöltés után</string>
+    <string name="settings_lyrics_language">Célnyelv</string>
+    <string name="settings_lyrics_language_app">Az alkalmazás nyelve</string>
     <string name="settings_normalize_volume">Hangerő normalizálása</string>
     <string name="settings_normalize_volume_hint">A szerver mérései alapján hasonló hangerővel játssza le a dalokat, a következő daltól. A mérés nélküli dalok megtartják eredeti hangerejüket.</string>
     <string name="settings_quality_wifi">Streamelési minőség Wi-Fi-n</string>
@@ -390,6 +395,10 @@
     <string name="player_lyrics_later">Dalszöveg később</string>
     <string name="player_lyrics_timing_reset">Időzítés visszaállítása</string>
     <string name="player_lyrics_offset">%1$s\u00A0mp</string>
+    <string name="player_lyrics_translate">Dalszöveg fordítása</string>
+    <string name="player_lyrics_translating">Fordítás…</string>
+    <string name="player_lyrics_translation_failed">A fordítás sikertelen</string>
+    <string name="player_lyrics_translation_unavailable">A fordítás nem elérhető ehhez a nyelvhez</string>
     <string name="player_error_network">A szerver nem érhető el a dal lejátszásához.</string>
     <string name="player_error_not_found">Ez a dal már nincs a szerveren.</string>
     <string name="player_error_old_server">A szerver túl régi a streameléshez — frissítsd a Downtifyt a szerveren.</string>

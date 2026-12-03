@@ -87,6 +87,18 @@ interface LyricsOffsetDao {
 }
 
 @Dao
+interface LyricsTranslationDao {
+    @Query(
+        "SELECT * FROM lyrics_translations " +
+            "WHERE trackId = :trackId AND kind = :kind AND targetLanguage = :targetLanguage",
+    )
+    suspend fun get(trackId: String, kind: String, targetLanguage: String): LyricsTranslationEntity?
+
+    @Upsert
+    suspend fun upsert(entity: LyricsTranslationEntity)
+}
+
+@Dao
 interface RecentContextDao {
     @Query("SELECT * FROM recent_contexts ORDER BY playedAt DESC LIMIT :limit")
     fun observe(limit: Int): Flow<List<RecentContextEntity>>

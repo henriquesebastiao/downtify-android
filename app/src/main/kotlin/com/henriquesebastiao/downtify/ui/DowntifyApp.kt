@@ -452,6 +452,7 @@ private fun NowPlayingOverlay(
     val serverName by player.serverName.collectAsStateWithLifecycle()
     val lyrics by player.lyrics.collectAsStateWithLifecycle()
     val lyricsOffset by player.lyricsOffset.collectAsStateWithLifecycle()
+    val lyricsTranslation by player.lyricsTranslation.collectAsStateWithLifecycle()
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     val open = expansion.expanded
@@ -486,8 +487,8 @@ private fun NowPlayingOverlay(
             onCycleRepeat = player::cycleRepeat,
             onToggleLike = player::toggleLike,
             onDownloadStream = player::downloadStream,
-            onShiftLyrics = player::shiftLyrics,
-            onResetLyrics = player::resetLyricsOffset,
+            onShiftLyrics = player.lyricsActions::shiftLyrics,
+            onResetLyrics = player.lyricsActions::resetLyricsOffset,
             onOpenLyrics = {
                 player.loadLyrics()
                 lyricsOpen = true
@@ -567,6 +568,8 @@ private fun NowPlayingOverlay(
             state = state,
             controls = controls,
             onBack = { lyricsOpen = false },
+            translation = lyricsTranslation,
+            onToggleTranslation = player.lyricsActions::toggleLyricsTranslation,
         )
     }
 }

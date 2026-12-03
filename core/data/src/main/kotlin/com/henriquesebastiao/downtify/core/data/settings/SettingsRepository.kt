@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.henriquesebastiao.downtify.core.data.lyrics.LyricsSettingsRepository
 import com.henriquesebastiao.downtify.core.model.AppFont
 import com.henriquesebastiao.downtify.core.model.NormalizationLevel
 import com.henriquesebastiao.downtify.core.model.ReadAheadPolicy
@@ -45,6 +46,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
                 prefs[STREAM_CACHE_MB] ?: defaults.readAhead.cacheMb,
                 prefs[READ_AHEAD_MOBILE] ?: defaults.readAhead.mobile,
             ).normalized(),
+            lyricsTranslation = prefs[LyricsSettingsRepository.LYRICS_TRANSLATION] ?: defaults.lyricsTranslation,
+            lyricsTargetLanguage = prefs[LyricsSettingsRepository.LYRICS_TARGET_LANGUAGE],
         )
     }
 

@@ -316,6 +316,11 @@
     <string name="settings_change_server">Change server</string>
     <string name="settings_open_web">Server settings</string>
     <string name="settings_playback">Playback</string>
+    <string name="settings_lyrics">Lyrics</string>
+    <string name="settings_lyrics_translation">Translate lyrics</string>
+    <string name="settings_lyrics_translation_body">Show a translated line under each lyric, on-device and offline after the first download</string>
+    <string name="settings_lyrics_language">Target language</string>
+    <string name="settings_lyrics_language_app">App language</string>
     <string name="settings_normalize_volume">Normalize volume</string>
     <string name="settings_normalize_volume_hint">Plays songs at a similar loudness, using the server’s measurements, from the next song. Songs without a measurement keep their original volume.</string>
     <string name="settings_quality_wifi">Streaming quality on Wi-Fi</string>
@@ -393,6 +398,10 @@
     <string name="player_lyrics_timing_reset">Reset timing</string>
     <!-- How far the lyrics are moved, in seconds: "+0.25 s". -->
     <string name="player_lyrics_offset">%1$s\u00A0s</string>
+    <string name="player_lyrics_translate">Translate lyrics</string>
+    <string name="player_lyrics_translating">Translating…</string>
+    <string name="player_lyrics_translation_failed">Translation failed</string>
+    <string name="player_lyrics_translation_unavailable">Translation unavailable for this language</string>
     <string name="player_error_network">Can\'t reach the server to play this song.</string>
     <string name="player_error_not_found">This song isn\'t on the server anymore.</string>
     <string name="player_error_old_server">The server is too old for streaming — update Downtify on the server.</string>

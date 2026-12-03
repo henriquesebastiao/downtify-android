@@ -10,9 +10,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.model.LyricLine
 import com.henriquesebastiao.downtify.core.model.Lyrics
+import com.henriquesebastiao.downtify.core.model.LyricsTranslationResult
 import com.henriquesebastiao.downtify.core.player.PlayerState
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -152,5 +154,65 @@ class LyricsScreenTest {
         compose.onNodeWithContentDescription("Pause").performClick()
         assertEquals(1, back)
         assertEquals(1, toggles)
+    }
+
+    @Test
+    fun translateButtonIsVisibleAndTogglesTranslation() {
+        var toggled = false
+        compose.setContent {
+            DowntifyTheme {
+                LyricsScreen(
+                    lyrics = LyricsState.Loaded("t", Lyrics(lines, "")),
+                    state = state,
+                    controls = NowPlayingActions(),
+                    onBack = {},
+                    translation = LyricsTranslationUiState(enabled = false),
+                    onToggleTranslation = { toggled = true },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Translate lyrics").performClick()
+        assertTrue(toggled)
+    }
+
+    @Test
+    fun translatedSecondaryLineRendersUnderTheOriginal() {
+        compose.setContent {
+            DowntifyTheme {
+                LyricsScreen(
+                    lyrics = LyricsState.Loaded("t", Lyrics(lines, "")),
+                    state = state,
+                    controls = NowPlayingActions(),
+                    onBack = {},
+                    translation = LyricsTranslationUiState(
+                        enabled = true,
+                        synced = LyricsTranslationResult.Translated(
+                            listOf("La marea", "Y se llevó", "", "El cielo", "Mucho después"),
+                        ),
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithText("The tide came in slowly").assertExists()
+        compose.onNodeWithText("La marea").assertExists()
+    }
+
+    @Test
+    fun translationFailureShowsAnInlineMessage() {
+        compose.setContent {
+            DowntifyTheme {
+                LyricsScreen(
+                    lyrics = LyricsState.Loaded("t", Lyrics(lines, "")),
+                    state = state,
+                    controls = NowPlayingActions(),
+                    onBack = {},
+                    translation = LyricsTranslationUiState(
+                        enabled = true,
+                        synced = LyricsTranslationResult.Error("fail"),
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithText("Translation failed").assertExists()
     }
 }

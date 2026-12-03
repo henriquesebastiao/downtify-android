@@ -104,6 +104,7 @@ import com.henriquesebastiao.downtify.core.model.LrcParser
 import com.henriquesebastiao.downtify.core.model.LyricLine
 import com.henriquesebastiao.downtify.core.model.Lyrics
 import com.henriquesebastiao.downtify.core.model.LyricsTiming
+import com.henriquesebastiao.downtify.core.model.LyricsTranslationResult
 import com.henriquesebastiao.downtify.core.model.formatDuration
 import com.henriquesebastiao.downtify.core.player.PlayerState
 import com.henriquesebastiao.downtify.ui.common.PreviewData
@@ -131,6 +132,8 @@ fun LyricsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     offsetMs: Long = 0L,
+    translation: LyricsTranslationUiState = LyricsTranslationUiState(),
+    onToggleTranslation: () -> Unit = {},
 ) {
     var static by rememberSaveable { mutableStateOf(false) }
     var adjusting by rememberSaveable { mutableStateOf(false) }
@@ -152,7 +155,14 @@ fun LyricsScreen(
                 val loaded = (lyrics as? LyricsState.Loaded)?.lyrics
                 val synced = loaded?.isSynced == true && !static
                 Column(Modifier.widthIn(max = MAX_WIDTH).fillMaxSize()) {
-                    TopBar(onBack, adjusting = adjusting, onAdjust = { adjusting = !adjusting }.takeIf { synced })
+                    TopBar(
+                        onBack,
+                        translationEnabled = translation.enabled,
+                        onToggleTranslation = onToggleTranslation,
+                        adjusting = adjusting,
+                        onAdjust = { adjusting = !adjusting }.takeIf { synced },
+                    )
+                    TranslationIndicator(translation)
                     if (loaded?.isSynced == true) ModeTabs(static, onSelect = { static = it })
                     AnimatedVisibility(
                         visible = synced && adjusting,
@@ -184,10 +194,20 @@ fun LyricsScreen(
                                 val lines = remember(loaded.synced, offsetMs) {
                                     LyricsTiming.shift(loaded.synced, offsetMs)
                                 }
-                                SyncedLyrics(lines, rememberActiveLine(lines, state), controls.onSeek, covered)
+                                SyncedLyrics(
+                                    lines,
+                                    rememberActiveLine(lines, state),
+                                    if (translation.enabled) translation.synced else LyricsTranslationResult.NotNeeded,
+                                    controls.onSeek,
+                                    covered,
+                                )
                             }
 
-                            else -> StaticLyrics(loaded.text, covered)
+                            else -> StaticLyrics(
+                                loaded.text,
+                                if (translation.enabled) translation.plain else LyricsTranslationResult.NotNeeded,
+                                covered,
+                            )
                         }
                     }
                 }
@@ -205,11 +225,17 @@ fun LyricsScreen(
 }
 
 /**
- * Back in a dark circle at the start, "Lyrics" in the middle and, with [onAdjust] (synced lyrics
- * showing), the timing button at the end, filled with primary while [adjusting].
+ * Back in a dark circle at the start, "Lyrics" in the middle, the translate button before the
+ * timing button, filled with primary while [translationEnabled].
  */
 @Composable
-private fun TopBar(onBack: () -> Unit, adjusting: Boolean, onAdjust: (() -> Unit)?) {
+private fun TopBar(
+    onBack: () -> Unit,
+    translationEnabled: Boolean,
+    onToggleTranslation: () -> Unit,
+    adjusting: Boolean,
+    onAdjust: (() -> Unit)?,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(
         Modifier
@@ -234,16 +260,49 @@ private fun TopBar(onBack: () -> Unit, adjusting: Boolean, onAdjust: (() -> Unit
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = TOP_BAR_HEIGHT).semantics { heading() },
         )
-        if (onAdjust != null) {
+        Row(
+            Modifier.align(Alignment.CenterEnd),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
             CircleButton(
-                DowntifyIcons.LyricsTiming,
-                stringResource(R.string.player_lyrics_timing),
-                onAdjust,
-                modifier = Modifier.align(Alignment.CenterEnd).semantics { selected = adjusting },
-                containerColor = if (adjusting) scheme.primary else scheme.surfaceContainerLow,
-                contentColor = if (adjusting) scheme.onPrimary else scheme.onSurface,
+                DowntifyIcons.Language,
+                stringResource(R.string.player_lyrics_translate),
+                onToggleTranslation,
+                containerColor = if (translationEnabled) scheme.primary else scheme.surfaceContainerLow,
+                contentColor = if (translationEnabled) scheme.onPrimary else scheme.onSurface,
             )
+            if (onAdjust != null) {
+                CircleButton(
+                    DowntifyIcons.LyricsTiming,
+                    stringResource(R.string.player_lyrics_timing),
+                    onAdjust,
+                    modifier = Modifier.semantics { selected = adjusting },
+                    containerColor = if (adjusting) scheme.primary else scheme.surfaceContainerLow,
+                    contentColor = if (adjusting) scheme.onPrimary else scheme.onSurface,
+                )
+            }
         }
+    }
+}
+
+/** A quiet status line shown while translating or when translation is unavailable/failed. */
+@Composable
+private fun TranslationIndicator(translation: LyricsTranslationUiState) {
+    if (!translation.enabled) return
+    val message = when (translation.synced) {
+        is LyricsTranslationResult.Translating -> stringResource(R.string.player_lyrics_translating)
+        is LyricsTranslationResult.Unavailable -> stringResource(R.string.player_lyrics_translation_unavailable)
+        is LyricsTranslationResult.Error -> stringResource(R.string.player_lyrics_translation_failed)
+        else -> null
+    }
+    message?.let {
+        val scheme = MaterialTheme.colorScheme
+        Text(
+            it,
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onPrimaryContainer.copy(alpha = INACTIVE_ALPHA),
+            modifier = Modifier.fillMaxWidth().padding(start = LINE_INSET, end = LINE_INSET, bottom = Spacing.sm),
+        )
     }
 }
 
@@ -395,15 +454,25 @@ private fun rememberActiveLine(lines: List<LyricLine>, state: PlayerState): Int 
 /**
  * The synced lines, the [active] one kept in the middle of the list (as far as the list goes).
  * Room below, half the list, lets the last line reach the middle too, clear of the controls.
+ *
+ * Each row is now two lines tall when a translation is active; [centerOn] reacts to the
+ * translation arriving so the active line stays centered as the row heights change.
  */
 @Composable
-private fun SyncedLyrics(lines: List<LyricLine>, active: Int, onSeek: (Long) -> Unit, covered: Dp) {
+private fun SyncedLyrics(
+    lines: List<LyricLine>,
+    active: Int,
+    translation: LyricsTranslationResult,
+    onSeek: (Long) -> Unit,
+    covered: Dp,
+) {
     val listState = rememberLazyListState()
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val scheme = MaterialTheme.colorScheme
+    val translated = (translation as? LyricsTranslationResult.Translated)?.lines
     // The first time, the list opens on the line; after that it glides from line to line.
     var placed by remember { mutableStateOf(false) }
-    LaunchedEffect(active) {
+    LaunchedEffect(active, translation) {
         if (active < 0) return@LaunchedEffect
         listState.centerOn(active, spec.takeIf { placed })
         placed = true
@@ -416,18 +485,35 @@ private fun SyncedLyrics(lines: List<LyricLine>, active: Int, onSeek: (Long) -> 
         ) {
             itemsIndexed(lines) { index, line ->
                 val isActive = index == active
-                // Same size for every line: only weight, color and opacity change, so nothing reflows.
-                Text(
-                    line.text.ifBlank { "♪" },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isActive) scheme.primary else scheme.onPrimaryContainer,
-                    modifier = Modifier
+                Column(
+                    Modifier
                         .fillMaxWidth()
                         .clickable { onSeek(line.timeMs.coerceAtLeast(0)) }
-                        .padding(horizontal = LINE_INSET, vertical = LINE_GAP)
-                        .alpha(if (isActive) 1f else INACTIVE_ALPHA),
-                )
+                        .padding(horizontal = LINE_INSET, vertical = LINE_GAP),
+                ) {
+                    Text(
+                        line.text.ifBlank { "♪" },
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isActive) scheme.primary else scheme.onPrimaryContainer,
+                        modifier = Modifier.alpha(if (isActive) 1f else INACTIVE_ALPHA),
+                    )
+                    translated?.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { t ->
+                        Text(
+                            t,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = if (isActive) {
+                                scheme.primary
+                            } else {
+                                scheme.onPrimaryContainer.copy(
+                                    alpha = INACTIVE_ALPHA,
+                                )
+                            },
+                            modifier = Modifier.padding(top = Spacing.xs),
+                        )
+                    }
+                }
             }
         }
     }
@@ -446,7 +532,14 @@ private suspend fun LazyListState.centerOn(index: Int, spec: AnimationSpec<Float
 
 /** The words without their times, line by line as the synced ones, all in full color. */
 @Composable
-private fun StaticLyrics(text: String, covered: Dp, modifier: Modifier = Modifier.fillMaxSize()) {
+private fun StaticLyrics(
+    text: String,
+    translation: LyricsTranslationResult,
+    covered: Dp,
+    modifier: Modifier = Modifier.fillMaxSize(),
+) {
+    val scheme = MaterialTheme.colorScheme
+    val translated = (translation as? LyricsTranslationResult.Translated)?.lines?.joinToString("\n")
     LazyColumn(
         contentPadding = PaddingValues(top = Spacing.sm, bottom = covered + Spacing.lg),
         modifier = modifier,
@@ -461,6 +554,19 @@ private fun StaticLyrics(text: String, covered: Dp, modifier: Modifier = Modifie
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = LINE_INSET, vertical = LINE_GAP),
+                )
+            }
+        }
+        if (!translated.isNullOrBlank()) {
+            item {
+                Text(
+                    translated,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.onPrimaryContainer.copy(alpha = INACTIVE_ALPHA),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = LINE_INSET, vertical = Spacing.lg),
                 )
             }
         }
@@ -500,7 +606,12 @@ fun LyricsSheet(lyrics: LyricsState, onDismiss: () -> Unit) {
                 modifier = Modifier.padding(horizontal = LINE_INSET, vertical = Spacing.lg).alpha(INACTIVE_ALPHA),
             )
 
-            else -> StaticLyrics(loaded.text, Spacing.lg, Modifier.heightIn(max = SHEET_MAX_HEIGHT))
+            else -> StaticLyrics(
+                loaded.text,
+                LyricsTranslationResult.NotNeeded,
+                Spacing.lg,
+                Modifier.heightIn(max = SHEET_MAX_HEIGHT),
+            )
         }
     }
 }
@@ -623,6 +734,31 @@ private fun LyricsPlainPreview() {
             state = previewState.copy(isPlaying = false),
             controls = NowPlayingActions(),
             onBack = {},
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun LyricsTranslatedPreview() {
+    DowntifyTheme {
+        LyricsScreen(
+            lyrics = LyricsState.Loaded("t", Lyrics(previewLines, "")),
+            state = previewState,
+            controls = NowPlayingActions(),
+            onBack = {},
+            translation = LyricsTranslationUiState(
+                enabled = true,
+                synced = com.henriquesebastiao.downtify.core.model.LyricsTranslationResult.Translated(
+                    listOf(
+                        "La marea subía lentamente",
+                        "Y se llevó lo que dejé",
+                        "",
+                        "Y el cielo tomó el color del mar",
+                        "Mucho después de que te fueras",
+                    ),
+                ),
+            ),
         )
     }
 }
