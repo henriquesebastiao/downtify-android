@@ -17,9 +17,11 @@ import com.henriquesebastiao.downtify.core.model.Playlist
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.network.session.Session
 import com.henriquesebastiao.downtify.core.network.session.SessionStore
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -224,6 +226,22 @@ class CarBrowserTest {
         val result = browser.onGetSearchResult(session, controller, "Artist", 0, 20, null).get(5, TimeUnit.SECONDS)
         assertEquals(2, result.value!!.count { it.mediaMetadata.isPlayable == true })
         result.value!!.forEach { assertNull(it.mediaMetadata.artworkUri) }
+    }
+
+    @Test fun `a rebuild notifies a subscribed controller even when its children are unchanged`() {
+        browser.onSubscribe(session, controller, CarLibrary.ROOT, null).get(5, TimeUnit.SECONDS)
+        clearMocks(session, recordedCalls = true, answers = false)
+        snapshot.value = LibrarySnapshot(listOf(track("a"), track("b"), track("c")))
+        verify(timeout = 5000) {
+            session.notifyChildrenChanged(controller, CarLibrary.ROOT, any(), null)
+        }
+        assertEquals(
+            // Shuffle-all plus the three tracks: the previous index (two tracks, three rows
+            // with shuffle) cannot answer this, so the rebuild completed after the null-out.
+            4,
+            browser.onGetChildren(session, controller, CarLibrary.TRACKS, 0, 20, null)
+                .get(5, TimeUnit.SECONDS).value!!.size,
+        )
     }
 
     private fun track(id: String) = Track(

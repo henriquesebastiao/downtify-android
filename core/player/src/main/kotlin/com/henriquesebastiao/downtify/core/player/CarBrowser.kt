@@ -69,6 +69,12 @@ internal open class CarBrowser(
                     artworkOwner = association?.artworkOwner,
                 )
             }.debounce(250).collect { inputs ->
+                val association = inputs.artworkOwner
+                // Let the previous index go before building its replacement. During
+                // a library sync the inputs keep changing and every rebuild held
+                // two full indexes at once (the old one plus the one under
+                // construction), which overflows the heap on large libraries.
+                indexed.value = association to null
                 val next = inputs.snapshot?.let {
                     withContext(Dispatchers.Default) {
                         CarLibrary(
@@ -80,18 +86,12 @@ internal open class CarBrowser(
                         )
                     }
                 }
-                val association = inputs.artworkOwner
-                val (previousOwner, previous) = indexed.value
                 warmups.values.forEach(Job::cancel)
                 warmups.clear()
                 indexed.value = association to next
                 subscriptions.forEach { (browser, parents) ->
                     parents.forEach { parent ->
-                        if (previousOwner != association || previous == null ||
-                            previous.children(parent) != next?.children(parent)
-                        ) {
-                            session.notifyChildrenChanged(browser, parent, childCount(parent), null)
-                        }
+                        session.notifyChildrenChanged(browser, parent, childCount(parent), null)
                     }
                 }
             }
@@ -319,7 +319,7 @@ internal open class CarBrowser(
         startPositionMs: Long,
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future {
         withContext(Dispatchers.IO) { sessions.ensureLoaded() }
-        val catalog = awaitIndex() ?: throw IllegalArgumentException(context.getString(R.string.car_loading))
+        val catalog = awaitIndex(10_000) ?: throw IllegalArgumentException(context.getString(R.string.car_loading))
         val expectedOwner = sessions.current?.artworkOwner
         if (mediaItems.size > 1) {
             val selectedIndex = if (startIndex == C.INDEX_UNSET) 0 else startIndex
@@ -361,11 +361,15 @@ internal open class CarBrowser(
         }
     }
 
-    private suspend fun awaitIndex(): CarLibrary? {
+    /**
+     * Playback waits longer than browsing: a rebuild briefly empties the index
+     * and the phone's own queue actions must not fail because of it.
+     */
+    private suspend fun awaitIndex(timeoutMillis: Long = 3000): CarLibrary? {
         current()?.let { return it }
         if (sessions.current == null) return null
         val expected = sessions.current?.artworkOwner
-        return withTimeoutOrNull(3000) {
+        return withTimeoutOrNull(timeoutMillis) {
             indexed.first { it.first == expected && it.second != null }.second
         }
     }
