@@ -55,7 +55,7 @@ jobs:
           check ANDROID_KEY_PASSWORD "$KEY_PASSWORD"
           exit $missing
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.TAG }}
 
@@ -69,12 +69,12 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       - name: Decode the keystore
         env:
@@ -113,7 +113,7 @@ jobs:
 
       - name: Keep R8's mapping file
         # Needed to read a stack trace from this exact build; kept 90 days, not published.
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mapping-${{ env.TAG }}
           path: app/build/outputs/mapping/release/mapping.txt

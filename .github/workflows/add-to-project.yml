@@ -13,7 +13,7 @@ jobs:
     name: Add issue or pull request to project
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/add-to-project@v2
+      - uses: actions/add-to-project@f2c1f1fa649a891be84948ea89b5dfba1526ef05 # v2
         with:
           project-url: https://github.com/users/henriquesebastiao/projects/24
           github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
