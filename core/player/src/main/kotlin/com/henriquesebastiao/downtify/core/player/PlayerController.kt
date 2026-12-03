@@ -17,6 +17,7 @@ import androidx.media3.session.SessionToken
 import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.library.RecentsRepository
+import com.henriquesebastiao.downtify.core.data.playback.playbackOwner
 import com.henriquesebastiao.downtify.core.model.PlaybackContext
 import com.henriquesebastiao.downtify.core.model.PodcastEpisode
 import com.henriquesebastiao.downtify.core.model.PodcastShow
@@ -64,6 +65,7 @@ class PlayerController @Inject constructor(
     private val recents: RecentsRepository,
     private val sessions: SessionStore,
     private val resolver: StreamResolver,
+    private val readAhead: ReadAheadBuffer,
     @ApplicationScope scope: CoroutineScope,
 ) {
     private val main = CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate)
@@ -110,12 +112,19 @@ class PlayerController @Inject constructor(
     }
 
     init {
+        main.launch {
+            readAhead.state.collect { status ->
+                mutableState.update { it.copy(readAheadReady = status.ready, readAheadTarget = status.target) }
+            }
+        }
         // Library changes (a sync) can fill in details of the playing track.
         main.launch { library.library.collect { refresh() } }
     }
 
     suspend fun connect(): MediaController = mutex.withLock {
-        controller?.let { return it }
+        controller?.takeIf { it.isConnected }?.let { return it }
+        controller?.removeListener(listener)
+        controller?.release()
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val built = withContext(Dispatchers.Main) { MediaController.Builder(context, token).buildAsync().await() }
         built.addListener(listener)
@@ -133,6 +142,18 @@ class PlayerController @Inject constructor(
                 controller = null
             }
         }
+    }
+
+    /** Voice intents use the same local search resolver as Android Auto. Never search or download online. */
+    suspend fun playLibrarySearch(query: String) {
+        if (query.isBlank()) return
+        val owner = withContext(Dispatchers.IO) { sessions.current?.playbackOwner } ?: return
+        val player = connect()
+        if (sessions.current?.playbackOwner != owner) return
+        val request = MediaItem.RequestMetadata.Builder().setSearchQuery(query).build()
+        player.setMediaItem(MediaItem.Builder().setRequestMetadata(request).build())
+        player.prepare()
+        player.play()
     }
 
     /** Plays [tracks] from [startIndex] as the new queue, remembering where they came from. */
@@ -229,7 +250,10 @@ class PlayerController @Inject constructor(
 
     fun pause() = command { it.pause() }
 
-    fun resume() = command { it.play() }
+    fun resume() = command {
+        if (it.playbackState == Player.STATE_IDLE) it.prepare()
+        it.play()
+    }
 
     fun next() = command { it.seekToNext() }
 
@@ -298,7 +322,7 @@ class PlayerController @Inject constructor(
         val episode = item?.let(MediaItems::episodeOf)
         val stream = if (episode == null) item?.let(MediaItems::streamOf) else null
         val track = if (episode == null && stream == null) {
-            item?.mediaId?.let { library.library.value?.byId?.get(it) }
+            item?.let { library.library.value?.byId?.get(it.mediaId) ?: MediaItems.trackFromMetadata(it) }
         } else {
             null
         }
