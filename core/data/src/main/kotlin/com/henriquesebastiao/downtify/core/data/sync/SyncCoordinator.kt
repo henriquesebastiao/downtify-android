@@ -7,6 +7,7 @@ import com.henriquesebastiao.downtify.core.data.catalog.ServerQueueRepository
 import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.listens.ListenReporter
+import com.henriquesebastiao.downtify.core.data.podcasts.PodcastSubscriptionRepository
 import com.henriquesebastiao.downtify.core.data.session.ConnectionState
 import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
@@ -47,6 +48,7 @@ class SyncCoordinator @Inject constructor(
     private val settings: SettingsRepository,
     private val live: LiveUpdatesClient,
     private val serverQueue: ServerQueueRepository,
+    private val podcastSubscriptions: PodcastSubscriptionRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val syncRequests = SyncRequests()
@@ -118,6 +120,8 @@ class SyncCoordinator @Inject constructor(
                         LiveEvent.LibraryChanged -> requestSync()
 
                         LiveEvent.LikesChanged -> library.refreshLikes()
+
+                        LiveEvent.PodcastsChanged -> podcastSubscriptions.signalRefresh()
 
                         is LiveEvent.Refused -> server.verifyStillPaired()
 

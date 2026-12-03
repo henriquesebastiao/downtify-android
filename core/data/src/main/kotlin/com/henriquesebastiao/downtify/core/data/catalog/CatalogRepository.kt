@@ -99,6 +99,12 @@ class CatalogRepository @Inject constructor(
         is ServerResult.Failed -> ServerResult.Failed(resolved.status)
 
         ServerResult.Unreachable -> ServerResult.Unreachable
+
+        ServerResult.WebSessionExpired -> ServerResult.WebSessionExpired
+
+        ServerResult.AlreadySubscribed -> ServerResult.AlreadySubscribed
+
+        is ServerResult.RateLimited -> ServerResult.RateLimited(resolved.retryAfterSeconds)
     }
 
     private suspend fun <T> call(block: suspend (WebApi) -> T): ServerResult<T> =

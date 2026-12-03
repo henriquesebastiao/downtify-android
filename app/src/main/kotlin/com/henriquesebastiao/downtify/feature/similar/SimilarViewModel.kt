@@ -319,6 +319,7 @@ class SimilarViewModel @Inject constructor(
                 is ServerResult.Ok -> SimilarMessage.Queued(song.title)
                 ServerResult.Unreachable -> SimilarMessage.Unreachable
                 is ServerResult.Failed -> SimilarMessage.RequestFailed
+                else -> SimilarMessage.RequestFailed
             }
             messageChannel.send(message)
         }

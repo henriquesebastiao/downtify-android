@@ -37,6 +37,9 @@ sealed interface LiveEvent {
     /** Many downloads were queued at once: refetch `GET /api/queue`. */
     data object QueueReload : LiveEvent
 
+    /** A podcast sync finished: refetch shows and episodes. */
+    data object PodcastsChanged : LiveEvent
+
     /**
      * The socket was closed with 4401 (the device was unpaired while connected)
      * or the handshake was refused (the server refuses before accepting with an
@@ -109,13 +112,14 @@ class LiveUpdatesClient @Inject constructor(@DefaultClient client: OkHttpClient)
         private const val HTTP_FORBIDDEN = 403
         private const val PING_SECONDS = 30L
 
-        /** The events the app acts on; everything else (podcasts, …) is ignored. */
+        /** The events the app acts on. */
         fun parse(text: String): LiveEvent? {
             val json = runCatching { NetworkJson.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return null
             return when (json["type"]?.jsonPrimitive?.content) {
                 "library_changed" -> LiveEvent.LibraryChanged
                 "likes" -> LiveEvent.LikesChanged
                 "queue_reload" -> LiveEvent.QueueReload
+                "podcasts" -> LiveEvent.PodcastsChanged
                 null -> CatalogJson.job(json)?.let(LiveEvent::DownloadProgress)
                 else -> null
             }

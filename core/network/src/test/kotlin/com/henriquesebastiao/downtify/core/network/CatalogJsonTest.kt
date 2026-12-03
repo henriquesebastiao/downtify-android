@@ -123,7 +123,7 @@ class CatalogJsonTest {
         val event = LiveUpdatesClient.parse("""{"song":$ytSong,"progress":100,"status":"done","filename":"x.mp3"}""")
         assertTrue(event is LiveEvent.DownloadProgress && event.job.status == ServerJobStatus.Done)
         assertEquals(LiveEvent.QueueReload, LiveUpdatesClient.parse("""{"type":"queue_reload"}"""))
-        assertNull(LiveUpdatesClient.parse("""{"type":"podcasts"}"""))
+        assertEquals(LiveEvent.PodcastsChanged, LiveUpdatesClient.parse("""{"type":"podcasts"}"""))
     }
 
     @Test

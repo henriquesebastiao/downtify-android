@@ -3,7 +3,11 @@ package com.henriquesebastiao.downtify.core.network.di
 import android.util.Log
 import com.henriquesebastiao.downtify.core.network.session.AuthInterceptor
 import com.henriquesebastiao.downtify.core.network.session.ClientCertificateManager
+import com.henriquesebastiao.downtify.core.network.session.OriginInterceptor
 import com.henriquesebastiao.downtify.core.network.session.SessionStore
+import com.henriquesebastiao.downtify.core.network.session.WebSessionAuthInterceptor
+import com.henriquesebastiao.downtify.core.network.session.WebSessionCookieJar
+import com.henriquesebastiao.downtify.core.network.session.WebSessionStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,6 +30,11 @@ annotation class DefaultClient
 @Retention(AnnotationRetention.BINARY)
 annotation class StreamingClient
 
+/** Cookie-authenticated web calls (subscribe, edit, unsubscribe). */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class WebSessionClient
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -37,19 +46,44 @@ object NetworkModule {
         auth: AuthInterceptor,
         clientCerts: ClientCertificateManager,
         store: SessionStore,
-    ): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
-        .let(clientCerts::configureTls)
+    ): OkHttpClient = baseClient(clientCerts)
         .addInterceptor(auth)
         .build()
         .also { client ->
+            val existing = store.onClientCertificateChanged
             store.onClientCertificateChanged = {
+                existing?.invoke()
                 clientCerts.clearCache()
                 client.connectionPool.evictAll()
             }
         }
+
+    @Provides
+    @Singleton
+    @WebSessionClient
+    fun webSessionClient(
+        clientCerts: ClientCertificateManager,
+        store: SessionStore,
+        webStore: WebSessionStore,
+    ): OkHttpClient = baseClient(clientCerts)
+        .cookieJar(WebSessionCookieJar(webStore))
+        .addInterceptor(OriginInterceptor(webStore))
+        .addInterceptor(WebSessionAuthInterceptor(webStore))
+        .build()
+        .also { client ->
+            val existing = store.onClientCertificateChanged
+            store.onClientCertificateChanged = {
+                existing?.invoke()
+                clientCerts.clearCache()
+                client.connectionPool.evictAll()
+            }
+        }
+
+    private fun baseClient(clientCerts: ClientCertificateManager): OkHttpClient.Builder = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .let(clientCerts::configureTls)
 
     @Provides
     @Singleton

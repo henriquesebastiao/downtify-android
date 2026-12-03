@@ -118,6 +118,7 @@ class ContractParsingTest {
     fun `websocket messages`() {
         assertEquals(LiveEvent.LibraryChanged, LiveUpdatesClient.parse("""{"type":"library_changed"}"""))
         assertEquals(LiveEvent.LikesChanged, LiveUpdatesClient.parse("""{"type":"likes","count":3}"""))
+        assertEquals(LiveEvent.PodcastsChanged, LiveUpdatesClient.parse("""{"type":"podcasts"}"""))
         assertNull(LiveUpdatesClient.parse("""{"song":{},"progress":42.5,"status":"downloading"}"""))
         assertNull(LiveUpdatesClient.parse("not json"))
     }
