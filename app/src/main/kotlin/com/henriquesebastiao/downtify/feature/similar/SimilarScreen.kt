@@ -237,7 +237,7 @@ fun SimilarScreen(
                     contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.sm).plusBottomBars(),
                     verticalArrangement = Arrangement.spacedBy(ListStyle.Separated.gap),
                 ) {
-                    items(state.songs, key = { "similar:${it.id}" }) { song ->
+                    items(state.songs, key = { "similar:${it.id}" }, contentType = { "similar_song" }) { song ->
                         val libraryTrack = state.library?.findSong(song)
                         val playing = state.playingStreamId?.let {
                             StreamVideo.videoIdOf(song) == it

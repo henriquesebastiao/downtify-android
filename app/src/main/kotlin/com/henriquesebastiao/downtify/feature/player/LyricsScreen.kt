@@ -414,7 +414,11 @@ private fun SyncedLyrics(lines: List<LyricLine>, active: Int, onSeek: (Long) -> 
             contentPadding = PaddingValues(top = Spacing.sm, bottom = max(covered, maxHeight / 2)),
             modifier = Modifier.fillMaxSize(),
         ) {
-            itemsIndexed(lines) { index, line ->
+            itemsIndexed(
+                lines,
+                key = { index, line -> "${index}_${line.timeMs}" },
+                contentType = { _, _ -> "synced_line" },
+            ) { index, line ->
                 val isActive = index == active
                 // Same size for every line: only weight, color and opacity change, so nothing reflows.
                 Text(
@@ -451,7 +455,11 @@ private fun StaticLyrics(text: String, covered: Dp, modifier: Modifier = Modifie
         contentPadding = PaddingValues(top = Spacing.sm, bottom = covered + Spacing.lg),
         modifier = modifier,
     ) {
-        itemsIndexed(text.lines()) { _, line ->
+        itemsIndexed(
+            text.lines(),
+            key = { index, line -> "${index}_${line.take(16)}" },
+            contentType = { _, _ -> "static_line" },
+        ) { _, line ->
             if (line.isBlank()) {
                 // A blank line splits the verses.
                 Spacer(Modifier.height(LINE_GAP * 2))

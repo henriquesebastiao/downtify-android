@@ -16,7 +16,12 @@ data class OfflineCollection(
     val key: String get() = keyOf(type, refId)
 
     companion object {
-        val KEEPABLE = setOf(PlaybackContextType.Album, PlaybackContextType.Playlist, PlaybackContextType.Liked)
+        val KEEPABLE = setOf(
+            PlaybackContextType.Album,
+            PlaybackContextType.Playlist,
+            PlaybackContextType.Liked,
+            PlaybackContextType.Songs,
+        )
 
         fun keyOf(type: PlaybackContextType, refId: String): String = "${type.name}:$refId"
     }

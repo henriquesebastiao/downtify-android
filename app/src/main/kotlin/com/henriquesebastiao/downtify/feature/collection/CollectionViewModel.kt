@@ -53,6 +53,8 @@ data class CollectionOffline(
     val total: Int = 0,
     /** Tracks of this collection with a copy on the phone (kept here or by another collection). */
     val downloadedIds: Set<String> = emptySet(),
+    /** Tracks of this collection currently queued or downloading. */
+    val downloadingIds: Set<String> = emptySet(),
 ) {
     val isComplete: Boolean get() = kept && total > 0 && downloaded == total
 }
@@ -136,14 +138,12 @@ class CollectionViewModel @Inject constructor(
                 kept = kept != null,
                 downloaded = kept?.progress?.downloaded ?: 0,
                 total = kept?.progress?.total ?: 0,
-                downloadedIds =
-                    offlineState?.files?.keys?.let { ids ->
-                        state.tracks.map { it.id }.filterTo(mutableSetOf()) {
-                            it in
-                                ids
-                        }
-                    }
-                        ?: emptySet(),
+                downloadedIds = offlineState?.files?.keys?.let { ids ->
+                    state.tracks.map { it.id }.filterTo(mutableSetOf()) { it in ids }
+                } ?: emptySet(),
+                downloadingIds = offlineState?.plan?.toDownload?.map { it.id }?.let { ids ->
+                    state.tracks.map { it.id }.filterTo(mutableSetOf()) { it in ids }
+                } ?: emptySet(),
             ),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CollectionUiState(kind = kind))
@@ -164,6 +164,14 @@ class CollectionViewModel @Inject constructor(
 
     fun toggleLike(track: Track) {
         viewModelScope.launch { library.setLiked(track.id, track.id !in uiState.value.likedIds) }
+    }
+
+    fun downloadTrack(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, true) }
+    }
+
+    fun removeTrackDownload(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, false) }
     }
 
     fun toggleFavorite() {

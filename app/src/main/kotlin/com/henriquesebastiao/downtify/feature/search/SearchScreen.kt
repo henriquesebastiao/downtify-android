@@ -121,7 +121,12 @@ fun SearchRoute(
         onQueryChange = viewModel::onQueryChange,
         onFilterChange = viewModel::onFilterChange,
         onPlaySong = viewModel::playSong,
-        trackActions = TrackActions(onAddToQueue = viewModel::addToQueue),
+        trackActions = TrackActions(
+            onToggleLike = viewModel::toggleLike,
+            onAddToQueue = viewModel::addToQueue,
+            onDownload = viewModel::downloadTrack,
+            onRemoveDownload = viewModel::removeTrackDownload,
+        ),
         remote = RemoteActions(
             onRetry = viewModel::retry,
             onPlay = viewModel::playRemote,
@@ -221,7 +226,7 @@ fun SearchScreen(
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                items(SearchFilter.entries) { filter ->
+                items(SearchFilter.entries, key = { it.name }, contentType = { "filter" }) { filter ->
                     val selected = filter == state.filter
                     FilterChip(
                         selected = selected,
@@ -278,7 +283,7 @@ private fun Results(
             if (!results.isEmpty) {
                 item(key = "library") { SectionTitle(stringResource(R.string.search_in_library)) }
             }
-            items(results.albums, key = { "album:${it.id}" }) { album ->
+            items(results.albums, key = { "album:${it.id}" }, contentType = { "album" }) { album ->
                 CoverItem(
                     modifier = Modifier.padding(horizontal = Spacing.screen),
                     title = album.title,
@@ -291,7 +296,7 @@ private fun Results(
                     onClick = { navigation.onAlbum(album.id) },
                 )
             }
-            items(results.artists, key = { "artist:${it.id}" }) { artist ->
+            items(results.artists, key = { "artist:${it.id}" }, contentType = { "artist" }) { artist ->
                 CoverItem(
                     modifier = Modifier.padding(horizontal = Spacing.screen),
                     title = artist.name,
@@ -306,7 +311,7 @@ private fun Results(
                     placeholderIcon = DowntifyIcons.Artist,
                 )
             }
-            items(results.playlists, key = { "playlist:${it.name}" }) { playlist ->
+            items(results.playlists, key = { "playlist:${it.name}" }, contentType = { "playlist" }) { playlist ->
                 CoverItem(
                     modifier = Modifier.padding(horizontal = Spacing.screen),
                     title = playlist.name,
@@ -320,7 +325,11 @@ private fun Results(
                     placeholderIcon = DowntifyIcons.Playlist,
                 )
             }
-            itemsIndexed(results.songs, key = { _, t -> "song:${t.id}" }) { index, track ->
+            itemsIndexed(
+                results.songs,
+                key = { _, t -> "song:${t.id}" },
+                contentType = { _, _ -> "song" },
+            ) { index, track ->
                 TrackItem(
                     track = track,
                     onClick = { onPlaySong(index) },
@@ -328,6 +337,9 @@ private fun Results(
                     coverUrl = covers.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL),
                     isCurrent = track.id == state.currentTrackId,
                     isPlaying = state.isPlaying,
+                    isLiked = track.id in state.likedIds,
+                    downloaded = track.id in state.downloadedIds,
+                    downloading = track.id in state.downloadingIds,
                     actions = trackActions,
                 )
             }
@@ -419,7 +431,7 @@ private fun LazyListScope.remoteSongs(
     navigation: SearchNavigation,
     remote: RemoteActions,
 ) {
-    items(songs, key = { "remote:${it.id}" }) { song ->
+    items(songs, key = { "remote:${it.id}" }, contentType = { "remote_song" }) { song ->
         val libraryTrack = state.library?.findSong(song)
         val playing = state.playingStreamId?.let { StreamVideo.videoIdOf(song) == it } == true
         RemoteSongRow(
@@ -446,7 +458,7 @@ private fun LazyListScope.remoteAlbums(
     navigation: SearchNavigation,
     remote: RemoteActions,
 ) {
-    items(albums, key = { "remote-album:${it.id}" }) { album ->
+    items(albums, key = { "remote-album:${it.id}" }, contentType = { "remote_album" }) { album ->
         RemoteAlbumRow(
             modifier = Modifier.padding(horizontal = Spacing.screen),
             album = album,

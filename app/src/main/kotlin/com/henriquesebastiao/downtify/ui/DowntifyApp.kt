@@ -376,6 +376,7 @@ private fun AppNavHost(navController: NavHostController, onOpenMenu: () -> Unit)
                     when (item.type) {
                         PlaybackContextType.Album -> toAlbum(item.refId)
                         PlaybackContextType.Playlist -> toPlaylist(item.refId)
+                        PlaybackContextType.Songs -> navController.navigateTopLevel(TopLevelDestination.Library)
                         else -> navController.navigate(LikedRoute)
                     }
                 },

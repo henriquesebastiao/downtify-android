@@ -157,7 +157,7 @@ fun ShowScreen(
                             )
                         }
                     }
-                    items(state.episodes, key = { it.id }) { episode ->
+                    items(state.episodes, key = { it.id }, contentType = { "episode" }) { episode ->
                         EpisodeRow(
                             episode = episode,
                             busy = episode.id in state.busy,

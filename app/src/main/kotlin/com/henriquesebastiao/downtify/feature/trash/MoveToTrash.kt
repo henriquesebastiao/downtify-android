@@ -106,7 +106,7 @@ private fun ConfirmDialog(state: MoveToTrashState.Confirm, onConfirm: () -> Unit
                     pluralStringResource(R.plurals.trash_confirm_body, state.retentionDays, state.retentionDays),
                 )
                 LazyColumn(Modifier.heightIn(max = PREVIEW_LIST_HEIGHT)) {
-                    items(items, key = { it.id }) { item -> PreviewRow(item) }
+                    items(items, key = { it.id }, contentType = { "trash_item" }) { item -> PreviewRow(item) }
                 }
             }
         },

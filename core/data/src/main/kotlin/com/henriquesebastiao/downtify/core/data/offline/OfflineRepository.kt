@@ -370,7 +370,7 @@ class OfflineRepository @Inject constructor(
         }
         val policy = when {
             wifiOnly != scheduledWifiOnly -> ExistingWorkPolicy.REPLACE
-            !scheduledIds.containsAll(ids) -> ExistingWorkPolicy.APPEND_OR_REPLACE
+            !scheduledIds.containsAll(ids) -> ExistingWorkPolicy.REPLACE
             else -> return
         }
         scheduledIds = ids
@@ -439,6 +439,15 @@ class OfflineRepository @Inject constructor(
                     (playlists.firstOrNull { it.name == c.refId }?.let { snapshot.tracks(it.trackIds) } ?: emptyList())
 
             PlaybackContextType.Liked -> "" to snapshot.tracks(liked)
+
+            PlaybackContextType.Songs -> {
+                val track = snapshot.byId[c.refId]
+                if (track != null) {
+                    track.displayTitle to listOf(track)
+                } else {
+                    "" to emptyList()
+                }
+            }
 
             else -> "" to emptyList()
         }
