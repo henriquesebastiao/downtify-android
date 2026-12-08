@@ -66,6 +66,19 @@ fun RadioScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
+            Button(onClick = if (playing == null) onListen else onStop, enabled = !state.connecting) {
+                Text(
+                    stringResource(
+                        if (state.connecting) {
+                            R.string.radio_starting
+                        } else if (playing != null) {
+                            R.string.radio_stop
+                        } else {
+                            R.string.radio_listen
+                        },
+                    ),
+                )
+            }
             Artwork(
                 playing?.coverUrl,
                 contentDescription = null,
@@ -84,19 +97,6 @@ fun RadioScreen(
                     ),
                 )
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.radio_retry)) }
-            }
-            Button(onClick = if (playing == null) onListen else onStop, enabled = !state.connecting) {
-                Text(
-                    stringResource(
-                        if (state.connecting) {
-                            R.string.radio_starting
-                        } else if (playing != null) {
-                            R.string.radio_stop
-                        } else {
-                            R.string.radio_listen
-                        },
-                    ),
-                )
             }
             Spacer(Modifier.padding(bottom = Spacing.xl))
         }

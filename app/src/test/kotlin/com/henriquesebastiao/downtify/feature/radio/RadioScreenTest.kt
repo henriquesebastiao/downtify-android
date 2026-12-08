@@ -26,7 +26,7 @@ class RadioScreenTest {
             }
         }
         compose.onNodeWithText("Listen").assertIsEnabled().performClick()
-        assertEquals(1, clicks)
+        compose.runOnIdle { assertEquals(1, clicks) }
     }
 
     @Test fun `a playing station exposes stop without a second player`() {
@@ -37,6 +37,6 @@ class RadioScreenTest {
             }
         }
         compose.onNodeWithText("Stop listening").performClick()
-        assertEquals(1, stops)
+        compose.runOnIdle { assertEquals(1, stops) }
     }
 }
