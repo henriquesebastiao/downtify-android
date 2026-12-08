@@ -58,7 +58,7 @@ internal class ListenTracker(
         val id = player.currentMediaItem?.mediaId ?: return
         if (id != trackId) newPlay(id)
         // Podcast episodes and streams don't count as listens (they're not tracks the server knows).
-        if (EpisodeIds.isEpisode(id) || StreamIds.isStream(id)) return
+        if (EpisodeIds.isEpisode(id) || StreamIds.isStream(id) || RadioItems.isRadio(id)) return
         val duration = player.duration.takeIf { it != C.TIME_UNSET }
             ?: player.mediaMetadata.durationMs
             ?: return

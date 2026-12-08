@@ -72,7 +72,9 @@ internal class SessionArtworkTracker(
             PlayOrder.ahead(player, 4).mapNotNull { index ->
                 val item = player.getMediaItemAt(index)
                 val original = MediaItems.originalArtwork(item) ?: return@mapNotNull null
-                val source = if (!StreamIds.isStream(item.mediaId) && !EpisodeIds.isEpisode(item.mediaId)) {
+                val source = if (!StreamIds.isStream(item.mediaId) && !EpisodeIds.isEpisode(item.mediaId) &&
+                    !RadioItems.isRadio(item.mediaId)
+                ) {
                     Uri.parse(ServerUrls.cover(paired.baseUrl, item.mediaId, ServerUrls.COVER_LARGE))
                 } else {
                     original
@@ -93,7 +95,9 @@ internal class SessionArtworkTracker(
         coroutineContext.ensureActive()
         if (sessions.current?.artworkOwner != target.owner || target.index >= player.mediaItemCount) return
         val current = player.getMediaItemAt(target.index)
-        if (current.mediaId == target.id && current.mediaMetadata.artworkUri != image) {
+        if (current.mediaId == target.id && MediaItems.originalArtwork(current) == target.source &&
+            current.mediaMetadata.artworkUri != image
+        ) {
             player.replaceMediaItem(target.index, MediaItems.withArtwork(current, image))
         }
     }

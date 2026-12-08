@@ -74,6 +74,7 @@ internal class CarServiceFixture {
         service.activityReporter = mockk(relaxed = true)
         service.podcasts = mockk(relaxed = true)
         service.catalog = mockk(relaxed = true)
+        service.radioRepository = mockk(relaxed = true)
         service.resolver = mockk(relaxed = true)
         service.streamingClient = mockk(relaxed = true)
         service.syncCoordinator = mockk(relaxed = true)

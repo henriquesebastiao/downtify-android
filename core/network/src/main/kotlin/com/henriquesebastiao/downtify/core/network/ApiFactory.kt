@@ -36,6 +36,9 @@ class ApiFactory @Inject constructor(@DefaultClient private val client: OkHttpCl
     /** The music trash endpoints ([TrashApi]). */
     fun createTrash(baseUrl: String): TrashApi = retrofit(baseUrl).create(TrashApi::class.java)
 
+    /** Optional live radio, authenticated by the existing paired-device client. */
+    fun createRadio(baseUrl: String): RadioApi = retrofit(baseUrl).create(RadioApi::class.java)
+
     private fun retrofit(baseUrl: String, patient: Boolean = false): Retrofit {
         val slot = if (patient) cachedPatient else cached
         slot?.let { (url, retrofit) -> if (url == baseUrl) return retrofit }

@@ -577,4 +577,13 @@
     <string name="settings_client_certificate_active">Présentation de «\u00A0%1$s\u00A0» depuis le stockage des identifiants d’Android lorsque le serveur demande un certificat client.</string>
     <string name="settings_client_certificate_change">Changer</string>
     <string name="settings_client_certificate_remove">Retirer</string>
+    <string name="radio_title">Radio</string>
+    <string name="radio_listen">Écouter</string>
+    <string name="radio_stop">Arrêter l’écoute</string>
+    <string name="radio_starting">Connexion…</string>
+    <string name="radio_live">Radio en direct</string>
+    <string name="radio_unavailable">La radio n’est pas activée sur ce serveur.</string>
+    <string name="radio_permission">Un téléphone associé à un administrateur est requis.</string>
+    <string name="radio_failed">Connexion à la radio impossible.</string>
+    <string name="radio_retry">Réessayer</string>
 </resources>

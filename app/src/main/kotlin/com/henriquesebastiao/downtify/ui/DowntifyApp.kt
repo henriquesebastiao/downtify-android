@@ -381,6 +381,9 @@ private fun AppNavHost(navController: NavHostController, onOpenMenu: () -> Unit)
                 },
             )
         }
+        composable<com.henriquesebastiao.downtify.ui.navigation.RadioRoute> {
+            com.henriquesebastiao.downtify.feature.radio.RadioRoute(onBack = navController::popBackStack)
+        }
         composable<TrashDestination> { TrashScreenRoute(onBack = navController::popBackStack) }
         composable<SettingsDestination> {
             SettingsRoute(
@@ -419,6 +422,7 @@ private fun MiniPlayerHost(player: PlayerViewModel, expansion: PlayerExpansion, 
         state = state,
         onOpen = onOpen,
         onTogglePlay = player::togglePlayPause,
+        onStopRadio = player.stopRadio,
         onPrevious = player::previous,
         onNext = player::next,
         onSkipBack = player::skipBack,
@@ -479,6 +483,7 @@ private fun NowPlayingOverlay(
         NowPlayingActions(
             onCollapse = onClose,
             onTogglePlay = player::togglePlayPause,
+            onStopRadio = player.stopRadio,
             onNext = player::next,
             onPrevious = player::previous,
             onSeek = player::seekTo,
@@ -513,6 +518,7 @@ private fun NowPlayingOverlay(
                 state = state,
                 onOpen = onOpen,
                 onTogglePlay = player::togglePlayPause,
+                onStopRadio = player.stopRadio,
                 onPrevious = player::previous,
                 onNext = player::next,
                 onSkipBack = player::skipBack,

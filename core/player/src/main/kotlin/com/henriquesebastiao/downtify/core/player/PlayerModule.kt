@@ -11,6 +11,7 @@ import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import com.henriquesebastiao.downtify.core.network.di.StreamingClient
+import com.henriquesebastiao.downtify.core.network.session.SessionStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -60,18 +61,22 @@ object PlayerModule {
         http: OkHttpDataSource.Factory,
         resolver: StreamResolver,
         store: AudioCacheStore,
-    ): DataSource.Factory = ResolvingDataSource.Factory(
-        // file:// (offline copies) is read straight from disk; http(s) goes through the streaming cache.
-        DefaultDataSource.Factory(
-            context,
-            CacheDataSource.Factory()
-                .setCache(cache)
-                .setUpstreamDataSourceFactory(http)
-                .setCacheKeyFactory { it.key ?: store.uriKey(it.uri.toString()) }
-                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR),
-        ),
-        resolver,
-    )
+        sessions: SessionStore,
+    ): DataSource.Factory {
+        val cached = ResolvingDataSource.Factory(
+            // file:// (offline copies) is read straight from disk; http(s) goes through the streaming cache.
+            DefaultDataSource.Factory(
+                context,
+                CacheDataSource.Factory()
+                    .setCache(cache)
+                    .setUpstreamDataSourceFactory(http)
+                    .setCacheKeyFactory { it.key ?: store.uriKey(it.uri.toString()) }
+                    .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR),
+            ),
+            resolver,
+        )
+        return DataSource.Factory { RadioDataSource(cached.createDataSource(), http.createDataSource(), sessions) }
+    }
 
     @Provides
     @Singleton

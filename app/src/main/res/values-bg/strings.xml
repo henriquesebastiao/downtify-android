@@ -563,4 +563,13 @@
     <string name="settings_client_certificate_active">Представя „%1$s“ от хранилището за идентификационни данни на Android, когато сървърът поиска клиентски сертификат.</string>
     <string name="settings_client_certificate_change">Промени</string>
     <string name="settings_client_certificate_remove">Премахни</string>
+    <string name="radio_title">Радио</string>
+    <string name="radio_listen">Слушане</string>
+    <string name="radio_stop">Спиране на слушането</string>
+    <string name="radio_starting">Свързване…</string>
+    <string name="radio_live">Радио на живо</string>
+    <string name="radio_unavailable">Радиото не е включено на този сървър.</string>
+    <string name="radio_permission">Необходимо е сдвояване с администратор.</string>
+    <string name="radio_failed">Неуспешна връзка с радиото.</string>
+    <string name="radio_retry">Повторен опит</string>
 </resources>

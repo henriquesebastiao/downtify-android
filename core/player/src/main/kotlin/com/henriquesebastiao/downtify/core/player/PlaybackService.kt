@@ -123,6 +123,9 @@ class PlaybackService : MediaLibraryService() {
     private var episodes: EpisodeProgressTracker? = null
     private var prefetch: StreamPrefetchTracker? = null
     private var warmer: TranscodeWarmer? = null
+
+    @Inject lateinit var radioRepository: com.henriquesebastiao.downtify.core.data.radio.RadioRepository
+    private var radio: RadioPlayback? = null
     private var persistence: PlaybackPersistence? = null
     private val likeCommand = SessionCommand(ACTION_TOGGLE_LIKE, Bundle.EMPTY)
     private val addToQueueCommand = SessionCommand(ACTION_ADD_TO_QUEUE, Bundle.EMPTY)
@@ -172,6 +175,7 @@ class PlaybackService : MediaLibraryService() {
             .apply { launchIntent()?.let(::setSessionActivity) }
             .build()
 
+        radio = RadioPlayback(player, radioRepository, sessions, scope)
         callback.observe(checkNotNull(session))
         syncCoordinator.setMediaServiceActive(true)
         scope.launch {
@@ -245,6 +249,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         CarDiagnostics.service(false)
         syncCoordinator.setMediaServiceActive(false)
+        radio?.close()
         artworkTracker?.stop()
         readAhead.stop()
         persistence?.stop()
@@ -285,7 +290,7 @@ class PlaybackService : MediaLibraryService() {
         // Songs get a heart; an episode or a stream has nothing to like.
         combine(currentId, library.likedIds) { id, liked ->
             when {
-                EpisodeIds.isEpisode(id) || StreamIds.isStream(id) -> null
+                EpisodeIds.isEpisode(id) || StreamIds.isStream(id) || RadioItems.isRadio(id) -> null
                 else -> id != null && id in liked
             }
         }
@@ -339,6 +344,9 @@ class PlaybackService : MediaLibraryService() {
             player.moveMediaItem(from, PlayQueue.moveTarget(from, after))
         }
     }
+
+    private fun isLibrarySong(id: String) =
+        !EpisodeIds.isEpisode(id) && !StreamIds.isStream(id) && !RadioItems.isRadio(id)
 
     private fun likeButton(liked: Boolean): CommandButton =
         CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
@@ -404,11 +412,51 @@ class PlaybackService : MediaLibraryService() {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
             if (own(controller)) {
                 commands.add(likeCommand).add(addToQueueCommand).add(moveInQueueCommand)
+                    .add(SessionCommand(ACTION_RADIO_START, Bundle.EMPTY))
+                    .add(SessionCommand(ACTION_RADIO_STOP, Bundle.EMPTY))
             } else {
                 commands.add(likeCommand)
             }
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands.build()).build()
+        }
+
+        private fun enqueueCommand(session: MediaSession, args: Bundle): ListenableFuture<SessionResult> {
+            val track = args.getString(EXTRA_TRACK_ID)?.let { library.library.value?.byId?.get(it) }
+                ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+            addToQueue(
+                session.player as ExoPlayer,
+                MediaItems.from(track, sessions.current?.baseUrl, queued = true),
+            )
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
+        private fun radioCommand(action: String): ListenableFuture<SessionResult> {
+            if (action == ACTION_RADIO_STOP) {
+                radio?.stop()
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
+            return scope.future {
+                try {
+                    persistence?.awaitReady()
+                    radio?.start()
+                    SessionResult(SessionResult.RESULT_SUCCESS)
+                } catch (cancel: kotlinx.coroutines.CancellationException) {
+                    throw cancel
+                } catch (_: java.io.IOException) {
+                    SessionResult(SessionError.ERROR_IO)
+                } catch (error: retrofit2.HttpException) {
+                    SessionResult(
+                        if (error.code() ==
+                            403
+                        ) {
+                            SessionError.ERROR_PERMISSION_DENIED
+                        } else {
+                            SessionError.ERROR_IO
+                        },
+                    )
+                }
+            }
         }
 
         override fun onCustomCommand(
@@ -420,23 +468,18 @@ class PlaybackService : MediaLibraryService() {
             if (!own(controller) && customCommand.customAction != ACTION_TOGGLE_LIKE) {
                 return Futures.immediateFuture(SessionResult(SessionError.ERROR_PERMISSION_DENIED))
             }
+            if (customCommand.customAction in setOf(ACTION_RADIO_START, ACTION_RADIO_STOP)) {
+                return radioCommand(customCommand.customAction)
+            }
             if (customCommand.customAction == ACTION_TOGGLE_LIKE) {
                 val id = session.player.currentMediaItem?.mediaId
-                if (id != null && !EpisodeIds.isEpisode(id) && !StreamIds.isStream(id)) {
+                if (id != null && isLibrarySong(id)) {
                     val liked = id in library.likedIds.value
                     scope.launch { library.setLiked(id, !liked) }
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
-            if (customCommand.customAction == ACTION_ADD_TO_QUEUE) {
-                val track = args.getString(EXTRA_TRACK_ID)?.let { library.library.value?.byId?.get(it) }
-                    ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
-                addToQueue(
-                    session.player as ExoPlayer,
-                    MediaItems.from(track, sessions.current?.baseUrl, queued = true),
-                )
-                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
-            }
+            if (customCommand.customAction == ACTION_ADD_TO_QUEUE) return enqueueCommand(session, args)
             if (customCommand.customAction == ACTION_MOVE_IN_QUEUE) {
                 moveInQueue(
                     session.player as ExoPlayer,
@@ -468,6 +511,9 @@ class PlaybackService : MediaLibraryService() {
             return scope.future {
                 val resolved = withContext(Dispatchers.Default) {
                     mediaItems.mapNotNull { item ->
+                        if (RadioItems.isRadio(item.mediaId)) {
+                            return@mapNotNull item.buildUpon().setUri(RadioItems.uri).build()
+                        }
                         // An episode carries its file's address in the request metadata.
                         if (EpisodeIds.isEpisode(item.mediaId)) {
                             return@mapNotNull item.requestMetadata.mediaUri?.let { item.buildUpon().setUri(it).build() }
@@ -490,6 +536,8 @@ class PlaybackService : MediaLibraryService() {
     }
 
     companion object {
+        const val ACTION_RADIO_START = "com.henriquesebastiao.downtify.RADIO_START"
+        const val ACTION_RADIO_STOP = "com.henriquesebastiao.downtify.RADIO_STOP"
         const val ACTION_TOGGLE_LIKE = "com.henriquesebastiao.downtify.TOGGLE_LIKE"
         const val ACTION_ADD_TO_QUEUE = "com.henriquesebastiao.downtify.ADD_TO_QUEUE"
         const val ACTION_MOVE_IN_QUEUE = "com.henriquesebastiao.downtify.MOVE_IN_QUEUE"
