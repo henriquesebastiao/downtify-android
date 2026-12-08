@@ -66,7 +66,11 @@ fun RadioScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Artwork(playing?.coverUrl, Modifier.sizeIn(maxWidth = 320.dp).fillMaxWidth().aspectRatio(1f))
+            Artwork(
+                playing?.coverUrl,
+                contentDescription = null,
+                modifier = Modifier.sizeIn(maxWidth = 320.dp).fillMaxWidth().aspectRatio(1f),
+            )
             Text(playing?.title ?: stringResource(R.string.radio_title), style = MaterialTheme.typography.headlineSmall)
             playing?.artist?.takeIf { it.isNotBlank() }?.let { Text(it) }
             if (state.problem != null) {

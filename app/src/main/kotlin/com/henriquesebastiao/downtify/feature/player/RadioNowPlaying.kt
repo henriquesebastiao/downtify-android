@@ -40,7 +40,11 @@ internal fun RadioNowPlaying(
     ) {
         CircleButton(DowntifyIcons.Collapse, stringResource(R.string.player_close), actions.onCollapse)
         Text(stringResource(R.string.radio_live), style = MaterialTheme.typography.labelLarge)
-        Artwork(radio.coverUrl, Modifier.sizeIn(maxWidth = 400.dp).fillMaxWidth().aspectRatio(1f).then(coverModifier))
+        Artwork(
+            radio.coverUrl,
+            contentDescription = null,
+            modifier = Modifier.sizeIn(maxWidth = 400.dp).fillMaxWidth().aspectRatio(1f).then(coverModifier),
+        )
         Text(radio.title, style = MaterialTheme.typography.headlineSmall)
         Text(radio.artist, style = MaterialTheme.typography.titleMedium)
         Button(onClick = actions.onStopRadio) { Text(stringResource(R.string.radio_stop)) }
