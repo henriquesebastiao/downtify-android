@@ -176,7 +176,7 @@ fun DownloadsScreen(
                 }
             } else {
                 item(key = "header") { SectionTitle(stringResource(R.string.downloads_on_phone)) }
-                items(collections, key = { "${it.type}:${it.refId}" }) { item ->
+                items(collections, key = { "${it.type}:${it.refId}" }, contentType = { "download" }) { item ->
                     DownloadRow(item, state, onOpen = { onOpen(item) }, onRemove = { onRemove(item) })
                 }
             }
@@ -281,7 +281,7 @@ private fun LazyListScope.serverTab(state: DownloadsUiState) {
             )
         }
     }
-    items(state.serverJobs, key = { "job:${it.songId}" }) { job -> ServerJobRow(job) }
+    items(state.serverJobs, key = { "job:${it.songId}" }, contentType = { "job" }) { job -> ServerJobRow(job) }
 }
 
 /** A song the server is fetching: its progress as a wavy bar (a long wait), its place in line. */

@@ -510,7 +510,8 @@ private fun WavySlider(
     enabled: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val stroke = with(LocalDensity.current) { Stroke(width = SEEK_STROKE.toPx(), cap = StrokeCap.Round) }
+    val density = LocalDensity.current
+    val stroke = remember(density) { with(density) { Stroke(width = SEEK_STROKE.toPx(), cap = StrokeCap.Round) } }
     val state = rememberSliderState()
     LaunchedEffect(value) { state.value = value }
     Slider(

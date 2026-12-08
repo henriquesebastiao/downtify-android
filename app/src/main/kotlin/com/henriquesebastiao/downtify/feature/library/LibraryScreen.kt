@@ -131,6 +131,8 @@ fun LibraryRoute(
         trackActions = TrackActions(
             onToggleLike = viewModel::toggleLike,
             onAddToQueue = viewModel::addToQueue,
+            onDownload = viewModel::downloadTrack,
+            onRemoveDownload = viewModel::removeTrackDownload,
             onGoToAlbum = { navigation.onAlbum(it.albumId) },
             onGoToArtist = { navigation.onArtist(it.artistId) },
             onFindSimilar = { artist, title -> navigation.onSimilar(artist, title) },
@@ -493,7 +495,7 @@ private fun Albums(state: LibraryUiState, navigation: LibraryNavigation) {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(state.albums, key = { it.id }) { album ->
+                items(state.albums, key = { it.id }, contentType = { "album" }) { album ->
                     CoverCard(album.title, albumSubtitle(album), covers.track(album.coverTrackId), {
                         navigation.onAlbum(album.id)
                     })
@@ -503,7 +505,7 @@ private fun Albums(state: LibraryUiState, navigation: LibraryNavigation) {
         } else {
             val list = rememberLazyListState()
             LazyColumn(Modifier.fillMaxSize(), list, contentPadding = listPadding, verticalArrangement = listGap) {
-                items(state.albums, key = { it.id }) { album ->
+                items(state.albums, key = { it.id }, contentType = { "album" }) { album ->
                     CoverItem(
                         album.title,
                         albumSubtitle(album),
@@ -532,7 +534,7 @@ private fun Artists(state: LibraryUiState, navigation: LibraryNavigation) {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(state.artists, key = { it.id }) { artist ->
+                items(state.artists, key = { it.id }, contentType = { "artist" }) { artist ->
                     ArtistCard(artist.name, covers.track(artist.coverTrackId), {
                         navigation.onArtist(artist.id)
                     }, size = 104.dp)
@@ -542,7 +544,7 @@ private fun Artists(state: LibraryUiState, navigation: LibraryNavigation) {
         } else {
             val list = rememberLazyListState()
             LazyColumn(Modifier.fillMaxSize(), list, contentPadding = listPadding, verticalArrangement = listGap) {
-                items(state.artists, key = { it.id }) { artist ->
+                items(state.artists, key = { it.id }, contentType = { "artist" }) { artist ->
                     CoverItem(
                         artist.name,
                         artistSubtitle(artist),
@@ -582,7 +584,7 @@ private fun Playlists(state: LibraryUiState, navigation: LibraryNavigation) {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(state.playlists, key = { it.playlist?.name ?: "" }) { item ->
+                items(state.playlists, key = { it.playlist?.name ?: "liked" }, contentType = { "playlist" }) { item ->
                     CoverCard(
                         title = item.playlist?.title ?: liked,
                         subtitle = songsCount(item.count),
@@ -596,7 +598,7 @@ private fun Playlists(state: LibraryUiState, navigation: LibraryNavigation) {
         } else {
             val list = rememberLazyListState()
             LazyColumn(Modifier.fillMaxSize(), list, contentPadding = listPadding, verticalArrangement = listGap) {
-                items(state.playlists, key = { it.playlist?.name ?: "" }) { item ->
+                items(state.playlists, key = { it.playlist?.name ?: "liked" }, contentType = { "playlist" }) { item ->
                     CoverItem(
                         title = item.playlist?.title ?: liked,
                         subtitle = songsCount(item.count),
@@ -618,7 +620,11 @@ private fun Songs(state: LibraryUiState, onPlay: (Int) -> Unit, actions: TrackAc
     Box(Modifier.fillMaxSize()) {
         val list = rememberLazyListState()
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = listPadding, verticalArrangement = songsGap) {
-            itemsIndexed(state.songs, key = { _, track: Track -> track.id }) { index, track ->
+            itemsIndexed(
+                state.songs,
+                key = { _, track: Track -> track.id },
+                contentType = { _, _ -> "song" },
+            ) { index, track ->
                 TrackItem(
                     track = track,
                     onClick = { onPlay(index) },
@@ -626,6 +632,8 @@ private fun Songs(state: LibraryUiState, onPlay: (Int) -> Unit, actions: TrackAc
                     isCurrent = track.id == state.currentTrackId,
                     isPlaying = state.isPlaying,
                     isLiked = track.id in state.likedIds,
+                    downloaded = track.id in state.downloadedIds,
+                    downloading = track.id in state.downloadingIds,
                     actions = actions,
                     compact = true,
                 )

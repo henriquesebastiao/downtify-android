@@ -142,6 +142,7 @@ fun TrackItem(
     isPlaying: Boolean = false,
     isLiked: Boolean = false,
     downloaded: Boolean = false,
+    downloading: Boolean = false,
     actions: TrackActions = TrackActions(),
     shape: Shape = ListStyle.Separated.shapeOf(0, 1),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
@@ -199,21 +200,33 @@ fun TrackItem(
                     )
                 }
             },
-            supportingLeading = if (downloaded) {
-                {
-                    Icon(
-                        painterResource(DowntifyIcons.CheckCircle),
-                        contentDescription = stringResource(R.string.downloads_downloaded),
-                        tint = if (isCurrent) content else scheme.primary,
-                        modifier = Modifier.padding(end = 6.dp).size(16.dp),
-                    )
+            supportingLeading = when {
+                downloaded -> {
+                    {
+                        Icon(
+                            painterResource(DowntifyIcons.CheckCircle),
+                            contentDescription = stringResource(R.string.downloads_downloaded),
+                            tint = if (isCurrent) content else scheme.primary,
+                            modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                        )
+                    }
                 }
-            } else {
-                null
+
+                downloading -> {
+                    {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            color = if (isCurrent) content else scheme.primary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                        )
+                    }
+                }
+
+                else -> null
             },
             trailing = {
                 if (isCurrent) PlayingBars(animate = isPlaying, color = content)
-                TrackMenu(track, isLiked, actions, more)
+                TrackMenu(track, isLiked, downloaded, downloading, actions, more)
             },
         )
     }
@@ -277,6 +290,8 @@ data class TrackActions(
     val onToggleLike: ((Track) -> Unit)? = null,
     /** Also turns on swipe-right-to-queue on the row. */
     val onAddToQueue: ((Track) -> Unit)? = null,
+    val onDownload: ((Track) -> Unit)? = null,
+    val onRemoveDownload: ((Track) -> Unit)? = null,
     val onGoToAlbum: ((Track) -> Unit)? = null,
     val onGoToArtist: ((Track) -> Unit)? = null,
     val onFindSimilar: ((artist: String, title: String) -> Unit)? = null,
@@ -289,7 +304,14 @@ private data class TrackMenuColors(val container: Color, val content: Color)
 
 /** The track's "more" menu, behind the v3 rows' 48 dp tonal circle. */
 @Composable
-private fun TrackMenu(track: Track, isLiked: Boolean, actions: TrackActions, colors: TrackMenuColors) {
+private fun TrackMenu(
+    track: Track,
+    isLiked: Boolean,
+    downloaded: Boolean,
+    downloading: Boolean,
+    actions: TrackActions,
+    colors: TrackMenuColors,
+) {
     if (actions == TrackActions()) return
     var open by remember { mutableStateOf(false) }
     Box {
@@ -325,6 +347,30 @@ private fun TrackMenu(track: Track, isLiked: Boolean, actions: TrackActions, col
                         toggle(track)
                     },
                 )
+            }
+            actions.onDownload?.let { download ->
+                if (!downloaded && !downloading) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.collection_download)) },
+                        leadingIcon = { Icon(painterResource(DowntifyIcons.Downloads), contentDescription = null) },
+                        onClick = {
+                            open = false
+                            download(track)
+                        },
+                    )
+                }
+            }
+            actions.onRemoveDownload?.let { remove ->
+                if (downloaded || downloading) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.downloads_remove)) },
+                        leadingIcon = { Icon(painterResource(DowntifyIcons.Downloads), contentDescription = null) },
+                        onClick = {
+                            open = false
+                            remove(track)
+                        },
+                    )
+                }
             }
             if (track.albumId.isNotEmpty()) {
                 actions.onGoToAlbum?.let { go ->

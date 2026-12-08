@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
+import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.model.Artist
 import com.henriquesebastiao.downtify.core.model.PlaybackContext
 import com.henriquesebastiao.downtify.core.model.PlaybackContextType
@@ -26,6 +27,8 @@ data class ArtistUiState(
     val isPlaying: Boolean = false,
     val isCurrentContext: Boolean = false,
     val likedIds: Set<String> = emptySet(),
+    val downloadedIds: Set<String> = emptySet(),
+    val downloadingIds: Set<String> = emptySet(),
 )
 
 @HiltViewModel
@@ -33,14 +36,16 @@ class ArtistViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val library: LibraryRepository,
     private val player: PlayerController,
+    private val offline: OfflineRepository,
 ) : ViewModel() {
     private val artistId: String = savedState["artistId"] ?: ""
 
-    val uiState: StateFlow<ArtistUiState> = combine(library.library, library.likedIds, player.nowPlaying) {
-            snapshot,
-            liked,
-            playing,
-        ->
+    val uiState: StateFlow<ArtistUiState> = combine(
+        library.library,
+        library.likedIds,
+        player.nowPlaying,
+        offline.state,
+    ) { snapshot, liked, playing, offlineState ->
         val artist = snapshot?.artistsById?.get(artistId)
         val inAlbums = artist?.albums.orEmpty().flatMap { it.tracks }
         val loose = artist?.tracks.orEmpty().filter { it.albumId.isEmpty() }
@@ -53,6 +58,8 @@ class ArtistViewModel @Inject constructor(
             isCurrentContext =
                 playing.context?.let { it.type == PlaybackContextType.Artist && it.refId == artistId } == true,
             likedIds = liked.toSet(),
+            downloadedIds = offlineState?.files?.keys ?: emptySet(),
+            downloadingIds = offlineState?.plan?.toDownload?.mapTo(mutableSetOf()) { it.id } ?: emptySet(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ArtistUiState())
 
@@ -72,6 +79,14 @@ class ArtistViewModel @Inject constructor(
 
     fun toggleLike(track: Track) {
         viewModelScope.launch { library.setLiked(track.id, track.id !in uiState.value.likedIds) }
+    }
+
+    fun downloadTrack(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, true) }
+    }
+
+    fun removeTrackDownload(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, false) }
     }
 
     private companion object {

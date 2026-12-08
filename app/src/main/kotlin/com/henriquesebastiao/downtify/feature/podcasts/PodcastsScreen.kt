@@ -104,7 +104,7 @@ fun PodcastsScreen(
                     verticalArrangement = Arrangement.spacedBy(ListStyle.Separated.gap),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(state.shows, key = { it.id }) { show ->
+                    items(state.shows, key = { it.id }, contentType = { "show" }) { show ->
                         CoverItem(
                             title = show.name,
                             subtitle = subtitle(show),

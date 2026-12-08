@@ -72,14 +72,12 @@ fun rememberCoverSeed(coverUrl: String?): Int? {
     return seed
 }
 
-private suspend fun readSeed(context: Context, url: String): Int? {
+private suspend fun readSeed(context: Context, url: String): Int? = withContext(Dispatchers.IO) {
     val request = ImageRequest.Builder(context).data(url).size(PALETTE_SIZE).allowHardware(false).build()
     val bitmap = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
-        ?: return null
-    return withContext(Dispatchers.Default) {
-        val palette = Palette.from(bitmap).generate()
-        (palette.vibrantSwatch ?: palette.dominantSwatch)?.rgb
-    }
+        ?: return@withContext null
+    val palette = Palette.from(bitmap).generate()
+    (palette.vibrantSwatch ?: palette.dominantSwatch)?.rgb
 }
 
 // Seeds of the covers seen lately: going back to an album doesn't read its cover again.

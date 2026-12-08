@@ -230,7 +230,7 @@ private fun LazyListScope.trashTab(
         }
         return
     }
-    itemsIndexed(state.items, key = { _, item -> item.id }) { index, item ->
+    itemsIndexed(state.items, key = { _, item -> item.id }, contentType = { _, _ -> "trash_item" }) { index, item ->
         TrashRow(
             item = item,
             shape = index to state.items.size,
@@ -266,7 +266,7 @@ private fun LazyListScope.exclusionsTab(state: TrashUiState, onAllow: (TrashItem
         }
         return
     }
-    itemsIndexed(state.exclusions, key = { _, item -> "x:" + item.id }) { index, item ->
+    itemsIndexed(state.exclusions, key = { _, item -> item.id }, contentType = { _, _ -> "exclusion_item" }) { index, item ->
         MediaListItem(
             title = item.displayTitle,
             subtitle = listOf(item.artist, item.format).filter { it.isNotBlank() }.joinToString(" · "),

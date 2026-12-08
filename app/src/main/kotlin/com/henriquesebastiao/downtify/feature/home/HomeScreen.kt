@@ -354,7 +354,7 @@ private fun QuickAccessSection(
                     Modifier.heightIn(max = 480.dp),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    items(entries) { entry ->
+                    items(entries, key = { "${it.type}:${it.refId}" }, contentType = { "recent" }) { entry ->
                         QuickAccessTile(entry, playlists, {
                             expanded = false
                             onOpen(it)
@@ -436,7 +436,7 @@ private fun RecentlyAdded(albums: List<Album>, onOpenAlbum: (String) -> Unit, on
             contentPadding = PaddingValues(horizontal = Spacing.screen),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            items(albums, key = { it.id }) { album ->
+            items(albums, key = { it.id }, contentType = { "album" }) { album ->
                 CoverCard(
                     title = album.title,
                     subtitle = albumSubtitle(album),

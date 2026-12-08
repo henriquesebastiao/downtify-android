@@ -234,7 +234,7 @@ private fun Content(
             item(key = "artists-title") {
                 SectionHeader(stringResource(R.string.discover_artists), modifier = Modifier.padding(top = Spacing.sm))
             }
-            items(state.shownArtists, key = { "artist:${it.name}" }) { artist ->
+            items(state.shownArtists, key = { it.name }, contentType = { "artist" }) { artist ->
                 ArtistRow(
                     artist,
                     onOpen = { onOpen(DiscoverInput.searchFor(artist)) },
@@ -352,7 +352,7 @@ private fun AlbumRow(title: Int, albums: List<DiscoverAlbum>, onOpen: (String) -
             contentPadding = PaddingValues(horizontal = Spacing.screen),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            items(albums, key = { it.url.ifBlank { it.name + it.artist } }) { album ->
+            items(albums, key = { it.url.ifBlank { "${it.name}_${it.artist}" } }, contentType = { "album" }) { album ->
                 CoverCard(
                     title = album.name,
                     subtitle = listOf(album.artist, album.year).filter { it.isNotBlank() }.joinToString(" · "),
@@ -374,7 +374,7 @@ private fun PlaylistRow(playlists: List<DiscoverPlaylist>, onOpen: (String) -> U
             contentPadding = PaddingValues(horizontal = Spacing.screen),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            items(playlists, key = { it.url.ifBlank { it.name } }) { playlist ->
+            items(playlists, key = { it.url.ifBlank { it.name } }, contentType = { "playlist" }) { playlist ->
                 CoverCard(
                     title = playlist.name,
                     subtitle = playlist.owner.ifBlank { null },

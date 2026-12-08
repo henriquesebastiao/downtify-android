@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.library.LibrarySnapshot
 import com.henriquesebastiao.downtify.core.data.library.SyncStatus
+import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.data.settings.LibraryLayout
 import com.henriquesebastiao.downtify.core.data.settings.LibrarySort
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
@@ -55,6 +56,8 @@ data class LibraryUiState(
     val currentTrackId: String? = null,
     val isPlaying: Boolean = false,
     val likedIds: Set<String> = emptySet(),
+    val downloadedIds: Set<String> = emptySet(),
+    val downloadingIds: Set<String> = emptySet(),
 ) {
     /** Whether the tab has anything for Shuffle to play. */
     val canShuffle: Boolean get() = shuffleCandidates(this).isNotEmpty()
@@ -95,6 +98,7 @@ class LibraryViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val sync: SyncCoordinator,
     private val player: PlayerController,
+    private val offline: OfflineRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -120,11 +124,15 @@ class LibraryViewModel @Inject constructor(
         library.playlists,
         library.likedIds,
         settings.settings.map { it.libraryLayout }.distinctUntilChanged(),
-    ) { (snapshot, lists), playlists, liked, layout ->
+        offline.state,
+    ) { sortedAndSnapshot, playlists, liked, layout, offlineState ->
+        val (snapshot, lists) = sortedAndSnapshot
         lists.copy(
             layout = layout,
             playlists = playlistItems(snapshot, playlists, liked),
             likedIds = liked.toSet(),
+            downloadedIds = offlineState?.files?.keys ?: emptySet(),
+            downloadingIds = offlineState?.plan?.toDownload?.mapTo(mutableSetOf()) { it.id } ?: emptySet(),
         )
     }.flowOn(Dispatchers.Default)
 
@@ -175,6 +183,14 @@ class LibraryViewModel @Inject constructor(
 
     fun toggleLike(track: Track) {
         viewModelScope.launch { library.setLiked(track.id, track.id !in uiState.value.likedIds) }
+    }
+
+    fun downloadTrack(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, true) }
+    }
+
+    fun removeTrackDownload(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, false) }
     }
 
     // [descending] reverses the first key only: an artist's albums stay by year, an album's songs by number.

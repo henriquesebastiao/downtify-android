@@ -9,6 +9,7 @@ import com.henriquesebastiao.downtify.core.data.catalog.ServerQueueRepository
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.library.LibrarySnapshot
 import com.henriquesebastiao.downtify.core.data.library.SyncStatus
+import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.data.settings.LibraryLayout
 import com.henriquesebastiao.downtify.core.data.settings.LibrarySort
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
@@ -51,6 +52,7 @@ class DerivedLibraryStateTest {
     private val catalog = mockk<CatalogRepository>()
     private val queue = mockk<ServerQueueRepository>()
     private val remotePlayback = mockk<RemotePlayback>()
+    private val offline = mockk<OfflineRepository>()
     private val snapshot = MutableStateFlow<LibrarySnapshot?>(LibrarySnapshot(listOf(track("b"), track("a"))))
     private val playlists = MutableStateFlow<List<Playlist>>(emptyList())
     private val likes = MutableStateFlow<List<String>>(emptyList())
@@ -69,6 +71,7 @@ class DerivedLibraryStateTest {
         every { queue.jobs } returns MutableStateFlow<Map<String, ServerJob>>(emptyMap())
         every { catalog.requestedAlbums } returns MutableStateFlow<Map<String, List<String>>>(emptyMap())
         every { remotePlayback.resolvingId } returns MutableStateFlow<String?>(null)
+        every { offline.state } returns MutableStateFlow(null)
     }
 
     @After
@@ -79,7 +82,7 @@ class DerivedLibraryStateTest {
 
     @Test
     fun `likes layout and playback preserve sorted lists but sorting still updates`() = runTest(dispatcher) {
-        val model = LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, SavedStateHandle())
+        val model = LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, offline, SavedStateHandle())
         viewModels.put("subject", model)
         model.uiState.test {
             val original = matching { !it.loading }
@@ -114,6 +117,7 @@ class DerivedLibraryStateTest {
             catalog,
             queue,
             remotePlayback,
+            offline,
         )
         viewModels.put("subject", model)
         model.uiState.test {
@@ -140,7 +144,7 @@ class DerivedLibraryStateTest {
             viewModels.clear()
             snapshot.value = syntheticLibrary(size)
             likes.value = emptyList()
-            val model = LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, SavedStateHandle())
+            val model = LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, offline, SavedStateHandle())
             viewModels.put("subject", model)
             model.uiState.test {
                 var previous = matching { !it.loading }
@@ -178,6 +182,7 @@ class DerivedLibraryStateTest {
                 catalog,
                 queue,
                 remotePlayback,
+                offline,
             )
             viewModels.put("subject", model)
             model.uiState.test {

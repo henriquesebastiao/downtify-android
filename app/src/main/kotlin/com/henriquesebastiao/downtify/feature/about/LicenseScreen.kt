@@ -130,8 +130,8 @@ fun LicenseScreen(fullText: List<LicensePart>?, failed: Boolean, onBack: () -> U
                     )
                 }
             }
-            items(summary) { group -> LicenseSummary(group) }
-            item {
+            items(summary, key = { it.title }, contentType = { "summary" }) { group -> LicenseSummary(group) }
+            item(key = "full_text_title") {
                 Text(
                     stringResource(R.string.license_full_text),
                     style = MaterialTheme.typography.titleLarge,
@@ -139,7 +139,7 @@ fun LicenseScreen(fullText: List<LicensePart>?, failed: Boolean, onBack: () -> U
                 )
             }
             if (failed) {
-                item {
+                item(key = "failed") {
                     Text(
                         stringResource(R.string.license_text_unavailable),
                         style = MaterialTheme.typography.bodyMedium,
@@ -148,7 +148,7 @@ fun LicenseScreen(fullText: List<LicensePart>?, failed: Boolean, onBack: () -> U
                 }
             }
             if (fullText != null) {
-                items(fullText) { part -> LicensePartText(part) }
+                items(fullText, key = { it.text.take(20) }, contentType = { "part" }) { part -> LicensePartText(part) }
             }
         }
     }

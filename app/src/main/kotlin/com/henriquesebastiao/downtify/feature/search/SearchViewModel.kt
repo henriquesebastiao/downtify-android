@@ -8,6 +8,7 @@ import com.henriquesebastiao.downtify.core.data.catalog.CatalogRepository
 import com.henriquesebastiao.downtify.core.data.catalog.ServerQueueRepository
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.library.LibrarySnapshot
+import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.model.Album
 import com.henriquesebastiao.downtify.core.model.Artist
 import com.henriquesebastiao.downtify.core.model.CatalogLinks
@@ -90,6 +91,10 @@ data class SearchUiState(
     val library: LibrarySnapshot? = null,
     /** Liked library track ids. */
     val likedIds: Set<String> = emptySet(),
+    /** Downloaded track ids on this phone. */
+    val downloadedIds: Set<String> = emptySet(),
+    /** Track ids queued or downloading on this phone. */
+    val downloadingIds: Set<String> = emptySet(),
 )
 
 /** One-off messages for the snackbar. */
@@ -114,6 +119,7 @@ class SearchViewModel @Inject constructor(
     private val catalog: CatalogRepository,
     queue: ServerQueueRepository,
     private val remotePlayback: RemotePlayback,
+    private val offline: OfflineRepository,
 ) : ViewModel() {
     private val query = savedState.getStateFlow(KEY_QUERY, "")
     private val filter = savedState.getStateFlow(KEY_FILTER, SearchFilter.All.name)
@@ -133,7 +139,8 @@ class SearchViewModel @Inject constructor(
         filter,
         library.library,
         library.playlists,
-    ) { q, f, snapshot, playlists ->
+        offline.state,
+    ) { q, f, snapshot, playlists, offlineState ->
         val selected = SearchFilter.entries.firstOrNull { it.name == f } ?: SearchFilter.All
         val isLink = CatalogLinks.isLink(q)
         SearchUiState(
@@ -146,6 +153,8 @@ class SearchViewModel @Inject constructor(
             },
             isLink = isLink,
             library = snapshot,
+            downloadedIds = offlineState?.files?.keys ?: emptySet(),
+            downloadingIds = offlineState?.plan?.toDownload?.mapTo(mutableSetOf()) { it.id } ?: emptySet(),
         )
     }.flowOn(Dispatchers.Default)
 
@@ -232,6 +241,14 @@ class SearchViewModel @Inject constructor(
 
     fun toggleLike(track: Track) {
         viewModelScope.launch { library.setLiked(track.id, track.id !in uiState.value.likedIds) }
+    }
+
+    fun downloadTrack(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, true) }
+    }
+
+    fun removeTrackDownload(track: Track) {
+        viewModelScope.launch { offline.setKept(PlaybackContextType.Songs, track.id, false) }
     }
 
     private val lyricsSheet = MutableStateFlow<LyricsState?>(null)

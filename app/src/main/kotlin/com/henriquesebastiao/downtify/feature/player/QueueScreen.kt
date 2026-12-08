@@ -180,7 +180,7 @@ private fun LazyListScope.entries(
     reorder: QueueReorder,
     rowColor: Color,
 ) {
-    items(entries, key = ::entryKey) { entry ->
+    items(entries, key = ::entryKey, contentType = { "queue_entry" }) { entry ->
         val key = entryKey(entry)
         val dragging = reorder.draggingKey == key
         val moveUp = stringResource(R.string.player_queue_move_up)

@@ -117,6 +117,8 @@ fun CollectionRoute(
         trackActions = TrackActions(
             onToggleLike = viewModel::toggleLike,
             onAddToQueue = viewModel::addToQueue,
+            onDownload = viewModel::downloadTrack,
+            onRemoveDownload = viewModel::removeTrackDownload,
             onGoToAlbum = if (state.kind == CollectionKind.Album) null else { t -> onAlbum(t.albumId) },
             onGoToArtist = { onArtist(it.artistId) },
             onMoveToTrash = LocalMoveToTrash.current,
@@ -228,7 +230,11 @@ fun CollectionScreen(
                             )
                         }
                     }
-                    itemsIndexed(state.tracks, key = { i, t -> "$i:${t.id}" }) { index, track ->
+                    itemsIndexed(
+                        state.tracks,
+                        key = { i, t -> "${i}_${t.id}" },
+                        contentType = { _, _ -> "track" },
+                    ) { index, track ->
                         TrackItem(
                             track = track,
                             onClick = { onPlay(index) },
@@ -242,6 +248,7 @@ fun CollectionScreen(
                             isPlaying = state.isPlaying,
                             isLiked = track.id in state.likedIds,
                             downloaded = track.id in state.offline.downloadedIds,
+                            downloading = track.id in state.offline.downloadingIds,
                             actions = trackActions,
                             modifier = Modifier.padding(horizontal = Spacing.screen),
                         )

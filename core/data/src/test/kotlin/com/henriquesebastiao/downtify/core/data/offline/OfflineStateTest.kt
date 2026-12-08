@@ -64,4 +64,16 @@ class OfflineStateTest {
         assertTrue(s.collections.single().tracks.isEmpty())
         assertTrue(s.plan.toDownload.isEmpty())
     }
+
+    @Test
+    fun singleTrackCollectionResolvesAndDownloadsTrack() {
+        val s = state(
+            collections = listOf(
+                OfflineCollection(PlaybackContextType.Songs, "a1", addedAt = 1),
+            ),
+        )
+        assertEquals(listOf("a1"), s.plan.toDownload.map { it.id })
+        assertEquals("a1", s.collections.single().title)
+        assertTrue(s.isKept(PlaybackContextType.Songs, "a1"))
+    }
 }

@@ -83,6 +83,8 @@ fun ArtistRoute(
         trackActions = TrackActions(
             onToggleLike = viewModel::toggleLike,
             onAddToQueue = viewModel::addToQueue,
+            onDownload = viewModel::downloadTrack,
+            onRemoveDownload = viewModel::removeTrackDownload,
             onGoToAlbum = { onAlbum(it.albumId) },
             onMoveToTrash = LocalMoveToTrash.current,
         ),
@@ -177,7 +179,7 @@ fun ArtistScreen(
                             contentPadding = PaddingValues(horizontal = Spacing.screen),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                         ) {
-                            items(artist.albums, key = { it.id }) { album ->
+                            items(artist.albums, key = { it.id }, contentType = { "album" }) { album ->
                                 CoverCard(
                                     title = album.title,
                                     subtitle = album.year.ifBlank { null },
@@ -192,7 +194,7 @@ fun ArtistScreen(
                 item(key = "songs-header") {
                     SectionHeader(stringResource(R.string.artist_songs), modifier = Modifier.padding(top = Spacing.lg))
                 }
-                itemsIndexed(state.songs, key = { i, t -> "$i:${t.id}" }) { index, track ->
+                itemsIndexed(state.songs, key = { _, t -> t.id }, contentType = { _, _ -> "song" }) { index, track ->
                     TrackItem(
                         track = track,
                         onClick = { onPlay(index) },
@@ -200,6 +202,8 @@ fun ArtistScreen(
                         isCurrent = track.id == state.currentTrackId,
                         isPlaying = state.isPlaying,
                         isLiked = track.id in state.likedIds,
+                        downloaded = track.id in state.downloadedIds,
+                        downloading = track.id in state.downloadingIds,
                         actions = trackActions,
                         modifier = Modifier.padding(horizontal = Spacing.screen),
                     )
