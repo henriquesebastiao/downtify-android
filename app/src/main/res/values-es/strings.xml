@@ -577,4 +577,13 @@
     <string name="settings_client_certificate_active">Se presenta «%1$s» del almacén de credenciales de Android cuando el servidor pide un certificado de cliente.</string>
     <string name="settings_client_certificate_change">Cambiar</string>
     <string name="settings_client_certificate_remove">Quitar</string>
+    <string name="radio_title">Radio</string>
+    <string name="radio_listen">Escuchar</string>
+    <string name="radio_stop">Dejar de escuchar</string>
+    <string name="radio_starting">Conectando…</string>
+    <string name="radio_live">Radio en directo</string>
+    <string name="radio_unavailable">La radio no está activada en este servidor.</string>
+    <string name="radio_permission">Se requiere una vinculación de administrador.</string>
+    <string name="radio_failed">No se pudo conectar con la radio.</string>
+    <string name="radio_retry">Reintentar</string>
 </resources>

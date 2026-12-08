@@ -563,4 +563,13 @@
     <string name="settings_client_certificate_active">Παρουσίαση του «%1$s» από τον χώρο αποθήκευσης διαπιστευτηρίων του Android όταν ο διακομιστής ζητά πιστοποιητικό πελάτη.</string>
     <string name="settings_client_certificate_change">Αλλαγή</string>
     <string name="settings_client_certificate_remove">Αφαίρεση</string>
+    <string name="radio_title">Ραδιόφωνο</string>
+    <string name="radio_listen">Ακρόαση</string>
+    <string name="radio_stop">Διακοπή ακρόασης</string>
+    <string name="radio_starting">Σύνδεση…</string>
+    <string name="radio_live">Ζωντανό ραδιόφωνο</string>
+    <string name="radio_unavailable">Το ραδιόφωνο δεν είναι ενεργό σε αυτόν τον διακομιστή.</string>
+    <string name="radio_permission">Απαιτείται σύζευξη διαχειριστή.</string>
+    <string name="radio_failed">Αδυναμία σύνδεσης στο ραδιόφωνο.</string>
+    <string name="radio_retry">Δοκιμή ξανά</string>
 </resources>

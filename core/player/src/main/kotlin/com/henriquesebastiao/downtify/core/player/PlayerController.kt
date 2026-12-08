@@ -236,12 +236,26 @@ class PlayerController @Inject constructor(
     fun setSpeed(speed: Float) = command { it.setPlaybackSpeed(speed) }
 
     fun togglePlayPause() = command {
-        if (it.isPlaying) {
+        if (RadioItems.isRadio(it.currentMediaItem?.mediaId)) {
+            if (it.isPlaying) stopRadio() else main.launch { startRadio() }
+        } else if (it.isPlaying) {
             it.pause()
         } else {
             if (it.playbackState == Player.STATE_IDLE) it.prepare()
             if (it.playbackState == Player.STATE_ENDED) it.seekToDefaultPosition()
             it.play()
+        }
+    }
+
+    suspend fun startRadio(): Int = withContext(Dispatchers.Main.immediate) {
+        connect().sendCustomCommand(
+            SessionCommand(PlaybackService.ACTION_RADIO_START, Bundle.EMPTY),
+            Bundle.EMPTY,
+        ).await().resultCode
+    }
+    fun stopRadio() {
+        main.launch {
+            connect().sendCustomCommand(SessionCommand(PlaybackService.ACTION_RADIO_STOP, Bundle.EMPTY), Bundle.EMPTY)
         }
     }
 
@@ -313,9 +327,26 @@ class PlayerController @Inject constructor(
         main.launch { block(connect()) }
     }
 
-    private data class CurrentContent(val track: Track?, val episode: PlayingEpisode?, val stream: PlayingStream?)
+    private data class CurrentContent(
+        val track: Track?,
+        val episode: PlayingEpisode?,
+        val stream: PlayingStream?,
+        val radio: PlayingRadio? = null,
+    )
 
     private fun contentOf(item: MediaItem?): CurrentContent {
+        if (RadioItems.isRadio(item?.mediaId)) {
+            return CurrentContent(
+                null,
+                null,
+                null,
+                PlayingRadio(
+                    item?.mediaMetadata?.title?.toString().orEmpty(),
+                    item?.mediaMetadata?.artist?.toString().orEmpty(),
+                    item?.mediaMetadata?.artworkUri?.toString(),
+                ),
+            )
+        }
         val episode = item?.let(MediaItems::episodeOf)
         val stream = if (episode == null) item?.let(MediaItems::streamOf) else null
         val track = if (episode == null && stream == null) {
@@ -333,7 +364,9 @@ class PlayerController @Inject constructor(
     private fun refresh(queueChanged: Boolean = false) {
         val player = controller ?: return
         val item = player.currentMediaItem
-        val (track, episode, stream) = contentOf(item)
+        val content = contentOf(item)
+        val (track, episode, stream) = content
+        val radio = content.radio
         // Walking the whole list is the costly part: only when the list, its order or the current item moved.
         val upNext = if (queueChanged) upNextOf(player) else mutableState.value.upNext
         mutableState.update { old ->
@@ -341,6 +374,7 @@ class PlayerController @Inject constructor(
                 track = track,
                 episode = episode,
                 stream = stream,
+                radio = radio,
                 speed = player.playbackParameters.speed,
                 isPlaying = player.isPlaying,
                 isBuffering = player.playbackState == Player.STATE_BUFFERING,

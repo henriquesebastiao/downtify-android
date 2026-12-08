@@ -103,6 +103,7 @@ internal class PlaybackPersistence(
     }
 
     private fun captureQueue() {
+        if (RadioItems.isRadio(player.currentMediaItem?.mediaId)) return
         val current = (0 until player.mediaItemCount).map(player::getMediaItemAt)
         val saved = current.mapIndexed { index, item ->
             if (mediaItems.getOrNull(index) === item) items[index] else MediaItems.saved(item)
@@ -116,6 +117,7 @@ internal class PlaybackPersistence(
     }
 
     private fun checkpoint() {
+        if (RadioItems.isRadio(player.currentMediaItem?.mediaId)) return
         val expected = owner ?: return
         if (sessions.current?.playbackOwner != expected) return
         val index = player.currentMediaItemIndex

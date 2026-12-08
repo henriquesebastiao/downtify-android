@@ -32,6 +32,7 @@ fun MiniPlayer(
     modifier: Modifier = Modifier,
     onPrevious: () -> Unit = {},
     onNext: () -> Unit = {},
+    onStopRadio: () -> Unit = {},
     onSkipBack: () -> Unit = {},
     onSkipForward: () -> Unit = {},
     attached: Boolean = false,
@@ -40,12 +41,13 @@ fun MiniPlayer(
     val track = state.track
     val episode = state.episode
     val stream = state.stream
-    if (track == null && episode == null && stream == null) return
+    val radio = state.radio
+    if (!state.hasMedia) return
     val coverUrl = playingCoverUrl(state)
     CoverTheme(coverUrl) {
         MiniPlayerCard(
-            title = track?.displayTitle ?: stream?.title ?: episode?.title.orEmpty(),
-            subtitle = track?.displayArtist ?: stream?.artist ?: episode?.showName.orEmpty(),
+            title = radio?.title ?: track?.displayTitle ?: stream?.title ?: episode?.title.orEmpty(),
+            subtitle = radio?.artist ?: track?.displayArtist ?: stream?.artist ?: episode?.showName.orEmpty(),
             coverUrl = coverUrl,
             onOpen = onOpen,
             openLabel = stringResource(R.string.player_open),
@@ -53,22 +55,26 @@ fun MiniPlayer(
             coverModifier = coverModifier,
             modifier = modifier,
         ) {
-            if (episode != null) {
+            if (radio != null) {
+                MiniPlayerButton(DowntifyIcons.Close, stringResource(R.string.radio_stop), onStopRadio)
+            } else if (episode != null) {
                 MiniPlayerButton(DowntifyIcons.SkipBack, stringResource(R.string.player_skip_back), onSkipBack)
             } else {
                 MiniPlayerButton(DowntifyIcons.Previous, stringResource(R.string.player_previous), onPrevious)
             }
-            MiniPlayerButton(
-                if (state.isPlaying) DowntifyIcons.Pause else DowntifyIcons.Play,
-                stringResource(if (state.isPlaying) R.string.player_pause else R.string.player_play),
-                onTogglePlay,
-                main = true,
-                playing = state.isPlaying,
-                buffering = state.isBuffering,
-            )
-            if (episode != null) {
+            if (radio == null) {
+                MiniPlayerButton(
+                    if (state.isPlaying) DowntifyIcons.Pause else DowntifyIcons.Play,
+                    stringResource(if (state.isPlaying) R.string.player_pause else R.string.player_play),
+                    onTogglePlay,
+                    main = true,
+                    playing = state.isPlaying,
+                    buffering = state.isBuffering,
+                )
+            }
+            if (radio == null && episode != null) {
                 MiniPlayerButton(DowntifyIcons.SkipForward, stringResource(R.string.player_skip_forward), onSkipForward)
-            } else {
+            } else if (radio == null) {
                 MiniPlayerButton(DowntifyIcons.Next, stringResource(R.string.player_next), onNext)
             }
         }

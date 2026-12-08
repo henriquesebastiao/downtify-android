@@ -1,6 +1,6 @@
 package com.henriquesebastiao.downtify.core.player
 
-import com.henriquesebastiao.downtify.core.network.dto.RadioStatusDto
+import com.henriquesebastiao.downtify.core.model.RadioStation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -9,7 +9,7 @@ class RadioTrackTimelineTest {
     @Test
     fun repeatedStatusDoesNotPostponeArtworkAndClockDoesNotRunDuringABufferStall() {
         val subject = RadioTrackTimeline()
-        val track = RadioStatusDto(trackId = "b", title = "Techno", trackStartedAt = 30)
+        val track = RadioStation(trackId = "b", title = "Techno", trackStartedAt = 30)
         subject.offer(track, position = 12_000, waitMs = 22_000)
         subject.offer(track, position = 18_000, waitMs = 22_000)
         assertNull(subject.advance(18_000))
@@ -21,8 +21,8 @@ class RadioTrackTimelineTest {
     @Test
     fun aReconnectStartsWithAnEmptyTimelineAndLegacyServersStillWork() {
         val firstConnection = RadioTrackTimeline()
-        val old = RadioStatusDto(trackId = "a", title = "Calme")
-        val fresh = RadioStatusDto(trackId = "b", title = "Techno")
+        val old = RadioStation(trackId = "a", title = "Calme")
+        val fresh = RadioStation(trackId = "b", title = "Techno")
         firstConnection.offer(old, 0, 9000)
         val newConnection = RadioTrackTimeline()
         newConnection.offer(fresh, 0, 0)

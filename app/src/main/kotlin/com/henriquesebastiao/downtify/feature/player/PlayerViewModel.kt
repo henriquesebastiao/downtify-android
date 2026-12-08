@@ -98,6 +98,8 @@ class PlayerViewModel @Inject constructor(
         .flatMapLatest { id -> id?.let(library::lyricsOffset) ?: flowOf(0L) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0L)
 
+    val stopRadio: () -> Unit = player::stopRadio
+
     fun togglePlayPause() = player.togglePlayPause()
     fun next() = player.next()
     fun previous() = player.previous()

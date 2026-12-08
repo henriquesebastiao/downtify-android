@@ -11,7 +11,7 @@ import com.henriquesebastiao.downtify.ui.common.LocalCoverUrls
  * The player's surfaces seed their colors from the small one, so they all read the same cover.
  */
 @Composable
-fun playingCoverUrl(state: PlayerState, size: Int = ServerUrls.COVER_SMALL): String? =
-    state.episode?.artworkUrl?.ifBlank { null }
-        ?: state.stream?.coverUrl?.ifBlank { null }
-        ?: state.track?.let { LocalCoverUrls.current.track(it.id.takeIf { _ -> it.hasCover }, size) }
+fun playingCoverUrl(state: PlayerState, size: Int = ServerUrls.COVER_SMALL): String? = state.radio?.coverUrl
+    ?: state.episode?.artworkUrl?.ifBlank { null }
+    ?: state.stream?.coverUrl?.ifBlank { null }
+    ?: state.track?.let { LocalCoverUrls.current.track(it.id.takeIf { _ -> it.hasCover }, size) }

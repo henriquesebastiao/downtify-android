@@ -45,6 +45,8 @@ data class PlayingStream(
     val raw: String,
 )
 
+data class PlayingRadio(val title: String, val artist: String, val coverUrl: String?)
+
 /** What the mini player and Now Playing show. */
 data class PlayerState(
     /** The track playing, from the library (null when nothing is loaded, or an episode or stream is). */
@@ -53,6 +55,7 @@ data class PlayerState(
     val episode: PlayingEpisode? = null,
     /** A streamed song playing, when it isn't from the library. */
     val stream: PlayingStream? = null,
+    val radio: PlayingRadio? = null,
     /** 1 for music; an episode can play faster or slower. */
     val speed: Float = 1f,
     val readAheadReady: Int = 0,
@@ -74,7 +77,7 @@ data class PlayerState(
     /** The last playback error, for a message; cleared by the next track. */
     val error: PlaybackError? = null,
 ) {
-    val hasMedia: Boolean get() = track != null || episode != null || stream != null
+    val hasMedia: Boolean get() = track != null || episode != null || stream != null || radio != null
     val progress: Float get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
 }
 

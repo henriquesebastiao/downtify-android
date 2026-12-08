@@ -563,4 +563,13 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
+    <string name="radio_title">Radyo</string>
+    <string name="radio_listen">Dinle</string>
+    <string name="radio_stop">Dinlemeyi durdur</string>
+    <string name="radio_starting">Bağlanıyor…</string>
+    <string name="radio_live">Canlı radyo</string>
+    <string name="radio_unavailable">Bu sunucuda radyo etkin değil.</string>
+    <string name="radio_permission">Yönetici eşleştirmesi gerekiyor.</string>
+    <string name="radio_failed">Radyoya bağlanılamadı.</string>
+    <string name="radio_retry">Yeniden dene</string>
 </resources>

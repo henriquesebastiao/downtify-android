@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object LibraryRoute
 
+@Serializable data object RadioRoute
+
 @Serializable data object DownloadsRoute
 
 /** The server's music trash (an admin's pairing, while the server has it on). */
@@ -67,6 +69,7 @@ enum class DrawerDestination(
     /** Shown only to an admin's pairing on a server that has the music trash on. */
     val trashOnly: Boolean = false,
 ) {
+    Radio(RadioRoute, R.string.radio_title, DowntifyIcons.Play, DowntifyIcons.Play),
     Downloads(DownloadsRoute, R.string.nav_downloads, DowntifyIcons.Downloads, DowntifyIcons.DownloadsFilled),
     Trash(TrashRoute, R.string.nav_trash, DowntifyIcons.Delete, DowntifyIcons.Delete, trashOnly = true),
 }

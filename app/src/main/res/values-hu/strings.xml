@@ -563,4 +563,13 @@
     <string name="settings_client_certificate_active">A(z) „%1$s” bemutatása az Android hitelesítőadat-tárából, amikor a szerver ügyféltanúsítványt kér.</string>
     <string name="settings_client_certificate_change">Módosítás</string>
     <string name="settings_client_certificate_remove">Eltávolítás</string>
+    <string name="radio_title">Rádió</string>
+    <string name="radio_listen">Hallgatás</string>
+    <string name="radio_stop">Hallgatás leállítása</string>
+    <string name="radio_starting">Csatlakozás…</string>
+    <string name="radio_live">Élő rádió</string>
+    <string name="radio_unavailable">A rádió nincs engedélyezve ezen a szerveren.</string>
+    <string name="radio_permission">Rendszergazdai párosítás szükséges.</string>
+    <string name="radio_failed">Nem sikerült csatlakozni a rádióhoz.</string>
+    <string name="radio_retry">Újra</string>
 </resources>

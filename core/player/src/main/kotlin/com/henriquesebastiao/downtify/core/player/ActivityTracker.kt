@@ -62,7 +62,9 @@ internal class ActivityTracker(
         // Nothing was reported yet and nothing plays: no need to say "stopped".
         if (last == null && state == PlaybackActivityState.Stopped) return
         // Streams have no library row to report: keep quiet, like the web player does.
-        if (StreamIds.isStream(player.currentMediaItem?.mediaId)) {
+        if (StreamIds.isStream(player.currentMediaItem?.mediaId) ||
+            RadioItems.isRadio(player.currentMediaItem?.mediaId)
+        ) {
             last = key
             ticker?.cancel()
             return

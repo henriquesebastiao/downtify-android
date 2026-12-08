@@ -577,4 +577,13 @@
     <string name="settings_client_certificate_active">Apresentando “%1$s” do armazenamento de credenciais do Android quando o servidor solicita um certificado de cliente.</string>
     <string name="settings_client_certificate_change">Alterar</string>
     <string name="settings_client_certificate_remove">Remover</string>
+    <string name="radio_title">Rádio</string>
+    <string name="radio_listen">Ouvir</string>
+    <string name="radio_stop">Parar de ouvir</string>
+    <string name="radio_starting">Conectando…</string>
+    <string name="radio_live">Rádio ao vivo</string>
+    <string name="radio_unavailable">O rádio não está ativado neste servidor.</string>
+    <string name="radio_permission">É necessário vincular como administrador.</string>
+    <string name="radio_failed">Não foi possível conectar ao rádio.</string>
+    <string name="radio_retry">Tentar novamente</string>
 </resources>

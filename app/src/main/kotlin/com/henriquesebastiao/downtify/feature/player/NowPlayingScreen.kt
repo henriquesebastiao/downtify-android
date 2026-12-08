@@ -79,6 +79,7 @@ import com.henriquesebastiao.downtify.ui.common.PreviewData
 
 /** Everything Now Playing can ask for. */
 data class NowPlayingActions(
+    val onStopRadio: () -> Unit = {},
     val onCollapse: () -> Unit = {},
     val onTogglePlay: () -> Unit = {},
     val onNext: () -> Unit = {},
@@ -126,6 +127,10 @@ fun NowPlayingScreen(
     libraryTrack: Track? = null,
     coverModifier: Modifier = Modifier,
 ) {
+    state.radio?.let {
+        RadioNowPlaying(it, actions, modifier, coverModifier)
+        return
+    }
     val track = state.track
     val episode = state.episode
     val stream = state.stream

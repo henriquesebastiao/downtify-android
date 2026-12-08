@@ -571,4 +571,13 @@
     <string name="settings_client_certificate_active">Presenting “%1$s” from Android’s credential storage when the server asks for a client certificate.</string>
     <string name="settings_client_certificate_change">Change</string>
     <string name="settings_client_certificate_remove">Remove</string>
+    <string name="radio_title">Radio</string>
+    <string name="radio_listen">Listen</string>
+    <string name="radio_stop">Stop listening</string>
+    <string name="radio_starting">Connecting…</string>
+    <string name="radio_live">Live radio</string>
+    <string name="radio_unavailable">Radio is not enabled on this server.</string>
+    <string name="radio_permission">An administrator pairing is required.</string>
+    <string name="radio_failed">Could not connect to the radio.</string>
+    <string name="radio_retry">Try again</string>
 </resources>
