@@ -52,6 +52,14 @@ class AppDrawerTest {
     }
 
     @Test
+    fun openItListsDevicesAndReportsTheTap() {
+        var tapped: DrawerDestination? = null
+        show(DrawerValue.Open, onSelect = { tapped = it })
+        compose.onNodeWithText("Devices").assertIsDisplayed().performClick()
+        assertEquals(DrawerDestination.Devices, tapped)
+    }
+
+    @Test
     fun theOpenDestinationIsSelected() {
         show(DrawerValue.Open, selected = DrawerDestination.Downloads)
         compose.onNodeWithText("Downloads").assertIsSelected()

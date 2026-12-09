@@ -14,6 +14,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object DownloadsRoute
 
+/** The account's other players: continue here, remote control, synchronized playback. */
+@Serializable data object DevicesRoute
+
 /** The server's music trash (an admin's pairing, while the server has it on). */
 @Serializable data object TrashRoute
 
@@ -68,5 +71,6 @@ enum class DrawerDestination(
     val trashOnly: Boolean = false,
 ) {
     Downloads(DownloadsRoute, R.string.nav_downloads, DowntifyIcons.Downloads, DowntifyIcons.DownloadsFilled),
+    Devices(DevicesRoute, R.string.nav_devices, DowntifyIcons.Devices, DowntifyIcons.Devices),
     Trash(TrashRoute, R.string.nav_trash, DowntifyIcons.Delete, DowntifyIcons.Delete, trashOnly = true),
 }

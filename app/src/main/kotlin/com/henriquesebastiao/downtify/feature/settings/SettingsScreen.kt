@@ -124,6 +124,8 @@ fun SettingsRoute(
             onReadAhead = viewModel::setReadAhead,
             onStreamCacheMb = viewModel::setStreamCacheMb,
             onReadAheadMobile = viewModel::setReadAheadMobile,
+            onSyncAuto = viewModel::setSyncAuto,
+            onSyncDelay = viewModel::setSyncDelayMs,
             onSelectClientCertificate = {
                 chooseClientCertificate(
                     context = context,
@@ -162,6 +164,8 @@ data class SettingsActions(
     val onReadAhead: (Int) -> Unit = {},
     val onStreamCacheMb: (Int) -> Unit = {},
     val onReadAheadMobile: (Boolean) -> Unit = {},
+    val onSyncAuto: (Boolean) -> Unit = {},
+    val onSyncDelay: (Int) -> Unit = {},
     val onSelectClientCertificate: () -> Unit = {},
     val onClearClientCertificate: () -> Unit = {},
     val onUnpair: () -> Unit = {},
@@ -207,6 +211,9 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: M
             GroupedList(playbackRows(state, actions) { dialog = it })
             Spacer(Modifier.height(Spacing.lg))
             GroupedList(bufferRows(state, actions) { dialog = it })
+
+            GroupTitle(stringResource(R.string.settings_sync))
+            GroupedList(syncRows(state, actions))
 
             GroupTitle(stringResource(R.string.settings_downloads))
             GroupedList(downloadRows(state, actions) { dialog = it })
@@ -499,6 +506,43 @@ private fun playbackRows(
         action = RowAction.Click({ open(SettingsDialog.MobileQuality) }),
     ),
 )
+
+/** Synchronized playback: join a group by itself, and this device's shift against it (for a Bluetooth lag). */
+@Composable
+private fun syncRows(state: SettingsUiState, actions: SettingsActions): List<GroupedRow> = listOf(
+    GroupedRow(
+        title = stringResource(R.string.settings_sync_auto),
+        summary = stringResource(R.string.settings_sync_auto_summary),
+        icon = DowntifyIcons.Devices,
+        action = RowAction.Toggle(state.syncAuto, actions.onSyncAuto),
+    ),
+    GroupedRow(
+        title = stringResource(R.string.settings_sync_delay),
+        summary = stringResource(R.string.settings_sync_delay_hint),
+        action = RowAction.Control { SyncDelaySlider(state.syncDelayMs, actions.onSyncDelay) },
+    ),
+)
+
+/** −500..+500 ms in steps of 10: the value is kept when the finger lets go. */
+@Composable
+private fun SyncDelaySlider(delayMs: Int, onChange: (Int) -> Unit) {
+    var value by rememberSaveable(delayMs) { mutableStateOf(delayMs.toFloat()) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onChange(value.roundToInt()) },
+            valueRange = SYNC_DELAY_MIN.toFloat()..SYNC_DELAY_MAX.toFloat(),
+            steps = (SYNC_DELAY_MAX - SYNC_DELAY_MIN) / SYNC_DELAY_STEP - 1,
+            modifier = Modifier.weight(1f),
+        )
+        Tag(stringResource(R.string.settings_sync_delay_value, value.roundToInt()), tone = TagTone.Secondary)
+    }
+}
+
+private const val SYNC_DELAY_MIN = -500
+private const val SYNC_DELAY_MAX = 500
+private const val SYNC_DELAY_STEP = 10
 
 @Composable
 private fun downloadRows(

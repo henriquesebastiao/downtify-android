@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.henriquesebastiao.downtify.core.data.catalog.CatalogRepository
 import com.henriquesebastiao.downtify.core.data.catalog.ServerQueueRepository
+import com.henriquesebastiao.downtify.core.data.devices.DevicesRepository
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.model.Lyrics
 import com.henriquesebastiao.downtify.core.model.PlaybackSpeeds
+import com.henriquesebastiao.downtify.core.model.RemoteAction
 import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.core.model.ServerJob
 import com.henriquesebastiao.downtify.core.model.ServerJobStatus
@@ -17,6 +19,8 @@ import com.henriquesebastiao.downtify.core.player.PlayerController
 import com.henriquesebastiao.downtify.core.player.PlayerEvent
 import com.henriquesebastiao.downtify.core.player.PlayerState
 import com.henriquesebastiao.downtify.core.player.PlayingStream
+import com.henriquesebastiao.downtify.core.player.sync.RemoteView
+import com.henriquesebastiao.downtify.core.player.sync.SyncEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,18 +47,29 @@ sealed interface LyricsState {
 
 /** Shared by the mini player and Now Playing (activity scope). */
 @HiltViewModel
+@Suppress("TooManyFunctions")
 class PlayerViewModel @Inject constructor(
     private val player: PlayerController,
     private val library: LibraryRepository,
     server: ServerRepository,
     private val catalog: CatalogRepository,
     queue: ServerQueueRepository,
+    engine: SyncEngine,
+    private val devices: DevicesRepository,
 ) : ViewModel() {
     val state: StateFlow<PlayerState> = player.state
 
     val hasMedia: StateFlow<Boolean> = player.hasMedia
 
     val events: SharedFlow<PlayerEvent> = player.events
+
+    /** What the leader plays while this device follows the group without sounding; null otherwise. */
+    val remoteView: StateFlow<RemoteView?> = engine.remoteView
+
+    /** Only whether there is one: the shell must not recompose with the leader's ticking position. */
+    val hasRemote: StateFlow<Boolean> = engine.remoteView.map { it != null }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), engine.remoteView.value != null)
 
     /**
      * The library track behind the playing stream, once it has been
@@ -112,6 +127,22 @@ class PlayerViewModel @Inject constructor(
     fun clearQueued() = player.clearQueued()
     fun moveInQueue(from: Int, after: Int, queued: Boolean) = player.moveInQueue(from, after, queued)
     fun dismissError() = player.dismissError()
+
+    /** The remote control's buttons: sent to the group's leader, which plays. */
+    fun remoteTogglePlay() = remote { if (remoteView.value?.playing == true) RemoteAction.Pause else RemoteAction.Play }
+    fun remoteNext() = remote { RemoteAction.Next }
+    fun remotePrevious() = remote { RemoteAction.Previous }
+
+    /** "Tap to listen here": the sound moves to this device alone. */
+    fun listenHere() {
+        val self = devices.selfId.value ?: return
+        viewModelScope.launch { devices.setOutput(listOf(self)) }
+    }
+
+    private fun remote(action: () -> RemoteAction) {
+        val leader = devices.group.value?.leader?.id ?: return
+        viewModelScope.launch { devices.command(leader, action()) }
+    }
 
     fun toggleLike() {
         val id = state.value.track?.id ?: streamTrack.value?.id ?: return

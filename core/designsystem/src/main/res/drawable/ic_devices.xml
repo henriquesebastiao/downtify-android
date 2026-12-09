@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A screen and a phone, in the Material Symbols Rounded style (outlined). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:autoMirrored="false"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M160,160H600Q640,160 640,200V560Q640,600 600,600H160Q120,600 120,560V200Q120,160 160,160ZM200,240V520H560V240ZM200,660H560V740H200ZM740,340H820Q860,340 860,380V700Q860,740 820,740H740Q700,740 700,700V380Q700,340 740,340ZM740,420V640H820V420Z" />
+</vector>

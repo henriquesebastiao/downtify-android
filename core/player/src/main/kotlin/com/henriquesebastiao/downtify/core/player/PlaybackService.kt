@@ -46,6 +46,9 @@ import com.henriquesebastiao.downtify.core.model.PlayQueue
 import com.henriquesebastiao.downtify.core.model.StreamIds
 import com.henriquesebastiao.downtify.core.network.di.StreamingClient
 import com.henriquesebastiao.downtify.core.network.session.SessionStore
+import com.henriquesebastiao.downtify.core.player.sync.RemoteControlHost
+import com.henriquesebastiao.downtify.core.player.sync.SyncEngine
+import com.henriquesebastiao.downtify.core.player.sync.SyncGate
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.random.Random
@@ -116,6 +119,12 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var syncCoordinator: SyncCoordinator
 
+    @Inject lateinit var syncGate: SyncGate
+
+    @Inject lateinit var remoteHost: RemoteControlHost
+
+    @Inject lateinit var syncEngine: SyncEngine
+
     private var session: MediaLibrarySession? = null
     private var artworkTracker: SessionArtworkTracker? = null
     private var listens: ListenTracker? = null
@@ -184,7 +193,9 @@ class PlaybackService : MediaLibraryService() {
         )
 
         listens = ListenTracker(player, reporter, scope).also { it.start() }
-        activity = ActivityTracker(player, activityReporter, scope).also { it.start() }
+        activity = ActivityTracker(player, activityReporter, scope, syncGate).also { it.start() }
+        remoteHost.attach(player) { activity?.reportNow() }
+        syncEngine.attach(player)
         episodes = EpisodeProgressTracker(player, podcasts, scope).also { it.start() }
         prefetch = StreamPrefetchTracker(player, catalog, scope, enabled = { !readAhead.enabled }).also { it.start() }
         warmer =
@@ -250,6 +261,8 @@ class PlaybackService : MediaLibraryService() {
         persistence?.stop()
         listens?.stop()
         activity?.stop()
+        remoteHost.detach()
+        syncEngine.detach()
         episodes?.stop()
         prefetch?.stop()
         warmer?.stop()

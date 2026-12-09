@@ -8,6 +8,8 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.henriquesebastiao.downtify.core.data.db.DowntifyDatabase
 import com.henriquesebastiao.downtify.core.data.db.MIGRATION_3_4
+import com.henriquesebastiao.downtify.core.data.devices.DevicesRepository
+import com.henriquesebastiao.downtify.core.data.devices.DevicesRepositoryImpl
 import com.henriquesebastiao.downtify.core.data.sync.LibraryLocalStore
 import com.henriquesebastiao.downtify.core.data.sync.RoomLibraryStore
 import dagger.Binds
@@ -50,4 +52,7 @@ internal object DataModule {
 internal abstract class DataBindings {
     @Binds
     abstract fun libraryStore(store: RoomLibraryStore): LibraryLocalStore
+
+    @Binds
+    abstract fun devices(repository: DevicesRepositoryImpl): DevicesRepository
 }

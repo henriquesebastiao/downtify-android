@@ -57,6 +57,23 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun syncAutomaticallyIsASwitch() {
+        var value: Boolean? = null
+        show(actions = SettingsActions(onSyncAuto = { value = it }))
+        compose.onNodeWithText("Synchronized playback").performScrollTo().assertExists()
+        compose.onNodeWithText("Sync automatically").performScrollTo().assertIsOn()
+        compose.onNodeWithText("Sync automatically").performClick()
+        assertEquals(false, value)
+    }
+
+    @Test
+    fun syncDelayShowsItsValueWithASign() {
+        show(state = SettingsUiState(syncDelayMs = 120))
+        compose.onNodeWithText("Sync delay").performScrollTo().assertExists()
+        compose.onNodeWithText("+120 ms").performScrollTo().assertExists()
+    }
+
+    @Test
     fun pureBlackIsASwitch() {
         var value: Boolean? = null
         show(actions = SettingsActions(onAmoled = { value = it }))

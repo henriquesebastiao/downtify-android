@@ -563,4 +563,31 @@
     <string name="settings_client_certificate_active">Παρουσίαση του «%1$s» από τον χώρο αποθήκευσης διαπιστευτηρίων του Android όταν ο διακομιστής ζητά πιστοποιητικό πελάτη.</string>
     <string name="settings_client_certificate_change">Αλλαγή</string>
     <string name="settings_client_certificate_remove">Αφαίρεση</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Συσκευές</string>
+    <string name="devices_title">Συσκευές</string>
+    <string name="devices_this_device">Αυτή η συσκευή</string>
+    <string name="devices_other_devices">Άλλες συσκευές</string>
+    <string name="devices_continue_here">Συνέχεια εδώ</string>
+    <string name="devices_continue_failed">Δεν ήταν δυνατή η συνέχιση του τραγουδιού εδώ</string>
+    <string name="devices_play_here">Αναπαραγωγή εδώ</string>
+    <string name="devices_play_there">Αναπαραγωγή εκεί</string>
+    <string name="devices_play_all">Αναπαραγωγή σε όλες τις συσκευές</string>
+    <string name="devices_leave_group">Αποχώρηση από την ομάδα</string>
+    <string name="devices_volume">Ένταση</string>
+    <string name="devices_empty">Καμία άλλη συσκευή δεν είναι συνδεδεμένη</string>
+    <string name="devices_empty_body">Άνοιξε το Downtify σε άλλη συσκευή με τον ίδιο λογαριασμό και θα εμφανιστεί εδώ.</string>
+    <string name="devices_connected_device">Συνδεδεμένη συσκευή</string>
+    <string name="devices_nothing_playing">Καμία αναπαραγωγή</string>
+    <string name="devices_silent">Χωρίς ήχο</string>
+    <string name="devices_remote_listening">Αναπαραγωγή σε %1$s</string>
+    <string name="devices_handed_over">Η αναπαραγωγή μεταφέρθηκε στο %1$s</string>
+    <string name="devices_took_over">Η συσκευή %1$s ανέλαβε</string>
+    <string name="devices_tap_to_listen">Πάτησε για να ακούς εδώ</string>
+    <string name="settings_sync">Συγχρονισμένη αναπαραγωγή</string>
+    <string name="settings_sync_auto">Αυτόματος συγχρονισμός</string>
+    <string name="settings_sync_auto_summary">Οι συσκευές σου ακολουθούν η μία την άλλη από προεπιλογή. Ο ήχος παίζει σε μία συσκευή, εκτός αν επιλέξεις κι άλλες.</string>
+    <string name="settings_sync_delay">Καθυστέρηση συγχρονισμού</string>
+    <string name="settings_sync_delay_hint">Μετατοπίζει μόνο αυτή τη συσκευή. Αύξησέ το για ηχείο Bluetooth που ακούγεται αργά.</string>
 </resources>

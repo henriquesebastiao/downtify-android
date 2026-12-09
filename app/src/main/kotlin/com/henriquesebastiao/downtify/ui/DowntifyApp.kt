@@ -74,6 +74,7 @@ import com.henriquesebastiao.downtify.feature.about.LicenseRoute
 import com.henriquesebastiao.downtify.feature.artist.ArtistRoute
 import com.henriquesebastiao.downtify.feature.collection.CollectionRoute
 import com.henriquesebastiao.downtify.feature.connect.ConnectRoute
+import com.henriquesebastiao.downtify.feature.devices.DevicesRoute
 import com.henriquesebastiao.downtify.feature.discover.DiscoverRoute
 import com.henriquesebastiao.downtify.feature.downloads.DownloadsRoute
 import com.henriquesebastiao.downtify.feature.home.HomeRoute
@@ -88,6 +89,9 @@ import com.henriquesebastiao.downtify.feature.player.PlayerExpansion
 import com.henriquesebastiao.downtify.feature.player.PlayerViewModel
 import com.henriquesebastiao.downtify.feature.player.QueueActions
 import com.henriquesebastiao.downtify.feature.player.QueueScreen
+import com.henriquesebastiao.downtify.feature.player.RemoteActions
+import com.henriquesebastiao.downtify.feature.player.RemoteMiniPlayer
+import com.henriquesebastiao.downtify.feature.player.RemoteNowPlaying
 import com.henriquesebastiao.downtify.feature.player.miniPlayerAnchor
 import com.henriquesebastiao.downtify.feature.player.playingCoverUrl
 import com.henriquesebastiao.downtify.feature.player.rememberPlayerExpansion
@@ -107,6 +111,7 @@ import com.henriquesebastiao.downtify.ui.navigation.AboutRoute as AboutDestinati
 import com.henriquesebastiao.downtify.ui.navigation.AlbumRoute
 import com.henriquesebastiao.downtify.ui.navigation.AppDrawer
 import com.henriquesebastiao.downtify.ui.navigation.ArtistRoute as ArtistDestination
+import com.henriquesebastiao.downtify.ui.navigation.DevicesRoute as DevicesDestination
 import com.henriquesebastiao.downtify.ui.navigation.DiscoverRoute as DiscoverDestination
 import com.henriquesebastiao.downtify.ui.navigation.DownloadsRoute as DownloadsDestination
 import com.henriquesebastiao.downtify.ui.navigation.DrawerDestination
@@ -160,15 +165,30 @@ private fun MainShell() {
     val destination = backStack?.destination
     val player: PlayerViewModel = hiltViewModel()
     // Only whether something is loaded: the full state ticks twice a second and would recompose the whole shell.
-    val hasMedia by player.hasMedia.collectAsStateWithLifecycle()
+    val hasPlayerMedia by player.hasMedia.collectAsStateWithLifecycle()
+    // A device that follows a group without sounding shows the leader's song as a remote control.
+    val hasRemote by player.hasRemote.collectAsStateWithLifecycle()
+    val hasMedia = hasPlayerMedia || hasRemote
     val snackbar = remember { SnackbarHostState() }
     val addedToQueue = stringResource(R.string.track_added_to_queue)
+    val handedOver = stringResource(R.string.devices_handed_over, "%s")
+    val tookOver = stringResource(R.string.devices_took_over, "%s")
     LaunchedEffect(player) {
         player.events.collect { event ->
             when (event) {
                 is PlayerEvent.AddedToQueue -> {
                     snackbar.currentSnackbarData?.dismiss()
                     snackbar.showSnackbar(addedToQueue)
+                }
+
+                is PlayerEvent.HandedOver -> {
+                    snackbar.currentSnackbarData?.dismiss()
+                    snackbar.showSnackbar(handedOver.format(event.to))
+                }
+
+                is PlayerEvent.TookOver -> {
+                    snackbar.currentSnackbarData?.dismiss()
+                    snackbar.showSnackbar(tookOver.format(event.from))
                 }
             }
         }
@@ -381,6 +401,7 @@ private fun AppNavHost(navController: NavHostController, onOpenMenu: () -> Unit)
                 },
             )
         }
+        composable<DevicesDestination> { DevicesRoute(onBack = navController::popBackStack) }
         composable<TrashDestination> { TrashScreenRoute(onBack = navController::popBackStack) }
         composable<SettingsDestination> {
             SettingsRoute(
@@ -415,6 +436,25 @@ private fun AppNavHost(navController: NavHostController, onOpenMenu: () -> Unit)
 @Composable
 private fun MiniPlayerHost(player: PlayerViewModel, expansion: PlayerExpansion, onOpen: () -> Unit, attached: Boolean) {
     val state by player.state.collectAsStateWithLifecycle()
+    val remote by player.remoteView.collectAsStateWithLifecycle()
+    remote?.let { view ->
+        RemoteMiniPlayer(
+            view = view,
+            coverUrl = LocalCoverUrls.current.track(view.song.trackId, ServerUrls.COVER_SMALL),
+            onOpen = onOpen,
+            actions = RemoteActions(
+                onTogglePlay = player::remoteTogglePlay,
+                onPrevious = player::remotePrevious,
+                onNext = player::remoteNext,
+            ),
+            attached = attached,
+            coverModifier = Modifier.onGloballyPositioned { expansion.miniCover = it },
+            modifier = Modifier
+                .padding(horizontal = Spacing.screen, vertical = Spacing.xs)
+                .miniPlayerAnchor(expansion),
+        )
+        return
+    }
     MiniPlayer(
         state = state,
         onOpen = onOpen,
@@ -446,6 +486,7 @@ private fun NowPlayingOverlay(
     onNavigate: (Any) -> Unit,
 ) {
     val state by player.state.collectAsStateWithLifecycle()
+    val remote by player.remoteView.collectAsStateWithLifecycle()
     val isLiked by player.isLiked.collectAsStateWithLifecycle()
     val streamJob by player.streamJob.collectAsStateWithLifecycle()
     val streamTrack by player.streamTrack.collectAsStateWithLifecycle()
@@ -499,16 +540,41 @@ private fun NowPlayingOverlay(
             onSkipForward = player::skipForward,
             onCycleSpeed = player::cycleSpeed,
             onGoToShow = { onNavigate(ShowDestination(it)) },
+            onOpenDevices = { onNavigate(DevicesDestination) },
         )
     }
 
+    val remoteActions = remember(player, onClose, onNavigate) {
+        RemoteActions(
+            onCollapse = onClose,
+            onTogglePlay = player::remoteTogglePlay,
+            onPrevious = player::remotePrevious,
+            onNext = player::remoteNext,
+            onListenHere = player::listenHere,
+            onOpenDevices = { onNavigate(DevicesDestination) },
+        )
+    }
+    val covers = LocalCoverUrls.current
     ExpandingPlayer(
         expansion = expansion,
-        coverUrl = playingCoverUrl(state),
-        largeCoverUrl = playingCoverUrl(state, ServerUrls.COVER_LARGE),
+        coverUrl = remote?.let { covers.track(it.song.trackId, ServerUrls.COVER_SMALL) } ?: playingCoverUrl(state),
+        largeCoverUrl = remote?.let { covers.track(it.song.trackId, ServerUrls.COVER_LARGE) }
+            ?: playingCoverUrl(state, ServerUrls.COVER_LARGE),
         attached = attached,
         dragEnabled = !lyricsOpen && !queueOpen,
         mini = { coverModifier ->
+            val view = remote
+            if (view != null) {
+                RemoteMiniPlayer(
+                    view = view,
+                    coverUrl = covers.track(view.song.trackId, ServerUrls.COVER_SMALL),
+                    onOpen = onOpen,
+                    actions = remoteActions,
+                    attached = attached,
+                    coverModifier = coverModifier,
+                )
+                return@ExpandingPlayer
+            }
             MiniPlayer(
                 state = state,
                 onOpen = onOpen,
@@ -522,6 +588,16 @@ private fun NowPlayingOverlay(
             )
         },
         full = { coverModifier ->
+            val view = remote
+            if (view != null) {
+                RemoteNowPlaying(
+                    view = view,
+                    coverUrl = covers.track(view.song.trackId, ServerUrls.COVER_LARGE),
+                    actions = remoteActions,
+                    coverModifier = coverModifier,
+                )
+                return@ExpandingPlayer
+            }
             NowPlayingScreen(
                 state = state,
                 isLiked = isLiked,

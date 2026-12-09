@@ -571,4 +571,32 @@
     <string name="settings_client_certificate_active">Presenting “%1$s” from Android’s credential storage when the server asks for a client certificate.</string>
     <string name="settings_client_certificate_change">Change</string>
     <string name="settings_client_certificate_remove">Remove</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Devices</string>
+    <string name="devices_title">Devices</string>
+    <string name="devices_this_device">This device</string>
+    <string name="devices_other_devices">Other devices</string>
+    <string name="devices_continue_here">Continue here</string>
+    <string name="devices_continue_failed">Couldn\'t continue that song here</string>
+    <string name="devices_play_here">Play here</string>
+    <string name="devices_play_there">Play there</string>
+    <string name="devices_play_all">Play on all devices</string>
+    <string name="devices_leave_group">Leave the group</string>
+    <string name="devices_volume">Volume</string>
+    <string name="devices_empty">No other device connected</string>
+    <string name="devices_empty_body">Open Downtify on another device signed in to the same account and it will show up here.</string>
+    <string name="devices_connected_device">Connected device</string>
+    <string name="devices_nothing_playing">Nothing playing</string>
+    <string name="devices_silent">Not sounding</string>
+    <string name="devices_remote_listening">Playing on %1$s</string>
+    <string name="devices_handed_over">Playback moved to %1$s</string>
+    <string name="devices_took_over">%1$s took over</string>
+    <string name="devices_tap_to_listen">Tap to listen here</string>
+    <string name="settings_sync">Synchronized playback</string>
+    <string name="settings_sync_auto">Sync automatically</string>
+    <string name="settings_sync_auto_summary">Your devices follow each other by default. The sound plays on one device unless you pick more.</string>
+    <string name="settings_sync_delay">Sync delay</string>
+    <string name="settings_sync_delay_hint">Shifts this device only. Raise it for a Bluetooth speaker that sounds late.</string>
+    <string name="settings_sync_delay_value" translatable="false">%1$+d ms</string>
 </resources>

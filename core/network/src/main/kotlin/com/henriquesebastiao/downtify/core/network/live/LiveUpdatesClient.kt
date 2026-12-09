@@ -1,5 +1,7 @@
 package com.henriquesebastiao.downtify.core.network.live
 
+import com.henriquesebastiao.downtify.core.model.MonotonicClock
+import com.henriquesebastiao.downtify.core.model.PlaybackLiveEvent
 import com.henriquesebastiao.downtify.core.model.ServerJob
 import com.henriquesebastiao.downtify.core.network.CatalogJson
 import com.henriquesebastiao.downtify.core.network.NetworkJson
@@ -14,7 +16,8 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -37,6 +40,9 @@ sealed interface LiveEvent {
     /** Many downloads were queued at once: refetch `GET /api/queue`. */
     data object QueueReload : LiveEvent
 
+    /** A playback frame: sessions, commands, presence, groups, `clock_pong`. */
+    data class Playback(val event: PlaybackLiveEvent) : LiveEvent
+
     /**
      * The socket was closed with 4401 (the device was unpaired while connected)
      * or the handshake was refused (the server refuses before accepting with an
@@ -50,11 +56,17 @@ class LiveUpdatesClosed(cause: Throwable?) : IOException("WebSocket closed", cau
 
 /** The server's WebSocket. The token goes on the handshake, via the auth interceptor. */
 @Singleton
-class LiveUpdatesClient @Inject constructor(@DefaultClient client: OkHttpClient) {
+class LiveUpdatesClient @Inject constructor(@DefaultClient client: OkHttpClient, private val clock: MonotonicClock) {
     private val client = client.newBuilder()
         .readTimeout(0, TimeUnit.MILLISECONDS)
         .pingInterval(PING_SECONDS, TimeUnit.SECONDS)
         .build()
+
+    @Volatile
+    private var current: WebSocket? = null
+
+    /** Sends [text] (a JSON frame) on the open socket. False when there is none, or it refused the frame. */
+    fun send(text: String): Boolean = current?.send(text) == true
 
     /**
      * Events from [session]'s server until the socket closes. Completes normally
@@ -67,11 +79,14 @@ class LiveUpdatesClient @Inject constructor(@DefaultClient client: OkHttpClient)
             request,
             object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
+                    current = webSocket
                     trySend(LiveEvent.Connected)
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
-                    parse(text)?.let { trySend(it) }
+                    // The t3 of a clock_pong: read first, on OkHttp's reader thread.
+                    val receivedMs = clock.nowMs()
+                    parse(text, receivedMs)?.let { trySend(it) }
                 }
 
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -99,7 +114,10 @@ class LiveUpdatesClient @Inject constructor(@DefaultClient client: OkHttpClient)
                 }
             },
         )
-        awaitClose { socket.close(NORMAL_CLOSURE, null) }
+        awaitClose {
+            if (current === socket) current = null
+            socket.close(NORMAL_CLOSURE, null)
+        }
     }
 
     companion object {
@@ -110,9 +128,13 @@ class LiveUpdatesClient @Inject constructor(@DefaultClient client: OkHttpClient)
         private const val PING_SECONDS = 30L
 
         /** The events the app acts on; everything else (podcasts, …) is ignored. */
-        fun parse(text: String): LiveEvent? {
+        fun parse(text: String, receivedMs: Double = 0.0): LiveEvent? {
             val json = runCatching { NetworkJson.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return null
-            return when (json["type"]?.jsonPrimitive?.content) {
+            val type = (json["type"] as? JsonPrimitive)?.contentOrNull
+            if (PlaybackFrames.isPlayback(type)) {
+                return PlaybackFrames.decode(type.orEmpty(), json, receivedMs)?.let(LiveEvent::Playback)
+            }
+            return when (type) {
                 "library_changed" -> LiveEvent.LibraryChanged
                 "likes" -> LiveEvent.LikesChanged
                 "queue_reload" -> LiveEvent.QueueReload

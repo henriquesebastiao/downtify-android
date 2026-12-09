@@ -563,4 +563,31 @@
     <string name="settings_client_certificate_active">Представя „%1$s“ от хранилището за идентификационни данни на Android, когато сървърът поиска клиентски сертификат.</string>
     <string name="settings_client_certificate_change">Промени</string>
     <string name="settings_client_certificate_remove">Премахни</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Устройства</string>
+    <string name="devices_title">Устройства</string>
+    <string name="devices_this_device">Това устройство</string>
+    <string name="devices_other_devices">Други устройства</string>
+    <string name="devices_continue_here">Продължи тук</string>
+    <string name="devices_continue_failed">Песента не може да продължи тук</string>
+    <string name="devices_play_here">Пускане тук</string>
+    <string name="devices_play_there">Пускане там</string>
+    <string name="devices_play_all">Пускане на всички устройства</string>
+    <string name="devices_leave_group">Напусни групата</string>
+    <string name="devices_volume">Сила на звука</string>
+    <string name="devices_empty">Няма свързано друго устройство</string>
+    <string name="devices_empty_body">Отвори Downtify на друго устройство със същия акаунт и то ще се покаже тук.</string>
+    <string name="devices_connected_device">Свързано устройство</string>
+    <string name="devices_nothing_playing">Нищо не се възпроизвежда</string>
+    <string name="devices_silent">Без звук</string>
+    <string name="devices_remote_listening">Възпроизвеждане на %1$s</string>
+    <string name="devices_handed_over">Възпроизвеждането е прехвърлено на %1$s</string>
+    <string name="devices_took_over">%1$s пое водещата роля</string>
+    <string name="devices_tap_to_listen">Докосни, за да слушаш тук</string>
+    <string name="settings_sync">Синхронизирано възпроизвеждане</string>
+    <string name="settings_sync_auto">Автоматична синхронизация</string>
+    <string name="settings_sync_auto_summary">Устройствата ти по подразбиране се следват едно друго. Звукът излиза от едно устройство, освен ако не избереш още.</string>
+    <string name="settings_sync_delay">Забавяне на синхронизацията</string>
+    <string name="settings_sync_delay_hint">Измества само това устройство. Увеличи го за Bluetooth колона, която звучи със закъснение.</string>
 </resources>

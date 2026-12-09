@@ -563,4 +563,31 @@
     <string name="settings_client_certificate_active">A(z) „%1$s” bemutatása az Android hitelesítőadat-tárából, amikor a szerver ügyféltanúsítványt kér.</string>
     <string name="settings_client_certificate_change">Módosítás</string>
     <string name="settings_client_certificate_remove">Eltávolítás</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Eszközök</string>
+    <string name="devices_title">Eszközök</string>
+    <string name="devices_this_device">Ez az eszköz</string>
+    <string name="devices_other_devices">Más eszközök</string>
+    <string name="devices_continue_here">Folytatás itt</string>
+    <string name="devices_continue_failed">Ezt a dalt nem lehet itt folytatni</string>
+    <string name="devices_play_here">Lejátszás itt</string>
+    <string name="devices_play_there">Lejátszás ott</string>
+    <string name="devices_play_all">Lejátszás minden eszközön</string>
+    <string name="devices_leave_group">Kilépés a csoportból</string>
+    <string name="devices_volume">Hangerő</string>
+    <string name="devices_empty">Nincs másik csatlakoztatott eszköz</string>
+    <string name="devices_empty_body">Nyisd meg a Downtifyt egy másik eszközön ugyanazzal a fiókkal, és itt meg fog jelenni.</string>
+    <string name="devices_connected_device">Csatlakoztatott eszköz</string>
+    <string name="devices_nothing_playing">Nincs lejátszás</string>
+    <string name="devices_silent">Néma</string>
+    <string name="devices_remote_listening">Lejátszás itt: %1$s</string>
+    <string name="devices_handed_over">A lejátszás átkerült ide: %1$s</string>
+    <string name="devices_took_over">%1$s átvette a vezetést</string>
+    <string name="devices_tap_to_listen">Koppints, hogy itt hallgasd</string>
+    <string name="settings_sync">Szinkronizált lejátszás</string>
+    <string name="settings_sync_auto">Automatikus szinkronizálás</string>
+    <string name="settings_sync_auto_summary">Az eszközeid alapból követik egymást. A hang csak egy eszközön szól, hacsak nem választasz többet.</string>
+    <string name="settings_sync_delay">Szinkronkésleltetés</string>
+    <string name="settings_sync_delay_hint">Csak ezt az eszközt tolja el. Növeld, ha egy Bluetooth-hangszóró késve szól.</string>
 </resources>

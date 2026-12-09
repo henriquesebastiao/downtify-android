@@ -563,4 +563,31 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Cihazlar</string>
+    <string name="devices_title">Cihazlar</string>
+    <string name="devices_this_device">Bu cihaz</string>
+    <string name="devices_other_devices">Diğer cihazlar</string>
+    <string name="devices_continue_here">Burada devam et</string>
+    <string name="devices_continue_failed">Bu şarkıya burada devam edilemedi</string>
+    <string name="devices_play_here">Burada çal</string>
+    <string name="devices_play_there">Orada çal</string>
+    <string name="devices_play_all">Tüm cihazlarda çal</string>
+    <string name="devices_leave_group">Gruptan ayrıl</string>
+    <string name="devices_volume">Ses</string>
+    <string name="devices_empty">Bağlı başka cihaz yok</string>
+    <string name="devices_empty_body">Downtify\'ı aynı hesapla başka bir cihazda aç, burada görünecek.</string>
+    <string name="devices_connected_device">Bağlı cihaz</string>
+    <string name="devices_nothing_playing">Çalan bir şey yok</string>
+    <string name="devices_silent">Sessiz</string>
+    <string name="devices_remote_listening">%1$s cihazında çalıyor</string>
+    <string name="devices_handed_over">Çalma %1$s cihazına aktarıldı</string>
+    <string name="devices_took_over">%1$s devraldı</string>
+    <string name="devices_tap_to_listen">Burada dinlemek için dokun</string>
+    <string name="settings_sync">Eşzamanlı oynatma</string>
+    <string name="settings_sync_auto">Otomatik eşitle</string>
+    <string name="settings_sync_auto_summary">Cihazların varsayılan olarak birbirini izler. Daha fazlasını seçmedikçe ses tek bir cihazdan gelir.</string>
+    <string name="settings_sync_delay">Eşzamanlama gecikmesi</string>
+    <string name="settings_sync_delay_hint">Yalnızca bu cihazı kaydırır. Geç duyulan bir Bluetooth hoparlör için artır.</string>
 </resources>
