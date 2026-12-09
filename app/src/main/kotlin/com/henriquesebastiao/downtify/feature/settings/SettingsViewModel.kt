@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.henriquesebastiao.downtify.core.data.offline.OfflineLocationChange
 import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
+import com.henriquesebastiao.downtify.core.data.offline.OfflineState
 import com.henriquesebastiao.downtify.core.data.session.ConnectionState
 import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
@@ -37,6 +38,17 @@ data class SettingsUiState(
     val offlineDirectory: String = "",
     val locationChange: OfflineLocationChange = OfflineLocationChange.Idle,
     val clientCertificate: String? = null,
+    /** This device joins a synchronized group by itself. */
+    val syncAuto: Boolean = true,
+    /** This device's shift against the group, -500..500 ms. */
+    val syncDelayMs: Int = 0,
+)
+
+private class OfflineAndSync(
+    val offline: OfflineState?,
+    val change: OfflineLocationChange,
+    val syncAuto: Boolean,
+    val syncDelayMs: Int,
 )
 
 @HiltViewModel
@@ -51,8 +63,17 @@ class SettingsViewModel @Inject constructor(
         server.serverInfo,
         server.connection,
         settings.settings,
-        combine(offline.state, offline.locationChange, ::Pair),
-    ) { (session, clientCert), info, connection, prefs, (offlineState, locationChange) ->
+        combine(offline.state, offline.locationChange, settings.syncAuto, settings.syncDelayMs) {
+                used,
+                change,
+                auto,
+                delay,
+            ->
+            OfflineAndSync(used, change, auto, delay)
+        },
+    ) { (session, clientCert), info, connection, prefs, extra ->
+        val offlineState = extra.offline
+        val locationChange = extra.change
         val transcoding = info?.capabilities?.transcoding ?: Transcoding()
         SettingsUiState(
             serverName = session?.serverName.orEmpty().ifBlank { info?.name.orEmpty() },
@@ -69,6 +90,8 @@ class SettingsViewModel @Inject constructor(
             offlineDirectory = offline.locationLabel(),
             locationChange = locationChange,
             clientCertificate = clientCert,
+            syncAuto = extra.syncAuto,
+            syncDelayMs = extra.syncDelayMs,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
@@ -91,6 +114,8 @@ class SettingsViewModel @Inject constructor(
     fun setReadAhead(tracks: Int) = launch { settings.setReadAhead(tracks) }
     fun setStreamCacheMb(mb: Int) = launch { settings.setStreamCacheMb(mb) }
     fun setReadAheadMobile(enabled: Boolean) = launch { settings.setReadAheadMobile(enabled) }
+    fun setSyncAuto(value: Boolean) = launch { settings.setSyncAuto(value) }
+    fun setSyncDelayMs(value: Int) = launch { settings.setSyncDelayMs(value) }
     fun setClientCertificate(alias: String?) = launch {
         server.setClientCertificate(alias)
         server.refresh()

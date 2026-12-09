@@ -2,9 +2,11 @@ package com.henriquesebastiao.downtify.core.data.activity
 
 import android.util.Log
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
+import com.henriquesebastiao.downtify.core.model.QueueRef
 import com.henriquesebastiao.downtify.core.network.ApiFactory
 import com.henriquesebastiao.downtify.core.network.dto.ActivityTrackDto
 import com.henriquesebastiao.downtify.core.network.dto.PlaybackActivityRequest
+import com.henriquesebastiao.downtify.core.network.live.toDto
 import com.henriquesebastiao.downtify.core.network.session.SessionStore
 import java.io.IOException
 import javax.inject.Inject
@@ -40,7 +42,17 @@ class PlaybackActivityReporter @Inject constructor(
     private val apis: ApiFactory,
     private val settings: SettingsRepository,
 ) {
-    suspend fun report(state: PlaybackActivityState, track: ActivityTrack?, positionSeconds: Int) {
+    /**
+     * [queue] only when the queue or the song changed (the server keeps the last one, heartbeats leave
+     * it out); [volume] is this player's own, 0..1, sent with every report (the saved one when null).
+     */
+    suspend fun report(
+        state: PlaybackActivityState,
+        track: ActivityTrack?,
+        positionSeconds: Double,
+        queue: QueueRef? = null,
+        volume: Float? = null,
+    ) {
         val session = sessions.current ?: return
         val request = PlaybackActivityRequest(
             player = settings.clientId(),
@@ -57,7 +69,9 @@ class PlaybackActivityReporter @Inject constructor(
                     duration = track.durationSeconds,
                 )
             },
-            position = positionSeconds.coerceAtLeast(0),
+            position = positionSeconds.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0,
+            queue = queue?.let(::cappedQueue)?.toDto(),
+            volume = (volume ?: settings.playerVolume.value).coerceIn(0f, 1f),
         )
         try {
             val response = apis.create(session.baseUrl).reportPlayback(request)
@@ -73,6 +87,15 @@ class PlaybackActivityReporter @Inject constructor(
     }
 
     private companion object {
+        const val MAX_QUEUE = 500
+
+        /** The server keeps 500 songs around the playing one: send no more than that. */
+        fun cappedQueue(queue: QueueRef): QueueRef {
+            if (queue.items.size <= MAX_QUEUE) return queue
+            val start = (queue.index - MAX_QUEUE / 2).coerceIn(0, queue.items.size - MAX_QUEUE)
+            return QueueRef(queue.items.subList(start, start + MAX_QUEUE), queue.index - start)
+        }
+
         const val TAG = "PlaybackActivity"
         const val HTTP_NOT_FOUND = 404
     }

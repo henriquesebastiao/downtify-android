@@ -577,4 +577,31 @@
     <string name="settings_client_certificate_active">Apresentando “%1$s” do armazenamento de credenciais do Android quando o servidor solicita um certificado de cliente.</string>
     <string name="settings_client_certificate_change">Alterar</string>
     <string name="settings_client_certificate_remove">Remover</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Dispositivos</string>
+    <string name="devices_title">Dispositivos</string>
+    <string name="devices_this_device">Este dispositivo</string>
+    <string name="devices_other_devices">Outros dispositivos</string>
+    <string name="devices_continue_here">Continuar aqui</string>
+    <string name="devices_continue_failed">Não foi possível continuar essa música aqui</string>
+    <string name="devices_play_here">Tocar aqui</string>
+    <string name="devices_play_there">Tocar lá</string>
+    <string name="devices_play_all">Tocar em todos os dispositivos</string>
+    <string name="devices_leave_group">Sair do grupo</string>
+    <string name="devices_volume">Volume</string>
+    <string name="devices_empty">Nenhum outro dispositivo conectado</string>
+    <string name="devices_empty_body">Abra o Downtify em outro dispositivo com a mesma conta e ele aparecerá aqui.</string>
+    <string name="devices_connected_device">Dispositivo conectado</string>
+    <string name="devices_nothing_playing">Nada tocando</string>
+    <string name="devices_silent">Sem som</string>
+    <string name="devices_remote_listening">Tocando em %1$s</string>
+    <string name="devices_handed_over">Reprodução transferida para %1$s</string>
+    <string name="devices_took_over">%1$s assumiu</string>
+    <string name="devices_tap_to_listen">Toque para ouvir aqui</string>
+    <string name="settings_sync">Reprodução sincronizada</string>
+    <string name="settings_sync_auto">Sincronizar automaticamente</string>
+    <string name="settings_sync_auto_summary">Seus dispositivos se acompanham por padrão. O som sai em um só dispositivo, a menos que você escolha mais.</string>
+    <string name="settings_sync_delay">Atraso de sincronia</string>
+    <string name="settings_sync_delay_hint">Desloca apenas este dispositivo. Aumente para uma caixa Bluetooth que toca atrasada.</string>
 </resources>

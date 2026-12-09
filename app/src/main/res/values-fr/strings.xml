@@ -577,4 +577,31 @@
     <string name="settings_client_certificate_active">Présentation de «\u00A0%1$s\u00A0» depuis le stockage des identifiants d’Android lorsque le serveur demande un certificat client.</string>
     <string name="settings_client_certificate_change">Changer</string>
     <string name="settings_client_certificate_remove">Retirer</string>
+
+    <!-- Devices: continue here, remote control, synchronized playback -->
+    <string name="nav_devices">Appareils</string>
+    <string name="devices_title">Appareils</string>
+    <string name="devices_this_device">Cet appareil</string>
+    <string name="devices_other_devices">Autres appareils</string>
+    <string name="devices_continue_here">Continuer ici</string>
+    <string name="devices_continue_failed">Impossible de reprendre ce titre ici</string>
+    <string name="devices_play_here">Jouer ici</string>
+    <string name="devices_play_there">Jouer là-bas</string>
+    <string name="devices_play_all">Jouer sur tous les appareils</string>
+    <string name="devices_leave_group">Quitter le groupe</string>
+    <string name="devices_volume">Volume</string>
+    <string name="devices_empty">Aucun autre appareil connecté</string>
+    <string name="devices_empty_body">Ouvre Downtify sur un autre appareil connecté au même compte et il apparaîtra ici.</string>
+    <string name="devices_connected_device">Appareil connecté</string>
+    <string name="devices_nothing_playing">Rien en lecture</string>
+    <string name="devices_silent">Sans son</string>
+    <string name="devices_remote_listening">Lecture sur %1$s</string>
+    <string name="devices_handed_over">Lecture transférée vers %1$s</string>
+    <string name="devices_took_over">%1$s a pris le relais</string>
+    <string name="devices_tap_to_listen">Appuie pour écouter ici</string>
+    <string name="settings_sync">Lecture synchronisée</string>
+    <string name="settings_sync_auto">Synchroniser automatiquement</string>
+    <string name="settings_sync_auto_summary">Tes appareils se suivent par défaut. Le son sort sur un seul appareil, sauf si tu en choisis d\'autres.</string>
+    <string name="settings_sync_delay">Décalage de synchro</string>
+    <string name="settings_sync_delay_hint">Ne décale que cet appareil. Augmente-le pour une enceinte Bluetooth qui sonne en retard.</string>
 </resources>

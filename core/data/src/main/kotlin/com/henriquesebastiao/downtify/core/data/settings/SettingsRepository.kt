@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -15,9 +16,15 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 
+// One setter per setting: the count follows the settings list.
+@Suppress("TooManyFunctions")
 @Singleton
 class SettingsRepository @Inject constructor(private val store: DataStore<Preferences>) {
     val settings: Flow<UserSettings> = store.data.map { prefs ->
@@ -126,12 +133,49 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[READ_AHEAD_MOBILE] = enabled }
     }
 
+    // The three playback settings below are StateFlows (the player and the socket read them without
+    // suspending). They are seeded from the store at first use, then updated by their setters.
+    private val firstPrefs: Preferences by lazy { runBlocking { store.data.first() } }
+    private val volumeState by lazy {
+        MutableStateFlow((firstPrefs[PLAYER_VOLUME] ?: DEFAULT_VOLUME).coerceIn(0f, 1f))
+    }
+    private val syncAutoState by lazy { MutableStateFlow(firstPrefs[SYNC_AUTO] ?: true) }
+    private val syncDelayState by lazy {
+        MutableStateFlow((firstPrefs[SYNC_DELAY_MS] ?: 0).coerceIn(-MAX_SYNC_DELAY_MS, MAX_SYNC_DELAY_MS))
+    }
+
+    /** This player's own volume, 0..1 (default 1), applied to the player and shown on other devices. */
+    val playerVolume: StateFlow<Float> get() = volumeState.asStateFlow()
+
+    suspend fun setPlayerVolume(value: Float) {
+        val level = if (value.isNaN()) DEFAULT_VOLUME else value.coerceIn(0f, 1f)
+        volumeState.value = level
+        store.edit { it[PLAYER_VOLUME] = level }
+    }
+
     /** A stable id for this install, sent as the WebSocket's `client_id`. */
     suspend fun clientId(): String {
         store.data.first()[CLIENT_ID]?.let { return it }
         val id = UUID.randomUUID().toString()
         store.edit { if (it[CLIENT_ID] == null) it[CLIENT_ID] = id }
         return store.data.first()[CLIENT_ID] ?: id
+    }
+
+    /** The _Sync automatically_ switch (join the account's automatic group); on by default. */
+    val syncAuto: StateFlow<Boolean> get() = syncAutoState.asStateFlow()
+
+    suspend fun setSyncAuto(value: Boolean) {
+        syncAutoState.value = value
+        store.edit { it[SYNC_AUTO] = value }
+    }
+
+    /** This device's manual sync delay, -500..500 ms, for Bluetooth speakers; 0 by default. */
+    val syncDelayMs: StateFlow<Int> get() = syncDelayState.asStateFlow()
+
+    suspend fun setSyncDelayMs(value: Int) {
+        val delay = value.coerceIn(-MAX_SYNC_DELAY_MS, MAX_SYNC_DELAY_MS)
+        syncDelayState.value = delay
+        store.edit { it[SYNC_DELAY_MS] = delay }
     }
 
     private inline fun <reified E : Enum<E>> enumOr(value: String?, default: E): E =
@@ -157,5 +201,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val READ_AHEAD = intPreferencesKey("read_ahead_tracks")
         val STREAM_CACHE_MB = intPreferencesKey("stream_cache_mb")
         val READ_AHEAD_MOBILE = booleanPreferencesKey("read_ahead_mobile")
+        val PLAYER_VOLUME = floatPreferencesKey("player_volume")
+        val SYNC_AUTO = booleanPreferencesKey("sync_auto")
+        val SYNC_DELAY_MS = intPreferencesKey("sync_delay_ms")
+        const val DEFAULT_VOLUME = 1f
+        const val MAX_SYNC_DELAY_MS = 500
     }
 }

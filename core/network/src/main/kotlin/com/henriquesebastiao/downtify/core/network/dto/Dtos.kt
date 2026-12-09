@@ -131,7 +131,11 @@ data class PlaybackActivityRequest(
     val player: String,
     val state: String,
     val track: ActivityTrackDto = ActivityTrackDto(),
-    val position: Int = 0,
+    val position: Double = 0.0,
+    /** The queue, sent when it or the song changes (the server keeps the last one); null leaves it out. */
+    val queue: QueueDto? = null,
+    /** This player's own volume, 0..1; null leaves it out. */
+    val volume: Float? = null,
 )
 
 /** Empty (`{}`) with `stopped`. */

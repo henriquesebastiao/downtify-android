@@ -18,12 +18,16 @@ import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.library.RecentsRepository
 import com.henriquesebastiao.downtify.core.data.playback.playbackOwner
+import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
 import com.henriquesebastiao.downtify.core.model.PlaybackContext
 import com.henriquesebastiao.downtify.core.model.PodcastEpisode
 import com.henriquesebastiao.downtify.core.model.PodcastShow
+import com.henriquesebastiao.downtify.core.model.QueueRef
 import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.network.session.SessionStore
+import com.henriquesebastiao.downtify.core.player.sync.RemoteControlHost
+import com.henriquesebastiao.downtify.core.player.sync.SyncEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -54,8 +58,9 @@ import kotlinx.coroutines.withContext
  * [PlaybackService], exposed as a [StateFlow]. The activity [connect]s it on
  * start and [release]s it on stop, so the service can stop once paused.
  */
-// One small function per thing the UI can ask of playback: the count follows the feature list.
-@Suppress("TooManyFunctions")
+// One small function per thing the UI can ask of playback: the count follows the feature list; one
+// collaborator per concern (library, sessions, remote control, sync…) makes the constructor long.
+@Suppress("TooManyFunctions", "LongParameterList")
 @OptIn(UnstableApi::class)
 @Singleton
 class PlayerController @Inject constructor(
@@ -65,6 +70,9 @@ class PlayerController @Inject constructor(
     private val sessions: SessionStore,
     private val resolver: StreamResolver,
     private val readAhead: ReadAheadBuffer,
+    private val remoteHost: RemoteControlHost,
+    private val syncEngine: SyncEngine,
+    private val settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) {
     private val main = CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate)
@@ -110,7 +118,13 @@ class PlayerController @Inject constructor(
         }
     }
 
+    /** This player's own volume, 0..1 (not the system's); the service applies it to ExoPlayer. */
+    val volume: StateFlow<Float> = settings.playerVolume
+
     init {
+        // HandedOver / TookOver come from the service's remote host.
+        main.launch { remoteHost.events.collect { mutableEvents.tryEmit(it) } }
+        main.launch { syncEngine.events.collect { mutableEvents.tryEmit(it) } }
         main.launch {
             readAhead.state.collect { status ->
                 mutableState.update { it.copy(readAheadReady = status.ready, readAheadTarget = status.target) }
@@ -305,6 +319,32 @@ class PlayerController @Inject constructor(
             Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
             else -> Player.REPEAT_MODE_OFF
         }
+    }
+
+    /** Sets this player's volume (0..1) and keeps it; the service applies it to the player. */
+    fun setVolume(level: Float) {
+        if (level.isNaN()) return
+        main.launch { settings.setPlayerVolume(level.coerceIn(0f, 1f)) }
+    }
+
+    /**
+     * Replaces the queue with [queue] (songs found by `trackId`, else by file, in the library; unknown ones
+     * skipped, the index following the same song), seeks to [positionSeconds] and plays unless [play] is false.
+     */
+    fun loadQueue(queue: QueueRef, positionSeconds: Double, play: Boolean = true) {
+        main.launch {
+            val tracks = library.library.value?.tracks ?: return@launch
+            val resolved = QueueMapping.resolve(queue, tracks) ?: return@launch
+            val player = connect()
+            QueueMapping.load(player, resolved, sessions.current?.baseUrl, positionSeconds, play)
+            mutableState.update { it.copy(error = null) }
+        }
+    }
+
+    /** The player's queue as the server wants it (library songs only, 500 at most), or null when empty. */
+    suspend fun currentQueue(): QueueRef? = withContext(Dispatchers.Main.immediate) {
+        val player = controller?.takeIf { it.isConnected } ?: return@withContext null
+        QueueMapping.currentQueue(player, library.library.value?.byId.orEmpty())
     }
 
     fun dismissError() = mutableState.update { it.copy(error = null) }

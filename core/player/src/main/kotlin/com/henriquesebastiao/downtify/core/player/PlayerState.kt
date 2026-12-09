@@ -91,6 +91,12 @@ enum class PlaybackError {
 /** One-off things the UI tells the user about (a snackbar). */
 sealed interface PlayerEvent {
     data class AddedToQueue(val title: String) : PlayerEvent
+
+    /** Another device took over this one's song ([to] is its name): this player paused. */
+    data class HandedOver(val to: String) : PlayerEvent
+
+    /** The device [from] took over the group's lead from this one. */
+    data class TookOver(val from: String) : PlayerEvent
 }
 
 /** Just what lists need to mark the playing row — changes far less often than [PlayerState]. */

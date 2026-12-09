@@ -70,6 +70,9 @@ object DowntifyIcons {
 
     @DrawableRes val Server = R.drawable.ic_dns
 
+    /** The account's other players: a screen and a phone. */
+    @DrawableRes val Devices = R.drawable.ic_devices
+
     @DrawableRes val Wifi = R.drawable.ic_wifi
 
     @DrawableRes val Cellular = R.drawable.ic_signal_cellular_alt

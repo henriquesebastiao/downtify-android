@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.henriquesebastiao.downtify.core.data.catalog.ServerQueueRepository
+import com.henriquesebastiao.downtify.core.data.devices.DevicesRepository
 import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.listens.ListenReporter
@@ -47,6 +48,7 @@ class SyncCoordinator @Inject constructor(
     private val settings: SettingsRepository,
     private val live: LiveUpdatesClient,
     private val serverQueue: ServerQueueRepository,
+    private val devices: DevicesRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val syncRequests = SyncRequests()
@@ -113,7 +115,10 @@ class SyncCoordinator @Inject constructor(
                             attempt = 0
                             server.markConnected()
                             serverQueue.refresh()
+                            devices.onSocketOpened()
                         }
+
+                        is LiveEvent.Playback -> devices.dispatch(event.event)
 
                         LiveEvent.LibraryChanged -> requestSync()
 

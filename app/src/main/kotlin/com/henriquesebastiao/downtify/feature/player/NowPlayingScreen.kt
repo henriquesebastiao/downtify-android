@@ -99,6 +99,8 @@ data class NowPlayingActions(
     /** Moves the synced lyrics this many ms later (earlier when negative). */
     val onShiftLyrics: (Long) -> Unit = {},
     val onResetLyrics: () -> Unit = {},
+    /** Opens the devices screen: continue elsewhere, remote control, the synchronized group. */
+    val onOpenDevices: () -> Unit = {},
 )
 
 /**
@@ -268,6 +270,12 @@ private fun Header(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            HeaderButton(
+                DowntifyIcons.Devices,
+                stringResource(R.string.nav_devices),
+                actions.onOpenDevices,
+                CircleShape,
+            )
             if (lyrics) {
                 HeaderButton(
                     DowntifyIcons.Lyrics,
