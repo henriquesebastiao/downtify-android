@@ -45,6 +45,7 @@ import com.henriquesebastiao.downtify.core.model.EpisodeIds
 import com.henriquesebastiao.downtify.core.model.PlayQueue
 import com.henriquesebastiao.downtify.core.model.StreamIds
 import com.henriquesebastiao.downtify.core.network.di.StreamingClient
+import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.network.session.SessionStore
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -60,9 +61,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -97,8 +98,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var catalog: CatalogRepository
 
     @Inject lateinit var resolver: StreamResolver
-  
-    @Inject lateinit var server: com.henriquesebastiao.downtify.core.data.session.ServerRepository
+    @Inject lateinit var server: ServerRepository
 
     @Inject lateinit var loudness: LoudnessProfiles
 
@@ -482,16 +482,6 @@ class PlaybackService : MediaLibraryService() {
             }
             val snapshot = library.library.value
             val baseUrl = sessions.current?.baseUrl
-            val resolved = mediaItems.mapNotNull { item ->
-                // An episode carries its file's address in the request metadata.
-                if (EpisodeIds.isEpisode(item.mediaId)) {
-                    return@mapNotNull item.requestMetadata.mediaUri?.let { item.buildUpon().setUri(it).build() }
-                }
-                // A stream rebuilt as a library address would point the
-                // resolver at `/api/v1/tracks/stream:…` (404): keep its own.
-                StreamIds.videoIdOf(item.mediaId)?.let { videoId ->
-                    if (server.serverInfo.value?.libraryOnly == true) return@mapNotNull null
-                    return@mapNotNull item.buildUpon().setUri(MediaItems.streamUri(videoId)).build()
             return scope.future {
                 val resolved = withContext(Dispatchers.Default) {
                     mediaItems.mapNotNull { item ->
@@ -502,6 +492,7 @@ class PlaybackService : MediaLibraryService() {
                         // A stream rebuilt as a library address would point the
                         // resolver at `/api/v1/tracks/stream:…` (404): keep its own.
                         StreamIds.videoIdOf(item.mediaId)?.let { videoId ->
+                            if (server.serverInfo.value?.libraryOnly == true) return@mapNotNull null
                             return@mapNotNull item.buildUpon().setUri(MediaItems.streamUri(videoId)).build()
                         }
                         snapshot?.byId?.get(item.mediaId)?.let {
