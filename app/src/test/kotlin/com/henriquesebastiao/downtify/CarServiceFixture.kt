@@ -75,6 +75,9 @@ internal class CarServiceFixture {
         service.podcasts = mockk(relaxed = true)
         service.catalog = mockk(relaxed = true)
         service.resolver = mockk(relaxed = true)
+        service.server = mockk(relaxed = true) {
+            every { serverInfo } returns MutableStateFlow(null)
+        }
         service.streamingClient = mockk(relaxed = true)
         service.syncCoordinator = mockk(relaxed = true)
     }

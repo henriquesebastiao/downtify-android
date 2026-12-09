@@ -40,6 +40,7 @@ import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.data.playback.PlaybackRepository
 import com.henriquesebastiao.downtify.core.data.playback.playbackOwner
 import com.henriquesebastiao.downtify.core.data.podcasts.PodcastsRepository
+import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.data.sync.SyncCoordinator
 import com.henriquesebastiao.downtify.core.model.EpisodeIds
 import com.henriquesebastiao.downtify.core.model.PlayQueue
@@ -53,6 +54,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,6 +63,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -95,6 +98,8 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var catalog: CatalogRepository
 
     @Inject lateinit var resolver: StreamResolver
+
+    @Inject lateinit var server: ServerRepository
 
     @Inject lateinit var loudness: LoudnessProfiles
 
@@ -194,6 +199,19 @@ class PlaybackService : MediaLibraryService() {
         readAhead.start(player, scope)
         keepLikeButtonCurrent(player)
         stopWhenSignedOut(player)
+        scope.launch {
+            while (isActive) {
+                server.refresh()
+                delay(15_000L)
+            }
+        }
+        server.serverInfo.onEach { info ->
+            if (info?.libraryOnly == true) {
+                for (index in player.mediaItemCount - 1 downTo 0) {
+                    if (MediaItems.streamOf(player.getMediaItemAt(index)) != null) player.removeMediaItem(index)
+                }
+            }
+        }.launchIn(scope)
         removeDeletedLibraryTracks(player)
         persistence = PlaybackPersistence(player, playback, sessions, scope).also { it.start() }
     }
@@ -475,6 +493,7 @@ class PlaybackService : MediaLibraryService() {
                         // A stream rebuilt as a library address would point the
                         // resolver at `/api/v1/tracks/stream:…` (404): keep its own.
                         StreamIds.videoIdOf(item.mediaId)?.let { videoId ->
+                            if (server.serverInfo.value?.libraryOnly == true) return@mapNotNull null
                             return@mapNotNull item.buildUpon().setUri(MediaItems.streamUri(videoId)).build()
                         }
                         snapshot?.byId?.get(item.mediaId)?.let {
