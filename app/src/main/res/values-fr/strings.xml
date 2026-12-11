@@ -132,6 +132,7 @@
     <string name="track_added_to_queue">Ajouté à la file d’attente</string>
     <string name="artist_songs">Titres</string>
     <string name="artist_albums">Albums</string>
+    <string name="album_external_failed">Impossible de charger l\u2019album complet</string>
 
     <!-- Search -->
     <string name="search_placeholder">Recherchez ou collez un lien Spotify ou YouTube</string>
