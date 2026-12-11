@@ -46,6 +46,14 @@ interface WebApi {
     @GET("api/albums/search")
     suspend fun searchAlbums(@Query("query") query: String, @Query("limit") limit: Int): JsonArray
 
+    /** Undocumented in the API reference, but present on 3.10.0. */
+    @GET("api/artists/search")
+    suspend fun searchArtists(@Query("query") query: String): JsonArray
+
+    /** Undocumented in the API reference, but present on 3.10.0. */
+    @GET("api/artists/top_songs/url")
+    suspend fun artistTopSongs(@Query("url") url: String): JsonObject
+
     @GET("api/url/resolve")
     suspend fun resolve(@Query("url") url: String): JsonObject
 

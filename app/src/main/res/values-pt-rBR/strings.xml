@@ -132,6 +132,9 @@
     <string name="track_added_to_queue">Adicionada à fila</string>
     <string name="artist_songs">Músicas</string>
     <string name="artist_albums">Álbuns</string>
+    <string name="artist_more_from">Mais de</string>
+    <string name="artist_more_from_failed">Não foi possível carregar mais de %1$s</string>
+    <string name="artist_more_from_empty">Nenhuma música ou álbum adicional encontrado para %1$s</string>
 
     <!-- Search -->
     <string name="search_placeholder">Busque ou cole um link do Spotify ou do YouTube</string>

@@ -132,6 +132,9 @@
     <string name="track_added_to_queue">Ajouté à la file d’attente</string>
     <string name="artist_songs">Titres</string>
     <string name="artist_albums">Albums</string>
+    <string name="artist_more_from">Plus de</string>
+    <string name="artist_more_from_failed">Impossible de charger plus de %1$s</string>
+    <string name="artist_more_from_empty">Aucun morceau ni album supplémentaire pour %1$s</string>
 
     <!-- Search -->
     <string name="search_placeholder">Recherchez ou collez un lien Spotify ou YouTube</string>

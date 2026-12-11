@@ -9,6 +9,8 @@ data class ServerInfo(
     val apiVersion: Int,
     val requireSignIn: Boolean,
     val capabilities: Capabilities,
+    /** When true, external music routes are disabled (`library_only` on 3.10.0). */
+    val libraryOnly: Boolean = false,
 ) {
     /** Whether this app can talk to the server at all. */
     val compatibility: Compatibility

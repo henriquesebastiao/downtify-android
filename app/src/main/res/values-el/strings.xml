@@ -130,6 +130,9 @@
     <string name="track_added_to_queue">Προστέθηκε στην ουρά</string>
     <string name="artist_songs">Τραγούδια</string>
     <string name="artist_albums">Άλμπουμ</string>
+    <string name="artist_more_from">Περισσότερα από</string>
+    <string name="artist_more_from_failed">Δεν ήταν δυνατή η φόρτωση περισσοτέρων από %1$s</string>
+    <string name="artist_more_from_empty">Δεν βρέθηκαν άλλα τραγούδια ή άλμπουμ για %1$s</string>
 
     <!-- Search -->
     <string name="search_placeholder">Αναζήτησε ή επικόλλησε σύνδεσμο Spotify ή YouTube</string>

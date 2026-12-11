@@ -55,7 +55,13 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.designsystem.theme.ListStyle
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
+import com.henriquesebastiao.downtify.core.model.ArtistDiscover
+import com.henriquesebastiao.downtify.core.model.CatalogSource
+import com.henriquesebastiao.downtify.core.model.RemoteAlbum
+import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.core.network.ServerUrls
+import com.henriquesebastiao.downtify.feature.search.RemoteAlbumRow
+import com.henriquesebastiao.downtify.feature.search.RemoteSongRow
 import com.henriquesebastiao.downtify.feature.trash.LocalMoveToTrash
 import com.henriquesebastiao.downtify.ui.common.CoverCard
 import com.henriquesebastiao.downtify.ui.common.LocalCoverUrls
@@ -69,6 +75,8 @@ import com.henriquesebastiao.downtify.ui.common.plusBottomBars
 fun ArtistRoute(
     onBack: () -> Unit,
     onAlbum: (String) -> Unit,
+    onOpenLink: (String) -> Unit = {},
+    onSimilar: (String, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: ArtistViewModel = hiltViewModel(),
 ) {
@@ -77,6 +85,8 @@ fun ArtistRoute(
         state = state,
         onBack = onBack,
         onAlbum = onAlbum,
+        onOpenLink = onOpenLink,
+        onSimilar = onSimilar,
         onPlay = viewModel::play,
         onPlayOrPause = viewModel::playOrPause,
         onShuffle = viewModel::shuffle,
@@ -86,6 +96,7 @@ fun ArtistRoute(
             onGoToAlbum = { onAlbum(it.albumId) },
             onMoveToTrash = LocalMoveToTrash.current,
         ),
+        discoverActions = viewModel.discoverActions,
         modifier = modifier,
     )
 }
@@ -100,11 +111,14 @@ fun ArtistScreen(
     state: ArtistUiState,
     onBack: () -> Unit,
     onAlbum: (String) -> Unit,
+    onOpenLink: (String) -> Unit,
+    onSimilar: (String, String) -> Unit,
     onPlay: (Int) -> Unit,
     onPlayOrPause: () -> Unit,
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
     trackActions: TrackActions = TrackActions(),
+    discoverActions: ArtistViewModel.DiscoverActions = ArtistViewModel.DiscoverActions(),
 ) {
     val covers = LocalCoverUrls.current
     Scaffold(
@@ -204,6 +218,18 @@ fun ArtistScreen(
                         modifier = Modifier.padding(horizontal = Spacing.screen),
                     )
                 }
+                state.discover?.let { discover ->
+                    item(key = "discover") {
+                        DiscoverSection(
+                            state = discover,
+                            artistName = artist.name,
+                            actions = discoverActions,
+                            onOpenLink = onOpenLink,
+                            onSimilar = onSimilar,
+                            modifier = Modifier.padding(top = Spacing.lg),
+                        )
+                    }
+                }
                 // No navigation bar here: the list clears the system's, unless the mini player under it does.
                 item(key = "system-bar") { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
             }
@@ -238,7 +264,153 @@ private fun Actions(state: ArtistUiState, name: String, onPlayOrPause: () -> Uni
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DiscoverSection(
+    state: ArtistDiscoverState,
+    artistName: String,
+    actions: ArtistViewModel.DiscoverActions,
+    onOpenLink: (String) -> Unit,
+    onSimilar: (String, String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val header = when (state) {
+        is ArtistDiscoverState.Idle,
+        is ArtistDiscoverState.Loading,
+        is ArtistDiscoverState.Ready,
+        -> {
+            val remoteName = (state as? ArtistDiscoverState.Ready)?.discover?.remoteName
+            val sub = if (remoteName != null && remoteName != artistName) remoteName else null
+            Quad(
+                title = stringResource(R.string.artist_more_from),
+                subtitle = sub,
+                actionLabel = null,
+                onAction = null,
+            )
+        }
+
+        is ArtistDiscoverState.Failed -> Quad(
+            title = stringResource(R.string.artist_more_from),
+            subtitle = null,
+            actionLabel = stringResource(R.string.action_retry),
+            onAction = actions::retry,
+        )
+    }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        SectionHeader(
+            title = header.title,
+            subtitle = header.subtitle,
+            actionLabel = header.actionLabel,
+            onAction = header.onAction,
+        )
+        when (state) {
+            is ArtistDiscoverState.Idle,
+            is ArtistDiscoverState.Loading,
+            -> Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg), contentAlignment = Alignment.Center) {
+                LoadingIndicator(Modifier.size(40.dp))
+            }
+
+            is ArtistDiscoverState.Failed -> Text(
+                text = stringResource(R.string.artist_more_from_failed, artistName),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.screen),
+            )
+
+            is ArtistDiscoverState.Ready -> ReadyDiscoverSection(
+                state = state,
+                artistName = artistName,
+                actions = actions,
+                onOpenLink = onOpenLink,
+                onSimilar = onSimilar,
+            )
+        }
+    }
+}
+
+private data class Quad(
+    val title: String,
+    val subtitle: String?,
+    val actionLabel: String?,
+    val onAction: (() -> Unit)?,
+)
+
+@Composable
+private fun ReadyDiscoverSection(
+    state: ArtistDiscoverState.Ready,
+    artistName: String,
+    actions: ArtistViewModel.DiscoverActions,
+    onOpenLink: (String) -> Unit,
+    onSimilar: (String, String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(ListStyle.Separated.gap)) {
+        if (state.songs.isNotEmpty()) {
+            state.songs.forEach { row ->
+                RemoteSongRow(
+                    song = row.song,
+                    job = row.job,
+                    playing = row.isPlaying,
+                    resolving = row.isResolving,
+                    onPlay = { actions.playRemote(row.song) },
+                    onSimilar = { onSimilar(row.song.artist, row.song.title) },
+                    onDownload = { actions.download(row.song) },
+                    modifier = Modifier.padding(horizontal = Spacing.screen),
+                )
+            }
+        }
+        if (state.discover.albums.isNotEmpty()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = Spacing.screen),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                items(state.discover.albums, key = { it.id }) { album ->
+                    RemoteAlbumRow(
+                        album = album,
+                        progress = state.albumProgress[album.id],
+                        onDownload = { actions.downloadAlbum(album) },
+                        onOpen = { onOpenLink(album.url) },
+                        modifier = Modifier.width(148.dp),
+                    )
+                }
+            }
+        }
+        if (state.songs.isEmpty() && state.discover.albums.isEmpty()) {
+            Text(
+                text = stringResource(R.string.artist_more_from_empty, artistName),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.screen),
+            )
+        }
+    }
+}
+
 private val AVATAR_SIZE = 184.dp
+
+private fun sampleRemoteSong(artist: String) = RemoteSong(
+    id = "remote-song",
+    title = "Remote Song",
+    artists = listOf(artist),
+    album = "Remote Album",
+    coverUrl = "",
+    durationSeconds = 200,
+    url = "https://music.youtube.com/watch?v=remote_song",
+    source = CatalogSource.YouTube,
+    previewUrl = "",
+    year = "",
+    raw = "{}",
+)
+
+private fun sampleRemoteAlbum(artist: String) = RemoteAlbum(
+    id = "remote-album",
+    title = "Remote Album",
+    artist = artist,
+    coverUrl = "",
+    year = "2024",
+    url = "https://music.youtube.com/browse/remote_album",
+    releaseType = "Album",
+)
 
 @PhonePreviews
 @Composable
@@ -249,6 +421,83 @@ private fun ArtistPreview() {
             state = ArtistUiState(loading = false, artist = artist, songs = artist.tracks),
             onBack = {},
             onAlbum = {},
+            onOpenLink = {},
+            onSimilar = { _, _ -> },
+            onPlay = {},
+            onPlayOrPause = {},
+            onShuffle = {},
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun ArtistDiscoverPreview() {
+    val artist = PreviewData.artists.first()
+    val discover = ArtistDiscover(
+        remoteName = artist.name,
+        coverUrl = null,
+        songs = listOf(sampleRemoteSong(artist.name)),
+        albums = listOf(sampleRemoteAlbum(artist.name)),
+    )
+    DowntifyTheme {
+        ArtistScreen(
+            state = ArtistUiState(
+                loading = false,
+                artist = artist,
+                songs = artist.tracks,
+                discover = ArtistDiscoverState.Ready(discover, emptyList(), emptyMap()),
+            ),
+            onBack = {},
+            onAlbum = {},
+            onOpenLink = {},
+            onSimilar = { _, _ -> },
+            onPlay = {},
+            onPlayOrPause = {},
+            onShuffle = {},
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun ArtistDiscoverLoadingPreview() {
+    val artist = PreviewData.artists.first()
+    DowntifyTheme {
+        ArtistScreen(
+            state = ArtistUiState(
+                loading = false,
+                artist = artist,
+                songs = artist.tracks,
+                discover = ArtistDiscoverState.Loading,
+            ),
+            onBack = {},
+            onAlbum = {},
+            onOpenLink = {},
+            onSimilar = { _, _ -> },
+            onPlay = {},
+            onPlayOrPause = {},
+            onShuffle = {},
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun ArtistDiscoverFailedPreview() {
+    val artist = PreviewData.artists.first()
+    DowntifyTheme {
+        ArtistScreen(
+            state = ArtistUiState(
+                loading = false,
+                artist = artist,
+                songs = artist.tracks,
+                discover = ArtistDiscoverState.Failed(null),
+            ),
+            onBack = {},
+            onAlbum = {},
+            onOpenLink = {},
+            onSimilar = { _, _ -> },
             onPlay = {},
             onPlayOrPause = {},
             onShuffle = {},
