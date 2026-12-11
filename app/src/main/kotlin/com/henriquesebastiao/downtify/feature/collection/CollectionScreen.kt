@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -67,6 +68,7 @@ import com.henriquesebastiao.downtify.core.designsystem.component.CoverTheme
 import com.henriquesebastiao.downtify.core.designsystem.component.DowntifyIcons
 import com.henriquesebastiao.downtify.core.designsystem.component.EmptyState
 import com.henriquesebastiao.downtify.core.designsystem.component.PhonePreviews
+import com.henriquesebastiao.downtify.core.designsystem.component.SectionHeader
 import com.henriquesebastiao.downtify.core.designsystem.component.Tag
 import com.henriquesebastiao.downtify.core.designsystem.component.TagTone
 import com.henriquesebastiao.downtify.core.designsystem.component.VerticalScrollbar
@@ -74,9 +76,15 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.designsystem.theme.ListStyle
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
+import com.henriquesebastiao.downtify.core.model.AlbumDiscover
+import com.henriquesebastiao.downtify.core.model.AlbumRow
+import com.henriquesebastiao.downtify.core.model.CatalogSource
+import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.core.model.totalMinutes
 import com.henriquesebastiao.downtify.core.network.ServerUrls
+import com.henriquesebastiao.downtify.feature.search.RemoteSongRow
 import com.henriquesebastiao.downtify.feature.trash.LocalMoveToTrash
+import com.henriquesebastiao.downtify.ui.common.CoverUrls
 import com.henriquesebastiao.downtify.ui.common.LocalBottomBarsInset
 import com.henriquesebastiao.downtify.ui.common.LocalCoverUrls
 import com.henriquesebastiao.downtify.ui.common.PreviewData
@@ -94,6 +102,84 @@ private fun BoxScope.Scrollbar(state: LazyListState) {
 private fun BoxScope.scrollbarPlacement(): Modifier = Modifier
     .align(Alignment.TopEnd)
     .padding(top = Spacing.sm, bottom = Spacing.xl + LocalBottomBarsInset.current)
+
+private fun LazyListScope.trackRows(
+    state: CollectionUiState,
+    covers: CoverUrls,
+    trackActions: TrackActions,
+    onPlay: (Int) -> Unit,
+    onPlayRemote: (RemoteSong) -> Unit,
+    onDownloadRemote: (RemoteSong) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val discover = state.discover
+    if (state.kind == CollectionKind.Album && discover is AlbumDiscoverState.Ready) {
+        itemsIndexed(discover.rows, key = { _, row -> rowKey(row) }) { index, row ->
+            when (row) {
+                is AlbumRow.Local -> TrackItem(
+                    track = row.track,
+                    onClick = { onPlay(row.localIndex) },
+                    number = row.track.trackNumber.takeIf { it > 0 } ?: (row.localIndex + 1),
+                    coverUrl = covers.track(row.track.id.takeIf { row.track.hasCover }, ServerUrls.COVER_SMALL),
+                    isCurrent = row.track.id == state.currentTrackId && state.isCurrentContext,
+                    isPlaying = state.isPlaying,
+                    isLiked = row.track.id in state.likedIds,
+                    downloaded = row.track.id in state.offline.downloadedIds,
+                    actions = trackActions,
+                    modifier = modifier,
+                )
+
+                is AlbumRow.External -> {
+                    val extra = discover.extras[row.song.id] ?: AlbumDiscoverRowExtra(null, false, false)
+                    RemoteSongRow(
+                        song = row.song,
+                        job = extra.job,
+                        playing = extra.isPlaying,
+                        resolving = extra.isResolving,
+                        onPlay = { onPlayRemote(row.song) },
+                        onSimilar = {},
+                        onDownload = { onDownloadRemote(row.song) },
+                        modifier = modifier,
+                    )
+                }
+            }
+        }
+    } else {
+        itemsIndexed(state.tracks, key = { i, t -> "$i:${t.id}" }) { index, track ->
+            TrackItem(
+                track = track,
+                onClick = { onPlay(index) },
+                number = if (state.kind == CollectionKind.Album) {
+                    track.trackNumber.takeIf { it > 0 } ?: (index + 1)
+                } else {
+                    null
+                },
+                coverUrl = covers.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL),
+                isCurrent = track.id == state.currentTrackId && state.isCurrentContext,
+                isPlaying = state.isPlaying,
+                isLiked = track.id in state.likedIds,
+                downloaded = track.id in state.offline.downloadedIds,
+                actions = trackActions,
+                modifier = modifier,
+            )
+        }
+    }
+}
+
+private fun rowKey(row: AlbumRow): String = when (row) {
+    is AlbumRow.Local -> "l:${row.track.id}"
+    is AlbumRow.External -> "e:${row.song.id}"
+}
+
+@Composable
+private fun DiscoverFailedRow(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    SectionHeader(
+        title = stringResource(R.string.album_external_failed),
+        actionLabel = stringResource(R.string.action_retry),
+        onAction = onRetry,
+        modifier = modifier,
+    )
+}
 
 @Composable
 fun CollectionRoute(
@@ -114,6 +200,9 @@ fun CollectionRoute(
         onPlayOrPause = viewModel::playOrPause,
         onShuffle = viewModel::shuffle,
         onToggleOffline = viewModel::toggleOffline,
+        onPlayRemote = viewModel.discoverActions::playRemote,
+        onDownloadRemote = viewModel.discoverActions::download,
+        onRetryDiscover = viewModel.discoverActions::retry,
         trackActions = TrackActions(
             onToggleLike = viewModel::toggleLike,
             onAddToQueue = viewModel::addToQueue,
@@ -142,6 +231,9 @@ fun CollectionScreen(
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
     onToggleOffline: () -> Unit = {},
+    onPlayRemote: (RemoteSong) -> Unit = {},
+    onDownloadRemote: (RemoteSong) -> Unit = {},
+    onRetryDiscover: () -> Unit = {},
     trackActions: TrackActions = TrackActions(),
     onToggleFavorite: () -> Unit = {},
 ) {
@@ -228,23 +320,19 @@ fun CollectionScreen(
                             )
                         }
                     }
-                    itemsIndexed(state.tracks, key = { i, t -> "$i:${t.id}" }) { index, track ->
-                        TrackItem(
-                            track = track,
-                            onClick = { onPlay(index) },
-                            number = if (state.kind == CollectionKind.Album) {
-                                track.trackNumber.takeIf { it > 0 } ?: (index + 1)
-                            } else {
-                                null
-                            },
-                            coverUrl = covers.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL),
-                            isCurrent = track.id == state.currentTrackId && state.isCurrentContext,
-                            isPlaying = state.isPlaying,
-                            isLiked = track.id in state.likedIds,
-                            downloaded = track.id in state.offline.downloadedIds,
-                            actions = trackActions,
-                            modifier = Modifier.padding(horizontal = Spacing.screen),
-                        )
+                    trackRows(
+                        state = state,
+                        covers = covers,
+                        trackActions = trackActions,
+                        onPlay = onPlay,
+                        onPlayRemote = onPlayRemote,
+                        onDownloadRemote = onDownloadRemote,
+                        modifier = Modifier.padding(horizontal = Spacing.screen),
+                    )
+                    if (state.discover is AlbumDiscoverState.Failed) {
+                        item(key = "discover-failed") {
+                            DiscoverFailedRow(onRetryDiscover)
+                        }
                     }
                     // No navigation bar here: the list clears the system's, unless the mini player under it does.
                     item(key = "system-bar") { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
@@ -475,6 +563,84 @@ private fun AlbumPreview() {
             onPlay = {},
             onPlayOrPause = {},
             onShuffle = {},
+            modifier = Modifier.statusBarsPadding(),
+        )
+    }
+}
+
+private fun sampleRemoteSong(album: com.henriquesebastiao.downtify.core.model.Album) = RemoteSong(
+    id = "remote-bonus",
+    title = "Harbor Echoes",
+    artists = listOf(album.artist),
+    album = album.title,
+    coverUrl = "",
+    durationSeconds = 215,
+    url = "https://music.youtube.com/watch?v=remote_bonus",
+    source = CatalogSource.YouTube,
+    previewUrl = "",
+    year = album.year,
+    raw = "{}",
+)
+
+@PhonePreviews
+@Composable
+private fun AlbumMergedPreview() {
+    val album = PreviewData.albums.first()
+    val remote = sampleRemoteSong(album)
+    val discover = AlbumDiscover(
+        remoteTitle = album.title,
+        remoteArtist = album.artist,
+        coverUrl = null,
+        year = album.year,
+        tracks = listOf(remote),
+    )
+    val rows = listOf(
+        AlbumRow.Local(album.tracks[0], 0),
+        AlbumRow.Local(album.tracks[1], 1),
+        AlbumRow.External(remote),
+    )
+    DowntifyTheme {
+        CollectionScreen(
+            state = CollectionUiState(
+                loading = false,
+                title = album.title,
+                artist = album.artist,
+                artistId = album.artistId,
+                year = album.year,
+                tracks = album.tracks,
+                discover = AlbumDiscoverState.Ready(discover, rows, emptyMap()),
+            ),
+            onBack = {},
+            onArtist = {},
+            onPlay = {},
+            onPlayOrPause = {},
+            onShuffle = {},
+            modifier = Modifier.statusBarsPadding(),
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun AlbumExternalFailedPreview() {
+    val album = PreviewData.albums.first()
+    DowntifyTheme {
+        CollectionScreen(
+            state = CollectionUiState(
+                loading = false,
+                title = album.title,
+                artist = album.artist,
+                artistId = album.artistId,
+                year = album.year,
+                tracks = album.tracks,
+                discover = AlbumDiscoverState.Failed(null),
+            ),
+            onBack = {},
+            onArtist = {},
+            onPlay = {},
+            onPlayOrPause = {},
+            onShuffle = {},
+            onRetryDiscover = {},
             modifier = Modifier.statusBarsPadding(),
         )
     }

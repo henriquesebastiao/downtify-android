@@ -131,6 +131,7 @@
     <string name="track_added_to_queue">Added to queue</string>
     <string name="artist_songs">Songs</string>
     <string name="artist_albums">Albums</string>
+    <string name="album_external_failed">Couldn\u0027t load the full album</string>
 
     <!-- Search -->
     <string name="search_placeholder">Search, or paste a Spotify or YouTube link</string>

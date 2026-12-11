@@ -6,7 +6,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
+import com.henriquesebastiao.downtify.core.model.AlbumDiscover
+import com.henriquesebastiao.downtify.core.model.AlbumRow
+import com.henriquesebastiao.downtify.core.model.CatalogSource
 import com.henriquesebastiao.downtify.core.model.Playlist
+import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -90,5 +94,94 @@ class CollectionScreenTest {
         show(state.copy(kind = CollectionKind.Playlist, playlist = playlist), onToggleFavorite = { toggled++ })
         compose.onNodeWithContentDescription("Add playlist to favorites").performClick()
         assertEquals(1, toggled)
+    }
+
+    private fun remoteSong(title: String) = RemoteSong(
+        id = "remote-$title",
+        title = title,
+        artists = listOf(album.artist),
+        album = album.title,
+        coverUrl = "",
+        durationSeconds = 215,
+        url = "https://music.youtube.com/watch?v=${title.lowercase().replace(" ", "_")}",
+        source = CatalogSource.YouTube,
+        previewUrl = "",
+        year = album.year,
+        raw = "{}",
+    )
+
+    private fun mergedState(
+        remote: RemoteSong,
+        local: List<com.henriquesebastiao.downtify.core.model.Track> = album.tracks.take(1),
+    ): CollectionUiState {
+        val discover = AlbumDiscover(
+            remoteTitle = album.title,
+            remoteArtist = album.artist,
+            coverUrl = null,
+            year = album.year,
+            tracks = listOf(remote),
+        )
+        val rows = buildList {
+            local.forEachIndexed { index, track -> add(AlbumRow.Local(track, index)) }
+            add(AlbumRow.External(remote))
+        }
+        return state.copy(
+            kind = CollectionKind.Album,
+            tracks = local,
+            discover = AlbumDiscoverState.Ready(
+                discover,
+                rows,
+                mapOf(remote.id to AlbumDiscoverRowExtra(null, false, false)),
+            ),
+        )
+    }
+
+    @Test
+    fun mergedAlbumRowsShowLocalNumberedAndExternalWithCover() {
+        val remote = remoteSong("Harbor Echoes")
+        show(mergedState(remote))
+        compose.onNodeWithText(album.tracks[0].displayTitle).assertExists()
+        compose.onNodeWithText(remote.title).assertExists()
+    }
+
+    @Test
+    fun anExternalRowOffersDownloadWhenNotInLibrary() {
+        val remote = remoteSong("Harbor Echoes")
+        show(mergedState(remote))
+        compose.onNodeWithContentDescription("More options for ${remote.title}").performClick()
+        compose.onNodeWithText("Download ${remote.title} to the server").assertExists()
+    }
+
+    @Test
+    fun aFailedDiscoverShowsRetryFooter() {
+        show(
+            state.copy(
+                kind = CollectionKind.Album,
+                tracks = emptyList(),
+                discover = AlbumDiscoverState.Failed(null),
+            ),
+        )
+        compose.onNodeWithText("Try again").assertExists()
+    }
+
+    @Test
+    fun playlistKindDoesNotShowTheMergedTracklist() {
+        val remote = remoteSong("Harbor Echoes")
+        show(state.copy(kind = CollectionKind.Playlist, discover = null))
+        compose.onNodeWithText(remote.title).assertDoesNotExist()
+    }
+
+    @Test
+    fun likedKindDoesNotShowTheMergedTracklist() {
+        val remote = remoteSong("Harbor Echoes")
+        show(state.copy(kind = CollectionKind.Liked, discover = null))
+        compose.onNodeWithText(remote.title).assertDoesNotExist()
+    }
+
+    @Test
+    fun theMergedTracklistIsHiddenWhenLibraryOnlyLeavesDiscoverNull() {
+        val remote = remoteSong("Harbor Echoes")
+        show(state.copy(kind = CollectionKind.Album, discover = null))
+        compose.onNodeWithText(remote.title).assertDoesNotExist()
     }
 }

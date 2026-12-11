@@ -132,6 +132,7 @@
     <string name="track_added_to_queue">Adicionada à fila</string>
     <string name="artist_songs">Músicas</string>
     <string name="artist_albums">Álbuns</string>
+    <string name="album_external_failed">Não foi possível carregar o álbum completo</string>
 
     <!-- Search -->
     <string name="search_placeholder">Busque ou cole um link do Spotify ou do YouTube</string>

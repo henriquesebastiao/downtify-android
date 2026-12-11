@@ -29,6 +29,8 @@ The web UI's album search exists in the server's code (`api.py`, `search_albums_
 
 `POST /api/podcasts/subscribe`, `PATCH`/`DELETE /api/podcasts/shows/{id}` and `DELETE /api/podcasts/episodes/{id}` are admin-only (`auth.py`, the `ADMIN` rules for `/api/podcasts/`), and a device is never an admin, even when the account it belongs to is. So the app can list shows and episodes, play, download an episode on demand and save progress, but not add or remove a show or an episode's file. Letting a device act for an admin account (or a per-account "may manage podcasts" switch) would let the app subscribe from a pasted feed or Spotify link, as the web page does.
 
+The Album screen fills in songs the server doesn't have yet with `GET /api/albums/search` and `GET /api/url/resolve` (both device-token scope; present in server 3.10.0, not listed in the API reference). The merged tracklist keeps the album's original order and offers the missing songs as streamable, downloadable rows. On servers with `library_only: true` these routes answer 409 and the page keeps showing only the server's tracks.
+
 ## Nice to have
 
 ### Already-downloaded results

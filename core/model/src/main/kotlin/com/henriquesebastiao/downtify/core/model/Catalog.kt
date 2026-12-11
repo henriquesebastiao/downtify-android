@@ -58,6 +58,15 @@ data class RemoteAlbum(
     val releaseType: String,
 )
 
+/** The full tracklist of an album from the server's external search, in album order. */
+data class AlbumDiscover(
+    val remoteTitle: String,
+    val remoteArtist: String?,
+    val coverUrl: String?,
+    val year: String?,
+    val tracks: List<RemoteSong>,
+)
+
 enum class LinkKind { Track, Album, Playlist, Artist }
 
 /** What a pasted Spotify or YouTube Music link points at (`GET /api/url/resolve`). */

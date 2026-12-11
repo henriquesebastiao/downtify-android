@@ -130,6 +130,7 @@
     <string name="track_added_to_queue">Sıraya eklendi</string>
     <string name="artist_songs">Şarkılar</string>
     <string name="artist_albums">Albümler</string>
+    <string name="album_external_failed">Tam albüm yüklenemedi</string>
 
     <!-- Search -->
     <string name="search_placeholder">Ara ya da bir Spotify veya YouTube bağlantısı yapıştır</string>

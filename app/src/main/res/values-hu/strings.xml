@@ -130,6 +130,7 @@
     <string name="track_added_to_queue">Hozzáadva a sorhoz</string>
     <string name="artist_songs">Dalok</string>
     <string name="artist_albums">Albumok</string>
+    <string name="album_external_failed">Nem sikerült betölteni a teljes albumot</string>
 
     <!-- Search -->
     <string name="search_placeholder">Keress, vagy illessz be Spotify- vagy YouTube-linket</string>

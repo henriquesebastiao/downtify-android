@@ -136,4 +136,25 @@ class CatalogJsonTest {
         assertEquals(ServerJobStatus.Done, jobs.single().status)
         assertEquals(null, jobs.single().position)
     }
+
+    @Test
+    fun readsResolvedAlbumTracksInOrder() {
+        val first = """{"song_id":"s1","name":"Drift","artists":["Lumen Field"],"album_name":"Tides",
+            "cover_url":"c","duration":200,"url":"https://music.youtube.com/watch?v=s1","source":"youtube"}"""
+        val second = """{"song_id":"s2","name":"Currents","artists":["Lumen Field"],"album_name":"Tides",
+            "cover_url":"c","duration":210,"url":"https://music.youtube.com/watch?v=s2","source":"youtube"}"""
+        val link = CatalogJson.resolved(
+            "https://music.youtube.com/browse/MPREb_1",
+            obj(
+                """{"kind":"album","name":"Tides","subtitle":"Lumen Field","cover_url":"c","year":"2023",
+                "tracks":[$first,$second],"albums":[]}""",
+            ),
+        )
+        assertEquals(LinkKind.Album, link.kind)
+        assertEquals(2, link.tracks.size)
+        assertEquals("s1", link.tracks[0].id)
+        assertEquals("s2", link.tracks[1].id)
+        assertEquals("Drift", link.tracks[0].title)
+        assertEquals("Currents", link.tracks[1].title)
+    }
 }
