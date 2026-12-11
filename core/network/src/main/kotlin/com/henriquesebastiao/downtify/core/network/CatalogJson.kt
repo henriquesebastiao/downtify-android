@@ -3,6 +3,7 @@ package com.henriquesebastiao.downtify.core.network
 import com.henriquesebastiao.downtify.core.model.CatalogSource
 import com.henriquesebastiao.downtify.core.model.LinkKind
 import com.henriquesebastiao.downtify.core.model.RemoteAlbum
+import com.henriquesebastiao.downtify.core.model.RemoteArtist
 import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.core.model.ResolvedLink
 import com.henriquesebastiao.downtify.core.model.ServerJob
@@ -50,6 +51,20 @@ object CatalogJson {
 
     fun albums(array: JsonArray): List<RemoteAlbum> = array.mapNotNull { (it as? JsonObject)?.let(::album) }
 
+    fun artists(array: JsonArray): List<RemoteArtist> = array.mapNotNull { (it as? JsonObject)?.let(::artist) }
+
+    fun artist(obj: JsonObject): RemoteArtist? {
+        val url = obj.string("url")
+        if (url.isBlank()) return null
+        return RemoteArtist(
+            id = obj.string("artist_id").ifBlank { url },
+            name = obj.string("name"),
+            coverUrl = obj.string("cover_url"),
+            url = url,
+            source = CatalogSource.of(obj.string("source")),
+        )
+    }
+
     fun album(obj: JsonObject): RemoteAlbum? {
         val url = obj.string("url")
         if (url.isBlank()) return null
@@ -83,6 +98,9 @@ object CatalogJson {
         tracks = (obj["tracks"] as? JsonArray)?.let(::songs).orEmpty(),
         albums = (obj["albums"] as? JsonArray)?.let(::albums).orEmpty(),
     )
+
+    /** `GET /api/artists/top_songs/url`: downloadable rows under `songs`. */
+    fun topSongs(obj: JsonObject): List<RemoteSong> = (obj["songs"] as? JsonArray)?.let(::songs).orEmpty()
 
     /** `GET /api/similar/tracks`: downloadable rows under `tracks`. */
     fun similarTracks(obj: JsonObject): List<RemoteSong> = (obj["tracks"] as? JsonArray)?.let(::songs).orEmpty()

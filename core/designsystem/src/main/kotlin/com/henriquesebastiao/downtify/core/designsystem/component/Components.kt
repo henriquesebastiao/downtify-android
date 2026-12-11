@@ -47,11 +47,12 @@ fun DowntifyLogo(modifier: Modifier = Modifier, size: Dp = 32.dp) {
     Image(painter = painterResource(DowntifyIcons.Logo), contentDescription = null, modifier = modifier.size(size))
 }
 
-/** A section title (titleLarge) with an optional text action ("See all"). */
+/** A section title (titleLarge) with an optional subtitle and text action ("See all"). */
 @Composable
 fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -59,11 +60,20 @@ fun SectionHeader(
         modifier = modifier.fillMaxWidth().padding(start = Spacing.screen, end = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (actionLabel != null && onAction != null) {
             TextButton(onClick = onAction) { Text(actionLabel) }
         }

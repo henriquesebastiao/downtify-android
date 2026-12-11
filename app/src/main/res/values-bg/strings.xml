@@ -130,6 +130,9 @@
     <string name="track_added_to_queue">Добавена в опашката</string>
     <string name="artist_songs">Песни</string>
     <string name="artist_albums">Албуми</string>
+    <string name="artist_more_from">Още от</string>
+    <string name="artist_more_from_failed">Неуспешно зареждане на още от %1$s</string>
+    <string name="artist_more_from_empty">Няма повече песни или албуми от %1$s</string>
 
     <!-- Search -->
     <string name="search_placeholder">Търси или постави линк от Spotify или YouTube</string>

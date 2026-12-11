@@ -130,6 +130,9 @@
     <string name="track_added_to_queue">Hozzáadva a sorhoz</string>
     <string name="artist_songs">Dalok</string>
     <string name="artist_albums">Albumok</string>
+    <string name="artist_more_from">Még több tőle</string>
+    <string name="artist_more_from_failed">Nem sikerült többet betölteni %1$s-tól</string>
+    <string name="artist_more_from_empty">Nincs több dal vagy album %1$s-tól</string>
 
     <!-- Search -->
     <string name="search_placeholder">Keress, vagy illessz be Spotify- vagy YouTube-linket</string>

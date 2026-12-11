@@ -404,7 +404,14 @@ private fun AppNavHost(navController: NavHostController, onOpenMenu: () -> Unit)
         composable<LikedRoute> {
             CollectionRoute(onBack = navController::popBackStack, onArtist = toArtist, onAlbum = toAlbum)
         }
-        composable<ArtistDestination> { ArtistRoute(onBack = navController::popBackStack, onAlbum = toAlbum) }
+        composable<ArtistDestination> {
+            ArtistRoute(
+                onBack = navController::popBackStack,
+                onAlbum = toAlbum,
+                onOpenLink = { navController.navigate(SearchQueryRoute(it)) },
+                onSimilar = { artist, title -> navController.navigate(SimilarRoute(artist, title)) },
+            )
+        }
     }
 }
 

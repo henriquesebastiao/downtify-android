@@ -100,6 +100,35 @@ class CatalogJsonTest {
     }
 
     @Test
+    fun readsArtistSearchRows() {
+        val artists = CatalogJson.artists(
+            NetworkJson.parseToJsonElement(
+                """[{"artist_id":"UC_x5XG1OV2P6uZZ5FSM9Ttw","name":"Nora Vale","cover_url":"c",
+                "url":"https://music.youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw","source":"youtube"},
+                {"name":"no url"}]""",
+            ) as JsonArray,
+        )
+        assertEquals(1, artists.size)
+        assertEquals("Nora Vale", artists.single().name)
+        assertEquals(CatalogSource.YouTube, artists.single().source)
+        assertTrue(artists.single().url.contains("music.youtube.com"))
+    }
+
+    @Test
+    fun readsArtistTopSongs() {
+        val songs = CatalogJson.topSongs(
+            obj(
+                """{"source":"youtube","artist_id":"UC_x5XG1OV2P6uZZ5FSM9Ttw","name":"Nora Vale",""" +
+                    """"cover_url":"c","songs":[$ytSong]}""",
+            ),
+        )
+        assertEquals(1, songs.size)
+        assertEquals("Harbor Song", songs.single().title)
+        assertEquals(emptyList<RemoteSong>(), CatalogJson.topSongs(obj("""{"songs":[]}""")))
+        assertEquals(emptyList<RemoteSong>(), CatalogJson.topSongs(obj("""{}""")))
+    }
+
+    @Test
     fun readsSimilarTracks() {
         val tracks = CatalogJson.similarTracks(
             obj("""{"artist":"Cher","track":"Believe","source":"youtube","tracks":[$ytSong]}"""),

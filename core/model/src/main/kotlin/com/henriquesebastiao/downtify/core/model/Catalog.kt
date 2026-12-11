@@ -58,6 +58,23 @@ data class RemoteAlbum(
     val releaseType: String,
 )
 
+/** An artist returned by the server's artist search (`GET /api/artists/search`). */
+data class RemoteArtist(
+    val id: String,
+    val name: String,
+    val coverUrl: String,
+    val url: String,
+    val source: CatalogSource,
+)
+
+/** Songs and albums from the server's artist page that aren't in the library yet. */
+data class ArtistDiscover(
+    val remoteName: String,
+    val coverUrl: String?,
+    val songs: List<RemoteSong>,
+    val albums: List<RemoteAlbum>,
+)
+
 enum class LinkKind { Track, Album, Playlist, Artist }
 
 /** What a pasted Spotify or YouTube Music link points at (`GET /api/url/resolve`). */
