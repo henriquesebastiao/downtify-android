@@ -149,7 +149,7 @@ fun ArtistScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
                         Artwork(
-                            url = covers.track(artist.coverTrackId, ServerUrls.COVER_LARGE),
+                            url = covers.artist(artist.id, artist.coverTrackId, ServerUrls.COVER_LARGE),
                             contentDescription = null,
                             shape = MaterialShapes.Cookie9Sided.toShape(),
                             placeholderIcon = DowntifyIcons.Artist,
@@ -181,7 +181,7 @@ fun ArtistScreen(
                                 CoverCard(
                                     title = album.title,
                                     subtitle = album.year.ifBlank { null },
-                                    coverUrl = covers.track(album.coverTrackId),
+                                    coverUrl = covers.album(album.id, album.coverTrackId),
                                     onClick = { onAlbum(album.id) },
                                     modifier = Modifier.width(148.dp),
                                 )
@@ -196,7 +196,7 @@ fun ArtistScreen(
                     TrackItem(
                         track = track,
                         onClick = { onPlay(index) },
-                        coverUrl = covers.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL),
+                        coverUrl = covers.track(track, ServerUrls.COVER_SMALL),
                         isCurrent = track.id == state.currentTrackId,
                         isPlaying = state.isPlaying,
                         isLiked = track.id in state.likedIds,

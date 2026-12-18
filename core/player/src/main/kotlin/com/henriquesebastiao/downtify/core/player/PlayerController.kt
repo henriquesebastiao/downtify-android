@@ -17,6 +17,7 @@ import androidx.media3.session.SessionToken
 import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.library.RecentsRepository
+import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.data.playback.playbackOwner
 import com.henriquesebastiao.downtify.core.model.PlaybackContext
 import com.henriquesebastiao.downtify.core.model.PodcastEpisode
@@ -65,6 +66,7 @@ class PlayerController @Inject constructor(
     private val sessions: SessionStore,
     private val resolver: StreamResolver,
     private val readAhead: ReadAheadBuffer,
+    private val offline: OfflineRepository,
     @ApplicationScope scope: CoroutineScope,
 ) {
     private val main = CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate)
@@ -162,7 +164,11 @@ class PlayerController @Inject constructor(
             val player = connect()
             val baseUrl = sessions.current?.baseUrl
             val start = if (shuffle && startIndex == 0) tracks.indices.random() else startIndex.coerceIn(tracks.indices)
-            player.setMediaItems(tracks.map { MediaItems.from(it, baseUrl) }, start, C.TIME_UNSET)
+            player.setMediaItems(
+                tracks.map { MediaItems.from(it, baseUrl, cover = offline::cover) },
+                start,
+                C.TIME_UNSET,
+            )
             player.setPlaybackSpeed(1f)
             player.shuffleModeEnabled = shuffle
             player.playlistMetadata = MediaItems.contextMetadata(from)

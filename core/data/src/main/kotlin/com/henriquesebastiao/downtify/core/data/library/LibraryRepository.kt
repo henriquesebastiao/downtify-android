@@ -8,6 +8,7 @@ import com.henriquesebastiao.downtify.core.data.db.LikeEntity
 import com.henriquesebastiao.downtify.core.data.db.LyricsOffsetEntity
 import com.henriquesebastiao.downtify.core.data.db.PlaylistEntity
 import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
+import com.henriquesebastiao.downtify.core.data.offline.OfflineArtwork
 import com.henriquesebastiao.downtify.core.data.sync.LibraryLocalStore
 import com.henriquesebastiao.downtify.core.data.sync.LibraryRemote
 import com.henriquesebastiao.downtify.core.data.sync.LibrarySyncer
@@ -52,6 +53,7 @@ class LibraryRepository @Inject constructor(
     private val store: LibraryLocalStore,
     private val sessions: SessionStore,
     private val apis: ApiFactory,
+    private val artwork: OfflineArtwork,
     @ApplicationScope scope: CoroutineScope,
 ) {
     /** Null until the database was read once. */
@@ -147,20 +149,29 @@ class LibraryRepository @Inject constructor(
     }
 
     /**
-     * `{synced, plain}` lyrics, cached for the session; [Lyrics.Empty] when
-     * there are none or the server can't be reached.
+     * `{synced, plain}` lyrics, cached for the session. A copy pinned with the
+     * offline download answers when the server can't, so the lyrics sheet keeps
+     * working without it; [Lyrics.Empty] when neither has any.
      */
     suspend fun lyrics(trackId: String): Lyrics {
         lyricsCache[trackId]?.let { return it }
-        val api = api() ?: return Lyrics.Empty
-        return try {
-            withContext(Dispatchers.Default) { api.lyrics(trackId).toModel() }.also { lyricsCache.put(trackId, it) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "No lyrics for $trackId", e)
-            Lyrics.Empty
+        val remote = api()?.let { api ->
+            try {
+                withContext(Dispatchers.Default) { api.lyrics(trackId).toModel() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "No lyrics for $trackId", e)
+                null
+            }
         }
+        if (remote != null && !remote.isEmpty) {
+            lyricsCache.put(trackId, remote)
+            return remote
+        }
+        val lyrics = withContext(Dispatchers.IO) { artwork.lyrics(trackId) } ?: remote ?: Lyrics.Empty
+        lyricsCache.put(trackId, lyrics)
+        return lyrics
     }
 
     /** How much later than its LRC [trackId]'s synced lyrics run (0 until moved). */

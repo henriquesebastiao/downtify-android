@@ -295,6 +295,7 @@
     <string name="downloads_status_missing">Ya no está en la biblioteca</string>
     <string name="downloads_options">Opciones para %1$s</string>
     <string name="downloads_remove">Quitar de este teléfono</string>
+    <string name="downloads_all_songs">Todas las canciones</string>
     <string name="downloads_downloaded">Descargado</string>
     <string name="collection_download">Descargar</string>
     <string name="collection_downloading">Descargando %1$d de %2$d</string>
@@ -313,6 +314,25 @@
     <string name="settings_offline_directory_reset">Usar carpeta de descargas predeterminada</string>
     <string name="settings_offline_directory_moving">Moviendo música sin conexión…</string>
     <string name="settings_offline_directory_error">No se pudo mover la música sin conexión. Comprueba el acceso a la carpeta e inténtalo de nuevo.</string>
+    <string name="settings_download_all">Descargar todas las canciones</string>
+    <string name="settings_download_all_empty">Aún no hay canciones en tu biblioteca</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">Guardar %1$d canción (%2$s) en este teléfono</item>
+        <item quantity="many">Guardar %1$d de canciones (%2$s) en este teléfono</item>
+        <item quantity="other">Guardar las %1$d canciones (%2$s) en este teléfono</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Todas las canciones sin conexión</string>
+    <string name="settings_all_songs_kept_body">Sincronizado con el servidor · pulsa para quitar</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d canción en este teléfono · %2$s · pulsa para quitar</item>
+        <item quantity="many">%1$d de canciones en este teléfono · %2$s · pulsa para quitar</item>
+        <item quantity="other">%1$d canciones en este teléfono · %2$s · pulsa para quitar</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">La biblioteca supera el límite</string>
+    <string name="settings_download_all_over_limit_body">Tu biblioteca ocupa %1$s, más que tu límite de almacenamiento sin conexión de %2$s. ¿Quitar el límite para descargarlo todo?</string>
+    <string name="settings_download_all_over_limit_confirm">Quitar límite y descargar</string>
+    <string name="settings_remove_all_songs_title">¿Dejar de guardar todas las canciones?</string>
+    <string name="settings_remove_all_songs_body">Las canciones que no estén guardadas en un álbum, lista o Canciones que me gustan se quitarán de este teléfono.</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>

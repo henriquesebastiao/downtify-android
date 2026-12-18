@@ -14,4 +14,4 @@ import com.henriquesebastiao.downtify.ui.common.LocalCoverUrls
 fun playingCoverUrl(state: PlayerState, size: Int = ServerUrls.COVER_SMALL): String? =
     state.episode?.artworkUrl?.ifBlank { null }
         ?: state.stream?.coverUrl?.ifBlank { null }
-        ?: state.track?.let { LocalCoverUrls.current.track(it.id.takeIf { _ -> it.hasCover }, size) }
+        ?: state.track?.let { LocalCoverUrls.current.track(it, size) }

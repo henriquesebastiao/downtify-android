@@ -30,6 +30,7 @@ internal class PlaybackPersistence(
     private val repository: PlaybackRepository,
     private val sessions: SessionStore,
     private val scope: CoroutineScope,
+    private val cover: (String) -> String? = { null },
 ) : Player.Listener {
     private val ready = CompletableDeferred<Unit>()
     private var items: List<SavedPlaybackItem> = emptyList()
@@ -57,7 +58,7 @@ internal class PlaybackPersistence(
                 if (state != null && !queueTouched && player.mediaItemCount == 0) {
                     player.setMediaItems(
                         state.items.map {
-                            MediaItems.restored(it, paired.baseUrl)
+                            MediaItems.restored(it, paired.baseUrl, cover)
                         },
                         state.index,
                         state.positionMs,

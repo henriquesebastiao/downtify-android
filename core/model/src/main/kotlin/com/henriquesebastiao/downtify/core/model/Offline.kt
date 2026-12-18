@@ -1,14 +1,17 @@
 package com.henriquesebastiao.downtify.core.model
 
 /**
- * An album, a playlist or Liked songs the user keeps on the phone. The tracks
- * it stands for follow the library: a song added to a kept album on the server
- * downloads too, a removed one is deleted.
+ * An album, a playlist, Liked songs or all songs the user keeps on the phone.
+ * The tracks it stands for follow the library: a song added to a kept album
+ * on the server downloads too, a removed one is deleted.
  */
 data class OfflineCollection(
-    /** [PlaybackContextType.Album], [PlaybackContextType.Playlist] or [PlaybackContextType.Liked]. */
+    /**
+     * [PlaybackContextType.Album], [PlaybackContextType.Playlist],
+     * [PlaybackContextType.Liked] or [PlaybackContextType.Songs].
+     */
     val type: PlaybackContextType,
-    /** Album id or playlist name; blank for Liked songs. */
+    /** Album id or playlist name; blank for Liked songs and all songs. */
     val refId: String,
     /** Unix millis. Older collections download first and keep their place when space runs out. */
     val addedAt: Long,
@@ -16,7 +19,12 @@ data class OfflineCollection(
     val key: String get() = keyOf(type, refId)
 
     companion object {
-        val KEEPABLE = setOf(PlaybackContextType.Album, PlaybackContextType.Playlist, PlaybackContextType.Liked)
+        val KEEPABLE = setOf(
+            PlaybackContextType.Album,
+            PlaybackContextType.Playlist,
+            PlaybackContextType.Liked,
+            PlaybackContextType.Songs,
+        )
 
         fun keyOf(type: PlaybackContextType, refId: String): String = "${type.name}:$refId"
     }

@@ -342,7 +342,7 @@ internal open class CarBrowser(
         require(sessions.current?.artworkOwner == expectedOwner) { context.getString(R.string.car_pair) }
         val base = sessions.current?.baseUrl ?: throw IllegalArgumentException(context.getString(R.string.car_pair))
         val items = withContext(Dispatchers.Default) {
-            playback.first.map { MediaItems.from(it, base) }
+            playback.first.map { MediaItems.from(it, base, cover = offline::cover) }
         }
         MediaSession.MediaItemsWithStartPosition(
             items,
@@ -357,7 +357,7 @@ internal open class CarBrowser(
         return mediaItems.map {
             val track =
                 catalog.track(it.mediaId) ?: throw IllegalArgumentException(context.getString(R.string.car_unavailable))
-            MediaItems.from(track, base)
+            MediaItems.from(track, base, cover = offline::cover)
         }
     }
 
@@ -416,7 +416,9 @@ internal open class CarBrowser(
         }
 
         return (
-            entry.track?.let { MediaItems.from(it, base).buildUpon().setMediaId(entry.id).build() }
+            entry.track?.let {
+                MediaItems.from(it, base, cover = offline::cover).buildUpon().setMediaId(entry.id).build()
+            }
                 ?: folder(entry.id, entry.title)
             ).let { media ->
             val mergedExtras = Bundle(media.mediaMetadata.extras ?: Bundle.EMPTY).apply {
@@ -425,7 +427,7 @@ internal open class CarBrowser(
             media.buildUpon().setMediaMetadata(
                 media.mediaMetadata.buildUpon()
                     .setSubtitle(entry.subtitle)
-                    .setArtworkUri(cover)
+                    .setArtworkUri(cover ?: media.mediaMetadata.artworkUri)
                     .setExtras(mergedExtras)
                     .build(),
             ).build()

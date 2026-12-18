@@ -63,7 +63,12 @@ object MediaItems {
     fun trackIdOf(uri: Uri): String? = if (uri.scheme == SCHEME && uri.authority == HOST) uri.lastPathSegment else null
 
     /** [queued]: the user added it with "Add to queue" (it plays before the rest of the context). */
-    fun from(track: Track, baseUrl: String?, queued: Boolean = false): MediaItem = MediaItem.Builder()
+    fun from(
+        track: Track,
+        baseUrl: String?,
+        queued: Boolean = false,
+        cover: (String) -> String? = { null },
+    ): MediaItem = MediaItem.Builder()
         .setMediaId(track.id)
         .setUri(uriFor(track.id))
         .setMediaMetadata(
@@ -74,13 +79,7 @@ object MediaItems {
                 .setAlbumArtist(track.albumArtist)
                 .setTrackNumber(track.trackNumber.takeIf { it > 0 })
                 .setDurationMs((track.duration * 1000).toLong())
-                .setArtworkUri(
-                    if (track.hasCover && baseUrl != null) {
-                        Uri.parse(ServerUrls.cover(baseUrl, track.id, ServerUrls.COVER_LARGE))
-                    } else {
-                        null
-                    },
-                )
+                .setArtworkUri(artworkUri(track, baseUrl, cover))
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -93,6 +92,15 @@ object MediaItems {
                 .build(),
         )
         .build()
+
+    /** The pinned cover of [track] (see [OfflineArtwork]) first, then its cover on the server. */
+    private fun artworkUri(track: Track, baseUrl: String?, cover: (String) -> String?): Uri? =
+        cover(track.id)?.let(Uri::parse)
+            ?: if (track.hasCover && baseUrl != null) {
+                Uri.parse(ServerUrls.cover(baseUrl, track.id, ServerUrls.COVER_LARGE))
+            } else {
+                null
+            }
 
     /** [item] with its "Add to queue" mark set to [queued]. */
     fun withQueued(item: MediaItem, queued: Boolean): MediaItem {
@@ -125,7 +133,7 @@ object MediaItems {
         )
     }
 
-    fun restored(saved: SavedPlaybackItem, baseUrl: String): MediaItem {
+    fun restored(saved: SavedPlaybackItem, baseUrl: String, cover: (String) -> String? = { null }): MediaItem {
         val videoId = saved.videoId
         val uri = when {
             saved.episodeId != null -> Uri.parse(EpisodeIds.fileUrl(baseUrl, saved.episodeFile.orEmpty()))
@@ -134,8 +142,9 @@ object MediaItems {
         }
         val artwork = when {
             saved.episodeId != null || saved.videoId != null -> saved.artworkUrl
-            saved.hasCover -> ServerUrls.cover(baseUrl, saved.mediaId, ServerUrls.COVER_LARGE)
-            else -> null
+
+            else -> cover(saved.mediaId)
+                ?: if (saved.hasCover) ServerUrls.cover(baseUrl, saved.mediaId, ServerUrls.COVER_LARGE) else null
         }
         val extras = Bundle().apply {
             putBoolean(EXTRA_QUEUED, saved.queued)

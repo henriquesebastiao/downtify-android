@@ -286,6 +286,7 @@
     <string name="downloads_status_missing">Már nincs a könyvtárban</string>
     <string name="downloads_options">Lehetőségek: %1$s</string>
     <string name="downloads_remove">Eltávolítás erről a telefonról</string>
+    <string name="downloads_all_songs">Minden dal</string>
     <string name="downloads_downloaded">Letöltve</string>
     <string name="collection_download">Letöltés</string>
     <string name="collection_downloading">Letöltés: %1$d / %2$d</string>
@@ -304,6 +305,23 @@
     <string name="settings_offline_directory_reset">Alapértelmezett letöltési mappa használata</string>
     <string name="settings_offline_directory_moving">Offline zene áthelyezése…</string>
     <string name="settings_offline_directory_error">Nem sikerült áthelyezni az offline zenét. Ellenőrizze a mappa elérését, és próbálja újra.</string>
+    <string name="settings_download_all">Összes dal letöltése</string>
+    <string name="settings_download_all_empty">Még nincs dal a könyvtáradban</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">%1$d dal (%2$s) mentése erre a telefonra</item>
+        <item quantity="other">Mind a(z) %1$d dal (%2$s) mentése erre a telefonra</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Minden dal offline tartva</string>
+    <string name="settings_all_songs_kept_body">Szinkronban a szerverrel · koppints az eltávolításhoz</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d dal ezen a telefonon · %2$s · koppints az eltávolításhoz</item>
+        <item quantity="other">%1$d dal ezen a telefonon · %2$s · koppints az eltávolításhoz</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">A könyvtár túllépi a korlátot</string>
+    <string name="settings_download_all_over_limit_body">A könyvtárad %1$s, ami nagyobb a(z) %2$s offline tárhelykorlátnál. Eltávolítod a korlátot, hogy minden letöltődjön?</string>
+    <string name="settings_download_all_over_limit_confirm">Korlát törlése és letöltés</string>
+    <string name="settings_remove_all_songs_title">Leállítod az összes dal offline tartását?</string>
+    <string name="settings_remove_all_songs_body">Az albumon, lejátszási listán vagy Kedvelt dalokon kívül tartott dalok törlődnek erről a telefonról.</string>
 
     <!-- Settings -->
     <string name="settings_title">Beállítások</string>

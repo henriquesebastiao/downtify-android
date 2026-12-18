@@ -494,7 +494,7 @@ private fun Albums(state: LibraryUiState, navigation: LibraryNavigation) {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(state.albums, key = { it.id }) { album ->
-                    CoverCard(album.title, albumSubtitle(album), covers.track(album.coverTrackId), {
+                    CoverCard(album.title, albumSubtitle(album), covers.album(album.id, album.coverTrackId), {
                         navigation.onAlbum(album.id)
                     })
                 }
@@ -507,7 +507,7 @@ private fun Albums(state: LibraryUiState, navigation: LibraryNavigation) {
                     CoverItem(
                         album.title,
                         albumSubtitle(album),
-                        covers.track(album.coverTrackId, ServerUrls.COVER_SMALL),
+                        covers.album(album.id, album.coverTrackId, ServerUrls.COVER_SMALL),
                         { navigation.onAlbum(album.id) },
                     )
                 }
@@ -533,7 +533,7 @@ private fun Artists(state: LibraryUiState, navigation: LibraryNavigation) {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(state.artists, key = { it.id }) { artist ->
-                    ArtistCard(artist.name, covers.track(artist.coverTrackId), {
+                    ArtistCard(artist.name, covers.artist(artist.id, artist.coverTrackId), {
                         navigation.onArtist(artist.id)
                     }, size = 104.dp)
                 }
@@ -546,7 +546,7 @@ private fun Artists(state: LibraryUiState, navigation: LibraryNavigation) {
                     CoverItem(
                         artist.name,
                         artistSubtitle(artist),
-                        covers.track(artist.coverTrackId, ServerUrls.COVER_SMALL),
+                        covers.artist(artist.id, artist.coverTrackId, ServerUrls.COVER_SMALL),
                         { navigation.onArtist(artist.id) },
                         round = true,
                         placeholderIcon = DowntifyIcons.Artist,
@@ -622,7 +622,7 @@ private fun Songs(state: LibraryUiState, onPlay: (Int) -> Unit, actions: TrackAc
                 TrackItem(
                     track = track,
                     onClick = { onPlay(index) },
-                    coverUrl = covers.track(track.id.takeIf { track.hasCover }, 150),
+                    coverUrl = covers.track(track, 150),
                     isCurrent = track.id == state.currentTrackId,
                     isPlaying = state.isPlaying,
                     isLiked = track.id in state.likedIds,

@@ -48,6 +48,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -58,6 +59,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.henriquesebastiao.downtify.BuildConfig
 import com.henriquesebastiao.downtify.R
+import com.henriquesebastiao.downtify.core.data.offline.DownloadActivity
 import com.henriquesebastiao.downtify.core.data.offline.OfflineLocationChange
 import com.henriquesebastiao.downtify.core.data.session.ConnectionState
 import com.henriquesebastiao.downtify.core.data.settings.ThemeMode
@@ -121,6 +123,8 @@ fun SettingsRoute(
             onOfflineLimit = viewModel::setOfflineLimit,
             onChooseOfflineDirectory = { folderPicker.launch(null) },
             onResetOfflineDirectory = { viewModel.setOfflineDirectory(null) },
+            onDownloadAllSongs = viewModel::downloadAllSongs,
+            onRemoveAllSongs = viewModel::removeAllSongs,
             onReadAhead = viewModel::setReadAhead,
             onStreamCacheMb = viewModel::setStreamCacheMb,
             onReadAheadMobile = viewModel::setReadAheadMobile,
@@ -159,6 +163,8 @@ data class SettingsActions(
     val onOfflineLimit: (Long) -> Unit = {},
     val onChooseOfflineDirectory: () -> Unit = {},
     val onResetOfflineDirectory: () -> Unit = {},
+    val onDownloadAllSongs: (Boolean) -> Unit = {},
+    val onRemoveAllSongs: () -> Unit = {},
     val onReadAhead: (Int) -> Unit = {},
     val onStreamCacheMb: (Int) -> Unit = {},
     val onReadAheadMobile: (Boolean) -> Unit = {},
@@ -173,6 +179,8 @@ private enum class SettingsDialog {
     MobileQuality,
     Font,
     OfflineLimit,
+    DownloadAllOverLimit,
+    RemoveAllSongs,
     ReadAhead,
     StreamCache,
     ClientCertificate,
@@ -295,6 +303,49 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: M
             values = { if (it == OfflinePlanner.UNLIMITED) emptyList() else listOf(limitLabel(it)) },
             onSelect = actions.onOfflineLimit,
             onDismiss = { dialog = null },
+        )
+
+        SettingsDialog.DownloadAllOverLimit -> {
+            val librarySize = formatBytes(state.libraryBytes)
+            val limitSize = formatBytes(state.settings.offlineLimitBytes)
+            AlertDialog(
+                onDismissRequest = { dialog = null },
+                icon = { Icon(painterResource(DowntifyIcons.Downloads), contentDescription = null) },
+                title = { Text(stringResource(R.string.settings_download_all_over_limit_title)) },
+                text = {
+                    Text(
+                        withDataValues(
+                            stringResource(R.string.settings_download_all_over_limit_body, librarySize, limitSize),
+                            listOf(librarySize, limitSize),
+                        ),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        dialog = null
+                        actions.onDownloadAllSongs(true)
+                    }) { Text(stringResource(R.string.settings_download_all_over_limit_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_cancel)) }
+                },
+            )
+        }
+
+        SettingsDialog.RemoveAllSongs -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            icon = { Icon(painterResource(DowntifyIcons.Delete), contentDescription = null) },
+            title = { Text(stringResource(R.string.settings_remove_all_songs_title)) },
+            text = { Text(stringResource(R.string.settings_remove_all_songs_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    dialog = null
+                    actions.onRemoveAllSongs()
+                }) { Text(stringResource(R.string.collection_remove_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
 
         SettingsDialog.ReadAhead -> ChoiceDialog(
@@ -512,7 +563,30 @@ private fun downloadRows(
         is OfflineLocationChange.Failed -> stringResource(R.string.settings_offline_directory_error)
         OfflineLocationChange.Idle -> state.offlineDirectory
     }
+    val (allSongsSummary, allSongsValues) = allSongsSummary(state)
+    val exceedsLimit = state.settings.offlineLimitBytes != OfflinePlanner.UNLIMITED &&
+        state.libraryBytes > state.settings.offlineLimitBytes
     return listOfNotNull(
+        GroupedRow(
+            title = stringResource(
+                if (state.keepAllSongs) R.string.settings_all_songs_kept else R.string.settings_download_all,
+            ),
+            summary = allSongsSummary,
+            summaryValues = allSongsValues,
+            icon = if (state.keepAllSongs && state.allSongsProgress?.isComplete == true) {
+                DowntifyIcons.CheckCircle
+            } else {
+                DowntifyIcons.Downloads
+            },
+            enabled = state.keepAllSongs || state.librarySongCount > 0,
+            action = RowAction.Click({
+                when {
+                    state.keepAllSongs -> open(SettingsDialog.RemoveAllSongs)
+                    exceedsLimit -> open(SettingsDialog.DownloadAllOverLimit)
+                    else -> actions.onDownloadAllSongs(false)
+                }
+            }),
+        ),
         GroupedRow(
             title = stringResource(R.string.settings_download_wifi_only),
             summary = stringResource(R.string.settings_download_wifi_only_body),
@@ -556,6 +630,56 @@ private fun downloadRows(
             action = RowAction.Click({ open(SettingsDialog.OfflineLimit) }),
         ),
     )
+}
+
+@Composable
+private fun allSongsSummary(state: SettingsUiState): Pair<String, List<String>> {
+    if (!state.keepAllSongs) {
+        if (state.librarySongCount == 0) {
+            return stringResource(R.string.settings_download_all_empty) to emptyList()
+        }
+        val size = formatBytes(state.libraryBytes)
+        return pluralStringResource(
+            R.plurals.settings_download_all_summary,
+            state.librarySongCount,
+            state.librarySongCount,
+            size,
+        ) to listOf(size)
+    }
+    val progress = state.allSongsProgress
+    return when {
+        progress == null || progress.total == 0 ->
+            stringResource(R.string.settings_all_songs_kept_body) to emptyList()
+
+        progress.overLimit > 0 ->
+            pluralStringResource(
+                R.plurals.downloads_status_over_limit,
+                progress.overLimit,
+                progress.downloaded,
+                progress.total,
+                progress.overLimit,
+            ) to emptyList()
+
+        progress.isComplete -> {
+            val size = formatBytes(progress.bytes)
+            pluralStringResource(
+                R.plurals.settings_all_songs_done,
+                progress.total,
+                progress.total,
+                size,
+            ) to listOf(size)
+        }
+
+        else -> {
+            val counts = stringResource(R.string.downloads_status_progress, progress.downloaded, progress.total)
+            val text = when {
+                state.downloadActivity == DownloadActivity.Downloading -> counts
+                state.settings.downloadWifiOnly -> stringResource(R.string.downloads_status_waiting_wifi, counts)
+                else -> stringResource(R.string.downloads_status_waiting_network, counts)
+            }
+            text to emptyList()
+        }
+    }
 }
 
 @Composable

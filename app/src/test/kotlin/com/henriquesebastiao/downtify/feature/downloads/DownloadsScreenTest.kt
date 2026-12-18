@@ -144,4 +144,22 @@ class DownloadsScreenTest {
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, back)
     }
+
+    @Test
+    fun showsAllSongsCollectionAsKeptInSync() {
+        val allSongs = DownloadItem(
+            PlaybackContextType.Songs,
+            "",
+            "",
+            null,
+            OfflineProgress(total = 20, downloaded = 20, bytes = 250_000_000, overLimit = 0),
+        )
+        compose.setContent {
+            DowntifyTheme {
+                DownloadsScreen(state(items = listOf(allSongs)), onKeepLiked = {}, onOpen = {}, onRemove = {})
+            }
+        }
+        compose.onNodeWithText("All songs").assertExists()
+        compose.onNodeWithText("20 songs · 250\u00A0MB · kept in sync").assertExists()
+    }
 }

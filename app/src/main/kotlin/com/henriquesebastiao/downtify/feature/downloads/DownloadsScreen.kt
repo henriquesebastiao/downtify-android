@@ -404,7 +404,11 @@ private fun StorageCard(state: DownloadsUiState, modifier: Modifier = Modifier) 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DownloadRow(item: DownloadItem, state: DownloadsUiState, onOpen: () -> Unit, onRemove: () -> Unit) {
-    val title = if (item.type == PlaybackContextType.Liked) stringResource(R.string.liked_songs) else item.title
+    val title = when (item.type) {
+        PlaybackContextType.Liked -> stringResource(R.string.liked_songs)
+        PlaybackContextType.Songs -> stringResource(R.string.downloads_all_songs)
+        else -> item.title
+    }
     val p = item.progress
     val inProgress = p.total > 0 && !p.isComplete && p.overLimit == 0
     MediaListItem(
@@ -419,6 +423,7 @@ private fun DownloadRow(item: DownloadItem, state: DownloadsUiState, onOpen: () 
                 placeholderIcon = when (item.type) {
                     PlaybackContextType.Liked -> DowntifyIcons.FavoriteFilled
                     PlaybackContextType.Playlist -> DowntifyIcons.Playlist
+                    PlaybackContextType.Songs -> DowntifyIcons.Song
                     else -> DowntifyIcons.Album
                 },
                 tone = if (item.type == PlaybackContextType.Liked) ArtworkTone.Primary else ArtworkTone.Neutral,
@@ -494,9 +499,7 @@ private fun statusText(item: DownloadItem, state: DownloadsUiState): String {
 
         p.isComplete -> {
             val done = pluralStringResource(R.plurals.downloads_status_done, p.total, p.total, formatBytes(p.bytes))
-            if (item.type ==
-                PlaybackContextType.Liked
-            ) {
+            if (item.type == PlaybackContextType.Liked || item.type == PlaybackContextType.Songs) {
                 stringResource(R.string.downloads_status_done_synced, done)
             } else {
                 done
