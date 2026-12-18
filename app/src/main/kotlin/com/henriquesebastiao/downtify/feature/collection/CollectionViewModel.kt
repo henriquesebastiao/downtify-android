@@ -3,8 +3,11 @@ package com.henriquesebastiao.downtify.feature.collection
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.henriquesebastiao.downtify.core.data.ServerResult
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
+import com.henriquesebastiao.downtify.core.data.library.PlaylistSharingRepository
 import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
+import com.henriquesebastiao.downtify.core.model.HiddenPlaylistSong
 import com.henriquesebastiao.downtify.core.model.PlaybackContext
 import com.henriquesebastiao.downtify.core.model.PlaybackContextType
 import com.henriquesebastiao.downtify.core.model.Playlist
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class CollectionKind { Album, Playlist, Liked }
@@ -42,8 +46,30 @@ data class CollectionUiState(
     val offline: CollectionOffline = CollectionOffline(),
     val favoriteBusy: Boolean = false,
     val favoriteError: Boolean = false,
+    /** A follow or unfollow on its way. */
+    val followBusy: Boolean = false,
+    /** The songs hidden from this playlist, while that sheet is open. */
+    val hidden: HiddenSongsSheet? = null,
+    /** What to tell the user once (a snackbar). */
+    val message: CollectionMessage? = null,
 ) {
     val durationSeconds: Double get() = tracks.sumOf { it.duration }
+}
+
+/** The "hidden songs" sheet of an imported playlist: loading, the songs, or why not. */
+data class HiddenSongsSheet(val songs: List<HiddenPlaylistSong>? = null, val failed: Boolean = false)
+
+/** Something done on the playlist, to say in a snackbar. */
+sealed interface CollectionMessage {
+    data class Followed(val title: String, val followed: Boolean) : CollectionMessage
+
+    /** A song hidden from [title]; [keys] show it again (the snackbar's undo). */
+    data class Hidden(val title: String, val keys: List<String>) : CollectionMessage
+
+    data class Shown(val title: String) : CollectionMessage
+
+    /** The server refused or couldn't be reached. */
+    data object Failed : CollectionMessage
 }
 
 /** Whether this collection is kept on the phone, and how far its download got. */
@@ -64,6 +90,7 @@ class CollectionViewModel @Inject constructor(
     private val library: LibraryRepository,
     private val player: PlayerController,
     private val offline: OfflineRepository,
+    private val sharing: PlaylistSharingRepository,
 ) : ViewModel() {
     private val albumId: String? = savedState["albumId"]
     private val playlistName: String? = savedState["name"]
@@ -85,13 +112,24 @@ class CollectionViewModel @Inject constructor(
     private val mutableFavoriteError = MutableStateFlow(false)
     val favoriteError = mutableFavoriteError.asStateFlow()
 
+    private val extras = MutableStateFlow(PlaylistExtras())
+
+    /** Follow, the hidden songs sheet and the messages: kept apart from the library's own flows. */
+    private data class PlaylistExtras(
+        val followBusy: Boolean = false,
+        val hidden: HiddenSongsSheet? = null,
+        val message: CollectionMessage? = null,
+    )
+
+    private var seenSent = false
+
     val uiState: StateFlow<CollectionUiState> = combine(
-        library.library,
+        combine(library.library, extras, ::Pair),
         library.playlists,
         library.likedIds,
         player.nowPlaying,
         offline.state,
-    ) { snapshot, playlists, liked, playing, offlineState ->
+    ) { (snapshot, more), playlists, liked, playing, offlineState ->
         if (snapshot == null) return@combine CollectionUiState(kind = kind)
         val base = CollectionUiState(
             loading = false,
@@ -99,6 +137,9 @@ class CollectionViewModel @Inject constructor(
             currentTrackId = playing.trackId,
             isPlaying = playing.isPlaying,
             likedIds = liked.toSet(),
+            followBusy = more.followBusy,
+            hidden = more.hidden,
+            message = more.message,
         )
         val state = when (kind) {
             CollectionKind.Album -> snapshot.albumsById[albumId]?.let { album ->
@@ -113,6 +154,7 @@ class CollectionViewModel @Inject constructor(
             }
 
             CollectionKind.Playlist -> playlists.firstOrNull { it.name == playlistName }?.let { p ->
+                if (p.isNew) markSeen(p.name)
                 val tracks = snapshot.tracks(p.trackIds)
                 base.copy(
                     title = p.title,
@@ -178,6 +220,87 @@ class CollectionViewModel @Inject constructor(
                 mutableFavoriteBusy.value = false
             }
         }
+    }
+
+    /** Follows someone's public playlist so it stays in the user's lists, or stops. */
+    fun toggleFollow() {
+        val playlist = uiState.value.playlist ?: return
+        if (!playlist.canFollow || extras.value.followBusy) return
+        val follow = !playlist.followed
+        extras.update { it.copy(followBusy = true) }
+        viewModelScope.launch {
+            val ok = sharing.setFollowed(playlist.name, follow) is ServerResult.Ok
+            extras.update {
+                it.copy(
+                    followBusy = false,
+                    message = if (ok) CollectionMessage.Followed(playlist.title, follow) else CollectionMessage.Failed,
+                )
+            }
+        }
+    }
+
+    /** Hides [track] from this imported playlist: it stays out when the playlist syncs with its source. */
+    fun hide(track: Track) {
+        val playlist = uiState.value.playlist?.takeIf { it.canHideSongs } ?: return
+        viewModelScope.launch {
+            val result = sharing.hide(playlist.name, listOf(track.id))
+            extras.update {
+                it.copy(
+                    message = if (result is ServerResult.Ok) {
+                        CollectionMessage.Hidden(playlist.title, result.value)
+                    } else {
+                        CollectionMessage.Failed
+                    },
+                )
+            }
+        }
+    }
+
+    /** Shows hidden songs again: from the sheet, or the snackbar's undo. */
+    fun show(keys: List<String>) {
+        val playlist = uiState.value.playlist ?: return
+        if (keys.isEmpty()) return
+        viewModelScope.launch {
+            val ok = sharing.show(playlist.name, keys) is ServerResult.Ok
+            extras.update { extra ->
+                extra.copy(
+                    // The sheet goes once the last of them is back.
+                    hidden = extra.hidden?.let { sheet ->
+                        if (ok) sheet.copy(songs = sheet.songs?.filterNot { it.key in keys }) else sheet
+                    }?.takeUnless { it.songs?.isEmpty() == true },
+                    message = if (ok) CollectionMessage.Shown(playlist.title) else CollectionMessage.Failed,
+                )
+            }
+        }
+    }
+
+    fun openHidden() {
+        val playlist = uiState.value.playlist ?: return
+        extras.update { it.copy(hidden = HiddenSongsSheet()) }
+        viewModelScope.launch {
+            val result = sharing.hiddenSongs(playlist.name)
+            extras.update { extra ->
+                if (extra.hidden == null) return@update extra
+                extra.copy(
+                    hidden = if (result is ServerResult.Ok) {
+                        HiddenSongsSheet(result.value)
+                    } else {
+                        HiddenSongsSheet(failed = true)
+                    },
+                )
+            }
+        }
+    }
+
+    fun closeHidden() = extras.update { it.copy(hidden = null) }
+
+    fun messageShown() = extras.update { it.copy(message = null) }
+
+    /** Opening a playlist shared with the user clears its "New" marker, everywhere. */
+    private fun markSeen(name: String) {
+        if (seenSent) return
+        seenSent = true
+        viewModelScope.launch { sharing.markSeen(name) }
     }
 
     /** Keeps this collection on the phone, or removes its copies. */

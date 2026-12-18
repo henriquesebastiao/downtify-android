@@ -282,6 +282,8 @@ data class TrackActions(
     val onFindSimilar: ((artist: String, title: String) -> Unit)? = null,
     /** Only for an admin's pairing while the server has the music trash on (see `LocalMoveToTrash`). */
     val onMoveToTrash: ((Track) -> Unit)? = null,
+    /** On an imported playlist of the user's: keeps the song out of it, even when it syncs again. */
+    val onHideFromPlaylist: ((Track) -> Unit)? = null,
 )
 
 /** The colors of a track row's "more" button: light on the row that's playing. */
@@ -361,6 +363,16 @@ private fun TrackMenu(track: Track, isLiked: Boolean, actions: TrackActions, col
                         },
                     )
                 }
+            }
+            actions.onHideFromPlaylist?.let { hide ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.playlist_hide_track)) },
+                    leadingIcon = { Icon(painterResource(DowntifyIcons.VisibilityOff), contentDescription = null) },
+                    onClick = {
+                        open = false
+                        hide(track)
+                    },
+                )
             }
             actions.onMoveToTrash?.let { move ->
                 val danger = MaterialTheme.colorScheme.error

@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -26,23 +28,33 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -66,6 +79,7 @@ import com.henriquesebastiao.downtify.core.designsystem.component.CircleButton
 import com.henriquesebastiao.downtify.core.designsystem.component.CoverTheme
 import com.henriquesebastiao.downtify.core.designsystem.component.DowntifyIcons
 import com.henriquesebastiao.downtify.core.designsystem.component.EmptyState
+import com.henriquesebastiao.downtify.core.designsystem.component.MediaListItem
 import com.henriquesebastiao.downtify.core.designsystem.component.PhonePreviews
 import com.henriquesebastiao.downtify.core.designsystem.component.Tag
 import com.henriquesebastiao.downtify.core.designsystem.component.TagTone
@@ -74,6 +88,7 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.designsystem.theme.ListStyle
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
+import com.henriquesebastiao.downtify.core.model.Playlist
 import com.henriquesebastiao.downtify.core.model.totalMinutes
 import com.henriquesebastiao.downtify.core.network.ServerUrls
 import com.henriquesebastiao.downtify.feature.trash.LocalMoveToTrash
@@ -120,11 +135,29 @@ fun CollectionRoute(
             onGoToAlbum = if (state.kind == CollectionKind.Album) null else { t -> onAlbum(t.albumId) },
             onGoToArtist = { onArtist(it.artistId) },
             onMoveToTrash = LocalMoveToTrash.current,
+            onHideFromPlaylist = if (state.playlist?.canHideSongs == true) viewModel::hide else null,
         ),
         modifier = modifier,
         onToggleFavorite = viewModel::toggleFavorite,
+        sharing = PlaylistSharingActions(
+            onToggleFollow = viewModel::toggleFollow,
+            onOpenHidden = viewModel::openHidden,
+            onCloseHidden = viewModel::closeHidden,
+            onShow = viewModel::show,
+            onMessageShown = viewModel::messageShown,
+        ),
     )
 }
+
+/** What the page does with other people's playlists and the songs hidden from the user's own. */
+data class PlaylistSharingActions(
+    val onToggleFollow: () -> Unit = {},
+    val onOpenHidden: () -> Unit = {},
+    val onCloseHidden: () -> Unit = {},
+    /** Shows hidden songs again, by key. */
+    val onShow: (List<String>) -> Unit = {},
+    val onMessageShown: () -> Unit = {},
+)
 
 /**
  * An album, a playlist or Liked songs (v3): the header and its top bar take the cover's colors
@@ -144,8 +177,12 @@ fun CollectionScreen(
     onToggleOffline: () -> Unit = {},
     trackActions: TrackActions = TrackActions(),
     onToggleFavorite: () -> Unit = {},
+    sharing: PlaylistSharingActions = PlaylistSharingActions(),
 ) {
     val covers = LocalCoverUrls.current
+    val snackbar = remember { SnackbarHostState() }
+    CollectionMessages(state.message, snackbar, sharing)
+    state.hidden?.let { HiddenSongsSheet(it, onShow = sharing.onShow, onDismiss = sharing.onCloseHidden) }
     val coverUrl = state.playlist?.let { covers.playlist(it, state.coverTrackId, ServerUrls.COVER_LARGE) }
         ?: covers.track(state.coverTrackId, ServerUrls.COVER_LARGE)
     val seedUrl = covers.track(state.coverTrackId, ServerUrls.COVER_SMALL)
@@ -156,6 +193,7 @@ fun CollectionScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomBarsInset.current)) },
         topBar = {
             CoverTheme(seedUrl) {
                 val scheme = MaterialTheme.colorScheme
@@ -216,6 +254,7 @@ fun CollectionScreen(
                                 onPlayOrPause,
                                 onShuffle,
                                 onToggleOffline,
+                                sharing,
                             )
                         }
                     }
@@ -255,6 +294,163 @@ fun CollectionScreen(
     }
 }
 
+/**
+ * Under someone else's public playlist, Follow (or Following, to stop); under an imported playlist
+ * of the user's they hid songs from, the way to those songs. Nothing for anything else.
+ */
+@Composable
+private fun PlaylistSharingRow(playlist: Playlist, followBusy: Boolean, sharing: PlaylistSharingActions) {
+    val scheme = MaterialTheme.colorScheme
+    if (playlist.canFollow) {
+        val label = stringResource(if (playlist.followed) R.string.playlist_following else R.string.playlist_follow)
+        val icon: @Composable () -> Unit = {
+            Icon(
+                painterResource(if (playlist.followed) DowntifyIcons.Check else DowntifyIcons.Add),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+        }
+        val buttonModifier = Modifier.heightIn(min = 48.dp)
+        if (playlist.followed) {
+            OutlinedButton(
+                onClick = sharing.onToggleFollow,
+                enabled = !followBusy,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onPrimaryContainer),
+                modifier = buttonModifier,
+            ) {
+                icon()
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(label)
+            }
+        } else {
+            FilledTonalButton(onClick = sharing.onToggleFollow, enabled = !followBusy, modifier = buttonModifier) {
+                icon()
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(label)
+            }
+        }
+    }
+    if (playlist.canHideSongs && playlist.hiddenCount > 0) {
+        TextButton(
+            onClick = sharing.onOpenHidden,
+            colors = ButtonDefaults.textButtonColors(contentColor = scheme.onPrimaryContainer),
+        ) {
+            Icon(
+                painterResource(DowntifyIcons.VisibilityOff),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(pluralStringResource(R.plurals.playlist_hidden_title, playlist.hiddenCount, playlist.hiddenCount))
+        }
+    }
+}
+
+/** Says once what was done (followed, hidden, shown again), a hidden song with an undo. */
+@Composable
+private fun CollectionMessages(
+    message: CollectionMessage?,
+    snackbar: SnackbarHostState,
+    sharing: PlaylistSharingActions,
+) {
+    val text = when (message) {
+        is CollectionMessage.Followed -> stringResource(
+            if (message.followed) R.string.playlist_followed else R.string.playlist_unfollowed,
+            message.title,
+        )
+
+        is CollectionMessage.Hidden -> stringResource(R.string.playlist_hidden_track, message.title)
+
+        is CollectionMessage.Shown -> stringResource(R.string.playlist_unhidden, message.title)
+
+        CollectionMessage.Failed -> stringResource(R.string.load_error_failed)
+
+        null -> null
+    }
+    val undo = stringResource(R.string.discover_undo)
+    LaunchedEffect(message) {
+        if (message == null || text == null) return@LaunchedEffect
+        // Cleared once it has been seen: clearing it first would cancel this very effect.
+        val canUndo = message is CollectionMessage.Hidden && message.keys.isNotEmpty()
+        val result = snackbar.showSnackbar(
+            text,
+            actionLabel = if (canUndo) undo else null,
+            // Long enough to reach the undo, as Discover's.
+            duration = if (canUndo) SnackbarDuration.Long else SnackbarDuration.Short,
+        )
+        sharing.onMessageShown()
+        if (result == SnackbarResult.ActionPerformed && message is CollectionMessage.Hidden) {
+            sharing.onShow(message.keys)
+        }
+    }
+}
+
+/** The songs hidden from an imported playlist, each with "Show again". */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HiddenSongsSheet(sheet: HiddenSongsSheet, onShow: (List<String>) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        HiddenSongsContent(sheet, onShow)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun HiddenSongsContent(sheet: HiddenSongsSheet, onShow: (List<String>) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val songs = sheet.songs
+    Column(
+        Modifier.navigationBarsPadding().padding(bottom = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        Column(Modifier.padding(horizontal = Spacing.screen), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Text(
+                pluralStringResource(R.plurals.playlist_hidden_title, songs?.size ?: 0, songs?.size ?: 0),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.playlist_hidden_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        when {
+            sheet.failed -> Text(
+                stringResource(R.string.load_error_failed),
+                color = scheme.error,
+                modifier = Modifier.padding(horizontal = Spacing.screen),
+            )
+
+            songs == null -> LinearWavyProgressIndicator(
+                Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.lg),
+            )
+
+            else -> LazyColumn(
+                Modifier.heightIn(max = HIDDEN_LIST_HEIGHT),
+                contentPadding = PaddingValues(horizontal = Spacing.screen),
+                verticalArrangement = Arrangement.spacedBy(ListStyle.Separated.gap),
+            ) {
+                itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
+                    MediaListItem(
+                        title = song.label,
+                        subtitle = if (song.trackId.isBlank()) stringResource(R.string.playlist_hidden_gone) else null,
+                        onClick = { onShow(listOf(song.key)) },
+                        shape = ListStyle.Separated.shapeOf(index, songs.size),
+                        trailing = {
+                            TextButton(onClick = { onShow(listOf(song.key)) }) {
+                                Text(stringResource(R.string.playlist_unhide))
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val HIDDEN_LIST_HEIGHT = 420.dp
+
 /** A playlist's favorite (the server's pin on the home screen), on the cover's colors. */
 @Composable
 private fun FavoriteButton(favorite: Boolean, enabled: Boolean, onClick: () -> Unit) {
@@ -281,6 +477,7 @@ private fun Header(
     onPlayOrPause: () -> Unit,
     onShuffle: () -> Unit,
     onToggleOffline: () -> Unit,
+    sharing: PlaylistSharingActions,
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
@@ -325,7 +522,16 @@ private fun Header(
                     modifier = Modifier.clickable(enabled = state.artistId.isNotEmpty()) { onArtist(state.artistId) },
                 )
             }
+            state.playlist?.takeIf { !it.mine && it.owner.isNotBlank() }?.let { playlist ->
+                Text(
+                    stringResource(R.string.playlist_by, playlist.owner),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = scheme.onPrimaryContainer,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Details(state)
+            state.playlist?.let { PlaylistSharingRow(it, state.followBusy, sharing) }
         }
         Actions(state, title, onPlayOrPause, onShuffle, onToggleOffline)
     }

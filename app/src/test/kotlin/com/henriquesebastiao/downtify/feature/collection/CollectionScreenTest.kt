@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.model.Playlist
+import com.henriquesebastiao.downtify.core.model.PlaylistVisibility
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -37,6 +38,7 @@ class CollectionScreenTest {
         onShuffle: () -> Unit = {},
         onToggleOffline: () -> Unit = {},
         onToggleFavorite: () -> Unit = {},
+        sharing: PlaylistSharingActions = PlaylistSharingActions(),
     ) {
         compose.setContent {
             DowntifyTheme {
@@ -49,6 +51,7 @@ class CollectionScreenTest {
                     onShuffle = onShuffle,
                     onToggleOffline = onToggleOffline,
                     onToggleFavorite = onToggleFavorite,
+                    sharing = sharing,
                 )
             }
         }
@@ -90,5 +93,39 @@ class CollectionScreenTest {
         show(state.copy(kind = CollectionKind.Playlist, playlist = playlist), onToggleFavorite = { toggled++ })
         compose.onNodeWithContentDescription("Add playlist to favorites").performClick()
         assertEquals(1, toggled)
+    }
+
+    @Test
+    fun someoneElsesPublicPlaylistSaysWhoseItIsAndCanBeFollowed() {
+        var follows = 0
+        val playlist = Playlist(
+            "Jazz",
+            liked = false,
+            cover = "",
+            trackIds = album.tracks.map { it.id },
+            mine = false,
+            owner = "ana",
+            visibility = PlaylistVisibility.Public,
+        )
+        show(
+            state.copy(kind = CollectionKind.Playlist, artist = "", playlist = playlist),
+            sharing = PlaylistSharingActions(onToggleFollow = { follows++ }),
+        )
+        compose.onNodeWithText("by ana").assertExists()
+        compose.onNodeWithText("Follow").performClick()
+        assertEquals(1, follows)
+    }
+
+    @Test
+    fun anImportedPlaylistLeadsToTheSongsHiddenFromIt() {
+        var opened = 0
+        val playlist = Playlist("Imported", liked = false, cover = "", trackIds = emptyList(), hiddenCount = 2)
+        show(
+            state.copy(kind = CollectionKind.Playlist, artist = "", playlist = playlist),
+            sharing = PlaylistSharingActions(onOpenHidden = { opened++ }),
+        )
+        compose.onNodeWithText("Follow").assertDoesNotExist()
+        compose.onNodeWithText("2 hidden songs").performClick()
+        assertEquals(1, opened)
     }
 }

@@ -119,6 +119,9 @@ class SyncCoordinator @Inject constructor(
 
                         LiveEvent.LikesChanged -> library.refreshLikes()
 
+                        // A playlist was shared with this user, followed, renamed or had its songs changed.
+                        LiveEvent.PlaylistsChanged -> library.refreshPlaylists()
+
                         is LiveEvent.Refused -> server.verifyStillPaired()
 
                         is LiveEvent.DownloadProgress, LiveEvent.QueueReload ->

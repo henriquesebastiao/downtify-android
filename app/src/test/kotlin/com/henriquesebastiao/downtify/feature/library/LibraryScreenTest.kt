@@ -12,8 +12,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.henriquesebastiao.downtify.core.data.settings.LibraryLayout
 import com.henriquesebastiao.downtify.core.data.settings.LibrarySort
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
+import com.henriquesebastiao.downtify.core.model.Playlist
+import com.henriquesebastiao.downtify.core.model.PlaylistVisibility
 import com.henriquesebastiao.downtify.core.model.formatDuration
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 import com.henriquesebastiao.downtify.ui.common.TrackActions
@@ -35,6 +38,57 @@ class LibraryScreenTest {
         tab = LibraryTab.Songs,
         songs = PreviewData.tracks,
     )
+
+    @Test
+    fun otherPeoplesPlaylistsAreListedApartWithTheirOwner() {
+        fun item(playlist: Playlist) = PlaylistItem(playlist, playlist.title, playlist.trackIds.size, null)
+        val playlists = listOf(
+            item(Playlist("Mine", liked = false, cover = "", trackIds = listOf("t1"))),
+            item(
+                Playlist(
+                    "Road trip", liked = false, cover = "", trackIds = listOf("t1", "t2"), mine = false,
+                    owner = "joao", visibility = PlaylistVisibility.Shared, sharedWithMe = true, isNew = true,
+                ),
+            ),
+            item(
+                Playlist(
+                    "Jazz",
+                    liked = false,
+                    cover = "",
+                    trackIds = listOf("t3"),
+                    mine = false,
+                    owner = "ana",
+                    visibility = PlaylistVisibility.Public,
+                    followed = true,
+                ),
+            ),
+        )
+        compose.setContent {
+            DowntifyTheme {
+                LibraryScreen(
+                    state = LibraryUiState(
+                        loading = false,
+                        tab = LibraryTab.Playlists,
+                        layout = LibraryLayout.List,
+                        playlists = playlists,
+                    ),
+                    navigation = LibraryNavigation(),
+                    onSelectTab = {},
+                    onSort = {},
+                    onToggleLayout = {},
+                    onRefresh = {},
+                    onPlaySong = {},
+                    onShuffle = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Shared with me").assertExists()
+        compose.onNodeWithText("by joao · 2 songs").assertExists()
+        compose.onNodeWithText("New").assertExists()
+        compose.onNodeWithText("Public playlists").assertExists()
+        compose.onNodeWithText("by ana · 1 song").assertExists()
+        compose.onNodeWithText("Following").assertExists()
+    }
 
     @Test
     fun songsTabOffersShuffle() {

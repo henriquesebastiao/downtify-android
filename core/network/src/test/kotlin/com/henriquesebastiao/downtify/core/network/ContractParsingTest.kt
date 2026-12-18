@@ -1,10 +1,12 @@
 package com.henriquesebastiao.downtify.core.network
 
+import com.henriquesebastiao.downtify.core.model.PlaylistSection
 import com.henriquesebastiao.downtify.core.model.ServerInfo
 import com.henriquesebastiao.downtify.core.network.dto.ActivityTrackDto
 import com.henriquesebastiao.downtify.core.network.dto.LibraryPageDto
 import com.henriquesebastiao.downtify.core.network.dto.PairResponse
 import com.henriquesebastiao.downtify.core.network.dto.PlaybackActivityRequest
+import com.henriquesebastiao.downtify.core.network.dto.PlaylistDto
 import com.henriquesebastiao.downtify.core.network.dto.ServerInfoDto
 import com.henriquesebastiao.downtify.core.network.live.LiveEvent
 import com.henriquesebastiao.downtify.core.network.live.LiveUpdatesClient
@@ -115,9 +117,39 @@ class ContractParsingTest {
     }
 
     @Test
+    fun `other people's playlists say whose they are and how they are shared`() {
+        val list = NetworkJson.decodeFromString<List<PlaylistDto>>(
+            """
+            [{"name":"Mine","manual":true,"owner":"maria","visibility":"private","mine":true,"followed":false,
+              "can_edit_tracks":true,"shared_with_me":false,"new":false,"hidden_count":0,"track_ids":["a"]},
+             {"name":"Road trip","owner":"joao","visibility":"shared","mine":false,"shared_with_me":true,"new":true},
+             {"name":"Jazz","owner":"ana","visibility":"public","mine":false,"followed":true},
+             {"name":"Spotify import","owner":"maria","mine":true,"hidden_count":2}]
+            """.trimIndent(),
+        ).map { it.toModel() }
+        assertEquals(
+            listOf(PlaylistSection.Mine, PlaylistSection.SharedWithMe, PlaylistSection.Public, PlaylistSection.Mine),
+            list.map { it.section },
+        )
+        assertTrue(list[1].isNew)
+        assertEquals("joao", list[1].owner)
+        assertTrue(list[2].canFollow && list[2].followed)
+        assertFalse(list[1].canFollow)
+        assertTrue(list[3].canHideSongs)
+        assertFalse(list[0].canHideSongs) // A Library playlist: remove the song instead.
+        assertEquals(2, list[3].hiddenCount)
+        // A server before sharing says nothing: all of them are the user's.
+        assertEquals(
+            PlaylistSection.Mine,
+            NetworkJson.decodeFromString<PlaylistDto>("""{"name":"Old"}""").toModel().section,
+        )
+    }
+
+    @Test
     fun `websocket messages`() {
         assertEquals(LiveEvent.LibraryChanged, LiveUpdatesClient.parse("""{"type":"library_changed"}"""))
         assertEquals(LiveEvent.LikesChanged, LiveUpdatesClient.parse("""{"type":"likes","count":3}"""))
+        assertEquals(LiveEvent.PlaylistsChanged, LiveUpdatesClient.parse("""{"type":"playlists_changed"}"""))
         assertNull(LiveUpdatesClient.parse("""{"song":{},"progress":42.5,"status":"downloading"}"""))
         assertNull(LiveUpdatesClient.parse("not json"))
     }
