@@ -304,6 +304,12 @@
     <string name="collection_remove_confirm">Retirer</string>
     <string name="settings_downloads">Téléchargements</string>
     <string name="settings_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="settings_storage">Stockage</string>
+    <string name="settings_storage_used">%1$s sur %2$s utilisés</string>
+    <string name="settings_storage_downloaded">%1$s téléchargés</string>
+    <string name="settings_storage_left">%1$s restants</string>
+    <string name="settings_storage_unlimited">Sans limite</string>
+    <string name="settings_storage_full">Vous n’avez plus d’espace : les nouveaux téléchargements sont refusés tant que vous n’avez pas supprimé certains de vos téléchargements ou qu’un admin ne vous en donne pas plus.</string>
     <string name="settings_download_wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="settings_download_wifi_only_body">Les copies hors ligne attendent le Wi-Fi</string>
     <string name="settings_offline_limit">Limite de stockage hors ligne</string>

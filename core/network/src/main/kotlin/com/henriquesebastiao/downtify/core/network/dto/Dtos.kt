@@ -6,6 +6,7 @@ import com.henriquesebastiao.downtify.core.model.LrcParser
 import com.henriquesebastiao.downtify.core.model.Lyrics
 import com.henriquesebastiao.downtify.core.model.Playlist
 import com.henriquesebastiao.downtify.core.model.ServerInfo
+import com.henriquesebastiao.downtify.core.model.StorageQuota
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.model.Transcoding
 import kotlinx.serialization.SerialName
@@ -257,3 +258,20 @@ data class ListenRequest(
     /** ISO 8601, UTC. */
     @SerialName("played_at") val playedAt: String,
 )
+
+/** `GET /api/me/storage`: the signed-in account's downloads and quota. */
+@Serializable
+data class StorageQuotaDto(
+    val used: Long = 0,
+    val limit: Long? = null,
+    val remaining: Long? = null,
+    val unlimited: Boolean = true,
+    val exceeded: Boolean = false,
+) {
+    fun toModel() = StorageQuota(
+        used = used,
+        limit = limit.takeUnless { unlimited },
+        remaining = remaining.takeUnless { unlimited },
+        exceeded = exceeded,
+    )
+}

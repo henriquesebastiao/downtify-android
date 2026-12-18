@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.henriquesebastiao.downtify.core.data.di.ApplicationScope
 import com.henriquesebastiao.downtify.core.data.sync.RoomLibraryStore
 import com.henriquesebastiao.downtify.core.model.ServerInfo
+import com.henriquesebastiao.downtify.core.model.StorageQuota
 import com.henriquesebastiao.downtify.core.network.ApiFactory
 import com.henriquesebastiao.downtify.core.network.NetworkJson
 import com.henriquesebastiao.downtify.core.network.PairingClient
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 
 /** How the paired server is doing, for the Settings card and Home's status line. */
@@ -118,6 +120,25 @@ class ServerRepository @Inject constructor(
     suspend fun unpair() = withContext(Dispatchers.IO) {
         sessions.clear(SignOutReason.User)
         connectionState.value = ConnectionState.Unknown
+    }
+
+    /**
+     * How much this device's account has downloaded to the server and its quota. Null when the server
+     * can't be reached, predates quotas, or has no accounts (sign-in off: nobody to count for).
+     */
+    suspend fun storageQuota(): StorageQuota? {
+        val baseUrl = sessions.current?.baseUrl ?: return null
+        return try {
+            apis.create(baseUrl).myStorage().toModel()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            null
+        } catch (_: HttpException) {
+            null
+        } catch (_: SerializationException) {
+            null
+        }
     }
 
     /** The account this device belongs to can be renamed on the web: follow it (`GET /api/me`). */

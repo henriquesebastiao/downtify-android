@@ -17,6 +17,7 @@ import com.henriquesebastiao.downtify.core.data.settings.UserSettings
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.model.AppFont
 import com.henriquesebastiao.downtify.core.model.NormalizationLevel
+import com.henriquesebastiao.downtify.core.model.StorageQuota
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +32,25 @@ class SettingsScreenTest {
 
     private fun show(state: SettingsUiState = SettingsUiState(), actions: SettingsActions = SettingsActions()) {
         compose.setContent { DowntifyTheme { SettingsScreen(state, actions) } }
+    }
+
+    @Test
+    fun showsTheAccountsStorageQuota() {
+        show(SettingsUiState(storage = StorageQuota(4_000_000_000, 10_000_000_000, 6_000_000_000, exceeded = false)))
+        compose.onNodeWithText("4.0\u00a0GB of 10.0\u00a0GB used · 6.0\u00a0GB left").assertExists()
+        compose.onNodeWithText("You’re out of space", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun saysWhenTheQuotaIsReached() {
+        show(SettingsUiState(storage = StorageQuota(10_000_000_000, 10_000_000_000, 0, exceeded = true)))
+        compose.onNodeWithText("You’re out of space", substring = true).assertExists()
+    }
+
+    @Test
+    fun anAccountWithoutALimitSeesWhatItDownloaded() {
+        show(SettingsUiState(storage = StorageQuota(10_143_360, null, null, exceeded = false)))
+        compose.onNodeWithText("10\u00a0MB downloaded · No limit").assertExists()
     }
 
     @Test

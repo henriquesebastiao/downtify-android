@@ -297,6 +297,12 @@
     <string name="settings_downloads">Downloads</string>
     <string name="settings_server_version" translatable="false">Downtify %1$s</string>
     <string name="settings_signed_in_as">Signed in as %1$s</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_storage_used">%1$s of %2$s used</string>
+    <string name="settings_storage_downloaded">%1$s downloaded</string>
+    <string name="settings_storage_left">%1$s left</string>
+    <string name="settings_storage_unlimited">No limit</string>
+    <string name="settings_storage_full">You’re out of space: new downloads are refused until you delete some of your downloads or an admin gives you more.</string>
     <string name="settings_download_wifi_only">Download on Wi-Fi only</string>
     <string name="settings_download_wifi_only_body">Offline copies wait for Wi-Fi</string>
     <string name="settings_offline_limit">Offline storage limit</string>

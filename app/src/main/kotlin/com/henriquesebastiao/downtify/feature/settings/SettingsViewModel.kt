@@ -11,11 +11,13 @@ import com.henriquesebastiao.downtify.core.data.settings.ThemeMode
 import com.henriquesebastiao.downtify.core.data.settings.UserSettings
 import com.henriquesebastiao.downtify.core.model.AppFont
 import com.henriquesebastiao.downtify.core.model.NormalizationLevel
+import com.henriquesebastiao.downtify.core.model.StorageQuota
 import com.henriquesebastiao.downtify.core.model.StreamFormat
 import com.henriquesebastiao.downtify.core.model.StreamQuality
 import com.henriquesebastiao.downtify.core.model.Transcoding
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -37,6 +39,8 @@ data class SettingsUiState(
     val offlineDirectory: String = "",
     val locationChange: OfflineLocationChange = OfflineLocationChange.Idle,
     val clientCertificate: String? = null,
+    /** This account's downloads on the server and its quota; null when the server doesn't say. */
+    val storage: StorageQuota? = null,
 )
 
 @HiltViewModel
@@ -46,13 +50,15 @@ class SettingsViewModel @Inject constructor(
     private val offline: OfflineRepository,
 ) : ViewModel() {
 
+    private val storage = MutableStateFlow<StorageQuota?>(null)
+
     val uiState: StateFlow<SettingsUiState> = combine(
-        combine(server.session, server.clientCertificate, ::Pair),
+        combine(server.session, server.clientCertificate, storage, ::Triple),
         server.serverInfo,
         server.connection,
         settings.settings,
         combine(offline.state, offline.locationChange, ::Pair),
-    ) { (session, clientCert), info, connection, prefs, (offlineState, locationChange) ->
+    ) { (session, clientCert, quota), info, connection, prefs, (offlineState, locationChange) ->
         val transcoding = info?.capabilities?.transcoding ?: Transcoding()
         SettingsUiState(
             serverName = session?.serverName.orEmpty().ifBlank { info?.name.orEmpty() },
@@ -69,11 +75,15 @@ class SettingsViewModel @Inject constructor(
             offlineDirectory = offline.locationLabel(),
             locationChange = locationChange,
             clientCertificate = clientCert,
+            storage = quota,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
     init {
-        viewModelScope.launch { server.refresh() }
+        viewModelScope.launch {
+            server.refresh()
+            storage.value = server.storageQuota()
+        }
     }
 
     fun setWifiQuality(value: StreamQuality) = launch { settings.setWifiQuality(value) }

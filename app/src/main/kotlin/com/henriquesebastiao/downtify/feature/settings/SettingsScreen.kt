@@ -29,11 +29,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -50,6 +52,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +82,7 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.withDataValues
 import com.henriquesebastiao.downtify.core.model.AppFont
 import com.henriquesebastiao.downtify.core.model.NormalizationLevel
 import com.henriquesebastiao.downtify.core.model.OfflinePlanner
+import com.henriquesebastiao.downtify.core.model.StorageQuota
 import com.henriquesebastiao.downtify.core.model.StreamFormat
 import com.henriquesebastiao.downtify.core.model.StreamQuality
 import com.henriquesebastiao.downtify.core.model.Transcoding
@@ -354,6 +358,58 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: M
 }
 
 /**
+ * What this account has downloaded to the server and how much it may (the web app's "Storage"):
+ * a bar when there is a limit, turning to the error colors once it's reached, with what that means.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun StorageQuotaLine(quota: StorageQuota) {
+    val scheme = MaterialTheme.colorScheme
+    val limit = quota.limit
+    val used = formatBytes(quota.used)
+    val summary = if (limit == null) {
+        stringResource(R.string.settings_storage_downloaded, used) + " · " +
+            stringResource(R.string.settings_storage_unlimited)
+    } else {
+        stringResource(R.string.settings_storage_used, used, formatBytes(limit)) + " · " +
+            stringResource(R.string.settings_storage_left, formatBytes(quota.remaining ?: 0))
+    }
+    val warn = quota.exceeded || quota.nearlyFull
+    Column(
+        Modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Text(
+            stringResource(R.string.settings_storage),
+            style = MaterialTheme.typography.labelLarge,
+            color = scheme.onSurfaceVariant,
+        )
+        Text(
+            withDataValues(
+                summary,
+                listOfNotNull(used, limit?.let(::formatBytes), quota.remaining?.let(::formatBytes)),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (warn) scheme.error else scheme.onSurface,
+        )
+        if (limit != null) {
+            LinearProgressIndicator(
+                progress = { quota.fraction },
+                color = if (warn) scheme.error else scheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
+            )
+        }
+        if (quota.exceeded) {
+            Text(
+                stringResource(R.string.settings_storage_full),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.error,
+            )
+        }
+    }
+}
+
+/**
  * The paired server, the screen's one hero card: its name, its address in the data style, and its
  * state as tags (color, icon and words) that wrap between each other, never inside one.
  */
@@ -399,6 +455,7 @@ private fun ServerCard(state: SettingsUiState, onChangeServer: () -> Unit, onOpe
                 color = scheme.onSurfaceVariant,
             )
         }
+        state.storage?.let { StorageQuotaLine(it) }
         // Stacked: the labels are long in some languages and would wrap inside a half-width button.
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             OutlinedButton(
@@ -812,9 +869,22 @@ private fun SettingsPreview() {
                 connection = ConnectionState.Connected,
                 transcoding = transcoding,
                 qualityOptions = SettingsViewModel.qualityOptions(transcoding),
+                storage = StorageQuota(used = 9_300_000_000, limit = 10_000_000_000, remaining = 700_000_000, false),
             ),
             actions = SettingsActions(),
         )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun StorageFullPreview() {
+    DowntifyTheme {
+        Surface {
+            Column(Modifier.padding(Spacing.lg)) {
+                StorageQuotaLine(StorageQuota(10_400_000_000, 10_000_000_000, 0, exceeded = true))
+            }
+        }
     }
 }
 

@@ -295,6 +295,12 @@
     <string name="collection_remove_confirm">Eltávolítás</string>
     <string name="settings_downloads">Letöltések</string>
     <string name="settings_signed_in_as">Bejelentkezve mint %1$s</string>
+    <string name="settings_storage">Tárhely</string>
+    <string name="settings_storage_used">%1$s / %2$s felhasználva</string>
+    <string name="settings_storage_downloaded">%1$s letöltve</string>
+    <string name="settings_storage_left">%1$s szabad</string>
+    <string name="settings_storage_unlimited">Nincs korlát</string>
+    <string name="settings_storage_full">Elfogyott a helyed: az új letöltéseket a szerver elutasítja, amíg nem törölsz néhányat a letöltéseidből, vagy egy admin nem ad több helyet.</string>
     <string name="settings_download_wifi_only">Letöltés csak Wi-Fi-n</string>
     <string name="settings_download_wifi_only_body">Az offline másolatok Wi-Fire várnak</string>
     <string name="settings_offline_limit">Offline tárhelykorlát</string>
