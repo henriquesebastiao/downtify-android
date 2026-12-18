@@ -11,6 +11,7 @@ import com.henriquesebastiao.downtify.core.model.Playlist
 import com.henriquesebastiao.downtify.core.model.SavedPlaybackItem
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.network.session.Session
+import com.henriquesebastiao.downtify.core.player.CastSupport
 import com.henriquesebastiao.downtify.core.player.PlaybackService
 import io.mockk.coEvery
 import io.mockk.every
@@ -75,6 +76,9 @@ internal class CarServiceFixture {
         service.podcasts = mockk(relaxed = true)
         service.catalog = mockk(relaxed = true)
         service.resolver = mockk(relaxed = true)
+        // Never initialized, as on a phone without Play services: the service plays locally.
+        service.cast = CastSupport(service)
+        service.signer = mockk(relaxed = true)
         service.streamingClient = mockk(relaxed = true)
         service.syncCoordinator = mockk(relaxed = true)
     }

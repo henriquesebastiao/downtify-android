@@ -8,7 +8,9 @@ Phase 3 (done): server search, download requests, previews and the server queue.
 
 Phase 4 (done): Discover and podcasts.
 
-Everything from phase 5 on is planned, not built. Each phase uses only what the server contract (`~/git/downtify/docs/mobile-client-contract.md`) already offers unless noted.
+Phase 5 (done): Cast.
+
+Everything from phase 6 on is planned, not built. Each phase uses only what the server contract (`~/git/downtify/docs/mobile-client-contract.md`) already offers unless noted.
 
 ## Phase 2 — Offline downloads (Downloads board) — done
 
@@ -65,10 +67,13 @@ Left for later:
 - Discover: no "Hidden artists" list to review or add to (the web page has it), and `playlist_ids` (Spotify playlists already downloaded, to leave out of the suggestions) isn't sent.
 - Podcast search (`GET /api/podcasts/search`) and previewing a feed (`POST …/resolve`) aren't used: without subscribing they have nowhere to go.
 
-## Phase 5 — Cast
+## Phase 5 — Cast — done
 
-- Google Cast sender (Media3 `CastPlayer`) behind the output sheet from the System board.
-- The receiver can't send the device token, so each stream URL is signed with `POST /api/v1/sign` (short-lived signed URLs); re-sign when they expire.
+- **Google Cast sender**: Media3's `CastPlayer` wraps the phone's ExoPlayer in `PlaybackService`, so the media session, notification, lock screen and the app's controls drive whichever is playing; starting a Cast session takes the queue and position to the receiver, ending it brings them back. The default media receiver; only where Google Play services are (`CastSupport`, started in `Application.onCreate`), else the app plays locally as before.
+- **The cast button** (Media3's `MediaRouteButton`) sits in Now Playing's header, before lyrics and the queue: it lists the Chromecasts and Cast speakers on the network and shows when one is playing.
+- **Signed URLs**: the receiver can't send the device token, so every server address it gets is signed with `POST /api/v1/sign` (`CastUrlSigner`): 24 h, in batches of 500, kept until an hour before they expire. Songs go as `format=aac&bitrate=256` (the server sends a lossy original at or below that as it is, and the receiver is told its type), covers at 600 px, podcast episodes by their file (`/downloads/…`). `CastMediaItemConverter` signs a queue started while casting before it reaches the receiver, and a queue Cast takes over in one go; coming back, items are the library's again.
+- Listens, now-playing activity and episode progress follow the receiver; read-ahead, prefetch and the saved queue stay the phone's.
+- Not done: songs that aren't in the library (full-track streams from search) don't cast, as `/api/stream/file` isn't a signable path; no "Playing on …" line besides the button's own state; the output sheet from the System board.
 
 ## Phase 6 — Widgets, Android Auto, large screens
 
