@@ -563,4 +563,15 @@
     <string name="settings_client_certificate_active">Представя „%1$s“ от хранилището за идентификационни данни на Android, когато сървърът поиска клиентски сертификат.</string>
     <string name="settings_client_certificate_change">Промени</string>
     <string name="settings_client_certificate_remove">Премахни</string>
+    <string name="settings_music_videos">Пускане на видеоклипове</string>
+    <string name="settings_music_videos_hint">Когато песен има видеоклип, „Сега звучи“ го показва като фон, затъмнен и без звук — обложката, текстът и песента остават както са.</string>
+    <string name="library_videos">Видео</string>
+    <string name="videos_listen">Слушай песента</string>
+    <string name="videos_failed">Този видеоклип не се пусна</string>
+    <string name="videos_load_failed">Видеоклиповете не се заредиха</string>
+    <string name="videos_empty_title">Все още няма видеоклипове</string>
+    <string name="videos_empty_body">Запази видеоклипа на песен от резултатите от търсенето в уеб страницата или нека всяко изтегляне носи и видеоклипа си.</string>
+    <string name="videos_watch">Гледай %1$s</string>
+    <string name="videos_next">Следващ видеоклип</string>
+    <string name="videos_previous">Предишен видеоклип</string>
 </resources>

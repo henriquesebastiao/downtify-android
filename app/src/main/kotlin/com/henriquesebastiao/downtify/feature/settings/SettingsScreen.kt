@@ -109,6 +109,7 @@ fun SettingsRoute(
             onWifiQuality = viewModel::setWifiQuality,
             onMobileQuality = viewModel::setMobileQuality,
             onNormalizeVolume = viewModel::setNormalizeVolume,
+            onPlayMusicVideos = viewModel::setPlayMusicVideos,
             onNormalizationLevel = viewModel::setNormalizationLevel,
             onTheme = viewModel::setTheme,
             onDynamicColor = viewModel::setDynamicColor,
@@ -147,6 +148,7 @@ data class SettingsActions(
     val onWifiQuality: (StreamQuality) -> Unit = {},
     val onMobileQuality: (StreamQuality) -> Unit = {},
     val onNormalizeVolume: (Boolean) -> Unit = {},
+    val onPlayMusicVideos: (Boolean) -> Unit = {},
     val onNormalizationLevel: (NormalizationLevel) -> Unit = {},
     val onTheme: (ThemeMode) -> Unit = {},
     val onDynamicColor: (Boolean) -> Unit = {},
@@ -479,6 +481,12 @@ private fun playbackRows(
     } else {
         null
     },
+    GroupedRow(
+        title = stringResource(R.string.settings_music_videos),
+        summary = stringResource(R.string.settings_music_videos_hint),
+        icon = DowntifyIcons.Video,
+        action = RowAction.Toggle(state.settings.playMusicVideos, actions.onPlayMusicVideos),
+    ),
     GroupedRow(
         title = stringResource(R.string.settings_quality_wifi),
         summary = qualitySummary(state.settings.wifiQuality),

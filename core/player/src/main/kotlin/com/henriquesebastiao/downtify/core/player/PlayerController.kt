@@ -235,6 +235,12 @@ class PlayerController @Inject constructor(
 
     fun setSpeed(speed: Float) = command { it.setPlaybackSpeed(speed) }
 
+    /**
+     * Where playback is right now, for what must follow it closely (a music video): [state] only
+     * ticks twice a second. Call it on the main thread.
+     */
+    fun positionNow(): Long = controller?.currentPosition?.coerceAtLeast(0) ?: mutableState.value.positionMs
+
     fun togglePlayPause() = command {
         if (it.isPlaying) {
             it.pause()

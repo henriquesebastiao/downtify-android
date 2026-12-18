@@ -65,6 +65,14 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun musicVideosAreOnUnlessTurnedOff() {
+        var value: Boolean? = null
+        show(actions = SettingsActions(onPlayMusicVideos = { value = it }))
+        compose.onNodeWithText("Play music videos").performScrollTo().performClick()
+        assertEquals(false, value)
+    }
+
+    @Test
     fun theThemeIsAGroupOfThreeChoicesOnTheRow() {
         var theme: ThemeMode? = null
         show(actions = SettingsActions(onTheme = { theme = it }))

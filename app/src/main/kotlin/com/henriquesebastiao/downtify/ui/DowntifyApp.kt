@@ -84,6 +84,7 @@ import com.henriquesebastiao.downtify.feature.player.LyricsScreen
 import com.henriquesebastiao.downtify.feature.player.MiniPlayer
 import com.henriquesebastiao.downtify.feature.player.NowPlayingActions
 import com.henriquesebastiao.downtify.feature.player.NowPlayingScreen
+import com.henriquesebastiao.downtify.feature.player.NowPlayingVideo
 import com.henriquesebastiao.downtify.feature.player.PlayerExpansion
 import com.henriquesebastiao.downtify.feature.player.PlayerViewModel
 import com.henriquesebastiao.downtify.feature.player.QueueActions
@@ -100,6 +101,7 @@ import com.henriquesebastiao.downtify.feature.similar.SimilarRoute as SimilarScr
 import com.henriquesebastiao.downtify.feature.trash.MoveToTrashHost
 import com.henriquesebastiao.downtify.feature.trash.MoveToTrashViewModel
 import com.henriquesebastiao.downtify.feature.trash.TrashRoute as TrashScreenRoute
+import com.henriquesebastiao.downtify.feature.videos.VideoWatchHost
 import com.henriquesebastiao.downtify.ui.common.CoverUrls
 import com.henriquesebastiao.downtify.ui.common.LocalBottomBarsInset
 import com.henriquesebastiao.downtify.ui.common.LocalCoverUrls
@@ -256,7 +258,9 @@ private fun MainShell() {
                     CompositionLocalProvider(LocalBottomBarsInset provides covered) {
                         Box(Modifier.fillMaxSize().then(content)) {
                             MoveToTrashHost(onMessage = { text -> scope.launch { snackbar.showSnackbar(text) } }) {
-                                AppNavHost(navController, onOpenMenu = { scope.launch { drawerState.open() } })
+                                VideoWatchHost {
+                                    AppNavHost(navController, onOpenMenu = { scope.launch { drawerState.open() } })
+                                }
                             }
                         }
                     }
@@ -531,6 +535,7 @@ private fun NowPlayingOverlay(
                 libraryTrack = streamTrack,
                 actions = controls,
                 coverModifier = coverModifier,
+                background = { NowPlayingVideo(active = !lyricsOpen && !queueOpen) },
             )
         },
     )

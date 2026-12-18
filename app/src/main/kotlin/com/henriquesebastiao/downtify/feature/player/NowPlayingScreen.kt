@@ -112,7 +112,8 @@ data class NowPlayingActions(
  * the library set (like, lyrics, the artist link) and the download button goes away. A finished
  * server job ([ServerJobStatus.Done]) hides the download button at once; like and lyrics appear
  * with the library sync, when there is a track id behind them to act on. [coverModifier] goes on
- * the cover (it flies from and to the mini player's).
+ * the cover (it flies from and to the mini player's). [background] goes under everything, in the
+ * cover's theme: the song's music video ([NowPlayingVideo]).
  */
 @Composable
 fun NowPlayingScreen(
@@ -125,6 +126,7 @@ fun NowPlayingScreen(
     hasLibraryCopy: Boolean = false,
     libraryTrack: Track? = null,
     coverModifier: Modifier = Modifier,
+    background: @Composable () -> Unit = {},
 ) {
     val track = state.track
     val episode = state.episode
@@ -142,6 +144,7 @@ fun NowPlayingScreen(
             contentColor = scheme.onPrimaryContainer,
             modifier = modifier.fillMaxSize(),
         ) {
+            background()
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val compact = maxHeight < COMPACT_HEIGHT
                 Column(

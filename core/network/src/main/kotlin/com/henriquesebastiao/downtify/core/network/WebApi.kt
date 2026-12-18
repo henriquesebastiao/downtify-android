@@ -12,6 +12,8 @@ import com.henriquesebastiao.downtify.core.network.dto.LikesDto
 import com.henriquesebastiao.downtify.core.network.dto.ListenRequest
 import com.henriquesebastiao.downtify.core.network.dto.LyricsDto
 import com.henriquesebastiao.downtify.core.network.dto.MeResponse
+import com.henriquesebastiao.downtify.core.network.dto.MusicVideoDto
+import com.henriquesebastiao.downtify.core.network.dto.MusicVideosDto
 import com.henriquesebastiao.downtify.core.network.dto.PairRequest
 import com.henriquesebastiao.downtify.core.network.dto.PairResponse
 import com.henriquesebastiao.downtify.core.network.dto.PlaybackActivityRequest
@@ -92,4 +94,12 @@ interface WebApi {
 
     @DELETE("api/discover/blocked")
     suspend fun unblockArtist(@Query("name") name: String): Response<Unit>
+
+    /** A library song's music video, by the song's path; 404 when it has none. */
+    @GET("api/music-video")
+    suspend fun musicVideo(@Query("file") file: String): MusicVideoDto
+
+    /** Every saved music video the account may see, the latest first. */
+    @GET("api/music-videos")
+    suspend fun musicVideos(): MusicVideosDto
 }

@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 @Singleton
+// One setter per setting: the count grows with the settings, not with what the class does.
+@Suppress("TooManyFunctions")
 class SettingsRepository @Inject constructor(private val store: DataStore<Preferences>) {
     val settings: Flow<UserSettings> = store.data.map { prefs ->
         val defaults = UserSettings()
@@ -29,6 +31,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             amoled = prefs[AMOLED] ?: defaults.amoled,
             font = AppFont.of(prefs[FONT]),
             floatingNavBar = prefs[FLOATING_NAV_BAR] ?: defaults.floatingNavBar,
+            playMusicVideos = prefs[PLAY_MUSIC_VIDEOS] ?: defaults.playMusicVideos,
             wifiQuality = StreamQuality.decode(prefs[WIFI_QUALITY]) ?: defaults.wifiQuality,
             mobileQuality = StreamQuality.decode(prefs[MOBILE_QUALITY]) ?: defaults.mobileQuality,
             normalizeVolume = prefs[NORMALIZE_VOLUME] ?: defaults.normalizeVolume,
@@ -66,6 +69,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
 
     suspend fun setFloatingNavBar(value: Boolean) {
         store.edit { it[FLOATING_NAV_BAR] = value }
+    }
+
+    suspend fun setPlayMusicVideos(value: Boolean) {
+        store.edit { it[PLAY_MUSIC_VIDEOS] = value }
     }
 
     suspend fun setWifiQuality(value: StreamQuality) {
@@ -143,6 +150,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val AMOLED = booleanPreferencesKey("amoled")
         val FONT = stringPreferencesKey("font")
         val FLOATING_NAV_BAR = booleanPreferencesKey("floating_nav_bar")
+        val PLAY_MUSIC_VIDEOS = booleanPreferencesKey("play_music_videos")
         val WIFI_QUALITY = stringPreferencesKey("wifi_quality")
         val MOBILE_QUALITY = stringPreferencesKey("mobile_quality")
         val NORMALIZE_VOLUME = booleanPreferencesKey("normalize_volume")

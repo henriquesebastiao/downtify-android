@@ -77,9 +77,12 @@ class DerivedLibraryStateTest {
         Dispatchers.resetMain()
     }
 
+    private fun viewModel() =
+        LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, SavedStateHandle(), mockk())
+
     @Test
     fun `likes layout and playback preserve sorted lists but sorting still updates`() = runTest(dispatcher) {
-        val model = LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, SavedStateHandle())
+        val model = viewModel()
         viewModels.put("subject", model)
         model.uiState.test {
             val original = matching { !it.loading }
@@ -140,7 +143,7 @@ class DerivedLibraryStateTest {
             viewModels.clear()
             snapshot.value = syntheticLibrary(size)
             likes.value = emptyList()
-            val model = LibraryViewModel(repository, settings, mockk<SyncCoordinator>(), player, SavedStateHandle())
+            val model = viewModel()
             viewModels.put("subject", model)
             model.uiState.test {
                 var previous = matching { !it.loading }
