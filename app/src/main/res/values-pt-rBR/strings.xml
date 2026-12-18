@@ -325,6 +325,17 @@
     <string name="settings_playback">Reprodução</string>
     <string name="settings_normalize_volume">Normalizar volume</string>
     <string name="settings_normalize_volume_hint">Toca as músicas com volume parecido usando as medições do servidor, a partir da próxima música. Músicas sem medição mantêm o volume original.</string>
+    <string name="settings_music_videos">Reproduzir videoclipes</string>
+    <string name="settings_music_videos_hint">Quando uma música tem videoclipe, o Tocando agora o mostra como fundo, escurecido e sem som — a capa, a letra e a música continuam como estão.</string>
+    <string name="library_videos">Vídeos</string>
+    <string name="videos_listen">Ouvir a música</string>
+    <string name="videos_failed">Este vídeo não tocou</string>
+    <string name="videos_load_failed">Não foi possível carregar os vídeos</string>
+    <string name="videos_empty_title">Nenhum videoclipe ainda</string>
+    <string name="videos_empty_body">Salve o videoclipe de uma música pelos resultados da busca na página web, ou faça cada download trazer o vídeo junto.</string>
+    <string name="videos_watch">Assistir %1$s</string>
+    <string name="videos_next">Próximo vídeo</string>
+    <string name="videos_previous">Vídeo anterior</string>
     <string name="settings_quality_wifi">Qualidade da transmissão no Wi-Fi</string>
     <string name="settings_quality_mobile">Qualidade da transmissão no plano de dados</string>
     <string name="settings_quality_no_transcoding">O servidor não consegue transcodificar (sem ffmpeg): os arquivos são transmitidos como estão.</string>

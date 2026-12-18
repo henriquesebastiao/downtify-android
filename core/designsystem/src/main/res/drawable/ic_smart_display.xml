@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downtify's own "video" glyph, drawn on the Material Symbols grid (960 units, rounded, 80-unit
+     stroke) to sit with the Rounded set: a screen with a play triangle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:autoMirrored="false"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M160,160H800Q833,160 856.5,183.5T880,240V720Q880,753 856.5,776.5T800,800H160Q127,800 103.5,776.5T80,720V240Q80,207 103.5,183.5T160,160ZM160,240V720H800V240ZM380,370Q380,348 399,337T437,337L596,447Q612,458 612,480T596,513L437,623Q418,634 399,623T380,590Z" />
+</vector>

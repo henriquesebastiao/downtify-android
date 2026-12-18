@@ -1,8 +1,11 @@
 package com.henriquesebastiao.downtify.core.network
 
 import com.henriquesebastiao.downtify.core.model.ServerInfo
+import com.henriquesebastiao.downtify.core.model.VideoCrop
 import com.henriquesebastiao.downtify.core.network.dto.ActivityTrackDto
 import com.henriquesebastiao.downtify.core.network.dto.LibraryPageDto
+import com.henriquesebastiao.downtify.core.network.dto.MusicVideoDto
+import com.henriquesebastiao.downtify.core.network.dto.MusicVideosDto
 import com.henriquesebastiao.downtify.core.network.dto.PairResponse
 import com.henriquesebastiao.downtify.core.network.dto.PlaybackActivityRequest
 import com.henriquesebastiao.downtify.core.network.dto.ServerInfoDto
@@ -112,6 +115,29 @@ class ContractParsingTest {
         assertEquals("6aa1", track.albumId)
         assertEquals(305.12, track.duration, 0.0)
         assertEquals(listOf("t0c4"), page.deleted)
+    }
+
+    @Test
+    fun `a song's music video and the list of them`() {
+        // As a 3.16 server answers, bars measured on the 640 × 360 file.
+        val video = NetworkJson.decodeFromString<MusicVideoDto>(
+            """
+            {"video":"A/B/01 - Song-video.mp4","url":"/api/music-video/file?file=A%2FB%2F01+-+Song.mp3",
+             "crop":{"width":480,"height":360,"x":80,"y":0,"video_width":640,"video_height":360},"video_id":""}
+            """.trimIndent(),
+        ).toModel()
+        assertEquals("/api/music-video/file?file=A%2FB%2F01+-+Song.mp3", video?.path)
+        assertEquals(VideoCrop(80, 0, 480, 360, 640, 360), video?.crop)
+        val list = NetworkJson.decodeFromString<MusicVideosDto>(
+            """
+            {"videos":[{"file":"A/B/01 - Song.mp3","video":"A/B/01 - Song-video.mp4","video_id":"","added_at":"x",
+              "crop":null,"url":"/f","poster":"/p","duration":null,"width":null,"height":null,
+              "song":{"file":"A/B/01 - Song.mp3","title":"Song","artist":"A","album":"B","explicit":false}}]}
+            """.trimIndent(),
+        ).videos.mapNotNull { it.toModel { file -> "t1".takeIf { file == "A/B/01 - Song.mp3" } } }
+        assertEquals("Song", list.single().title)
+        assertEquals("t1", list.single().trackId)
+        assertNull(list.single().durationSeconds)
     }
 
     @Test

@@ -22,6 +22,15 @@ object ServerUrls {
     fun playlistCover(baseUrl: String, path: String): String =
         "$baseUrl/playlist-cover?file=" + URLEncoder.encode(path, "UTF-8")
 
+    /** A link the server gave as a path (`/api/music-video/file?…`), made absolute. */
+    fun resolve(baseUrl: String, path: String): String = if (path.startsWith("http://") ||
+        path.startsWith("https://")
+    ) {
+        path
+    } else {
+        baseUrl.trimEnd('/') + "/" + path.trimStart('/')
+    }
+
     fun webSocket(baseUrl: String, clientId: String): String =
         "$baseUrl/api/ws?client_id=" + URLEncoder.encode(clientId, "UTF-8")
 }

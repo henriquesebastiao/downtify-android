@@ -3,17 +3,20 @@ package com.henriquesebastiao.downtify.feature.library
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.henriquesebastiao.downtify.core.data.settings.LibrarySort
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
+import com.henriquesebastiao.downtify.core.model.SavedMusicVideo
 import com.henriquesebastiao.downtify.core.model.formatDuration
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 import com.henriquesebastiao.downtify.ui.common.TrackActions
@@ -35,6 +38,55 @@ class LibraryScreenTest {
         tab = LibraryTab.Songs,
         songs = PreviewData.tracks,
     )
+
+    @Test
+    fun theVideosTabWatchesAVideoWithTheRestOfTheList() {
+        fun video(file: String, title: String) = SavedMusicVideo(
+            file = file, path = "/f", posterPath = "", title = title, artist = "Artist", album = "",
+            trackId = null, durationSeconds = 90.0, crop = null,
+        )
+        val videos = listOf(video("a.mp3", "First"), video("b.mp3", "Second"))
+        var watched: Pair<List<SavedMusicVideo>, Int>? = null
+        compose.setContent {
+            DowntifyTheme {
+                LibraryScreen(
+                    state = LibraryUiState(
+                        loading = false,
+                        tab = LibraryTab.Videos,
+                        videos = VideosTab(videos = videos.map { VideoItem(it, null) }),
+                    ),
+                    navigation = LibraryNavigation(onWatchVideo = { list, index -> watched = list to index }),
+                    onSelectTab = {},
+                    onSort = {},
+                    onToggleLayout = {},
+                    onRefresh = {},
+                    onPlaySong = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Shuffle").assertIsNotEnabled()
+        compose.onAllNodesWithText("1:30").assertCountEquals(2)
+        compose.onNodeWithText("Second").performClick()
+        assertEquals(videos to 1, watched)
+    }
+
+    @Test
+    fun noVideosSaysWhereTheyComeFrom() {
+        compose.setContent {
+            DowntifyTheme {
+                LibraryScreen(
+                    state = LibraryUiState(loading = false, tab = LibraryTab.Videos),
+                    navigation = LibraryNavigation(),
+                    onSelectTab = {},
+                    onSort = {},
+                    onToggleLayout = {},
+                    onRefresh = {},
+                    onPlaySong = {},
+                )
+            }
+        }
+        compose.onNodeWithText("No music videos yet").assertExists()
+    }
 
     @Test
     fun songsTabOffersShuffle() {

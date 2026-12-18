@@ -325,6 +325,17 @@
     <string name="settings_playback">Lecture</string>
     <string name="settings_normalize_volume">Normaliser le volume</string>
     <string name="settings_normalize_volume_hint">Lit les morceaux à un volume semblable d’après les mesures du serveur, dès le morceau suivant. Les morceaux sans mesure gardent leur volume d’origine.</string>
+    <string name="settings_music_videos">Lire les clips</string>
+    <string name="settings_music_videos_hint">Quand un titre a un clip, Lecture en cours l’affiche en arrière-plan, assombri et sans le son — la pochette, les paroles et le titre restent tels quels.</string>
+    <string name="library_videos">Vidéos</string>
+    <string name="videos_listen">Écouter le titre</string>
+    <string name="videos_failed">Cette vidéo n’a pas pu être lue</string>
+    <string name="videos_load_failed">Impossible de charger les vidéos</string>
+    <string name="videos_empty_title">Aucun clip pour l’instant</string>
+    <string name="videos_empty_body">Enregistre le clip d’un titre depuis les résultats de recherche de la page web, ou fais venir le clip avec chaque téléchargement.</string>
+    <string name="videos_watch">Regarder %1$s</string>
+    <string name="videos_next">Vidéo suivante</string>
+    <string name="videos_previous">Vidéo précédente</string>
     <string name="settings_quality_wifi">Qualité de diffusion en Wi-Fi</string>
     <string name="settings_quality_mobile">Qualité de diffusion en données mobiles</string>
     <string name="settings_quality_no_transcoding">Le serveur ne peut pas transcoder (pas de ffmpeg) : les fichiers sont diffusés tels quels.</string>

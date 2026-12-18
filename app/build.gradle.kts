@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.compose.material3.navigation.suite)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.media3.ui.compose)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)

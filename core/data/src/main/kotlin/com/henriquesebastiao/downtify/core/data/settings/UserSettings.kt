@@ -29,6 +29,8 @@ data class UserSettings(
     val font: AppFont = AppFont.Default,
     /** The navigation bar floats as a pill over the content; off, it spans the screen's width. */
     val floatingNavBar: Boolean = true,
+    /** A song's music video plays, silent, behind Now Playing. On by default, as on the web. */
+    val playMusicVideos: Boolean = true,
     val wifiQuality: StreamQuality = StreamQuality.Original,
     val mobileQuality: StreamQuality = StreamQuality.MobileDefault,
     val normalizeVolume: Boolean = false,

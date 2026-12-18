@@ -131,6 +131,8 @@ object DowntifyIcons {
 
     @DrawableRes val VisibilityOff = R.drawable.ic_visibility_off
 
+    @DrawableRes val Video = R.drawable.ic_smart_display
+
     @DrawableRes val Graphic = R.drawable.ic_graphic_eq
 
     @DrawableRes val Logo = R.drawable.ic_downtify_logo

@@ -2,6 +2,7 @@ package com.henriquesebastiao.downtify.feature.library
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -62,8 +65,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -73,6 +78,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.henriquesebastiao.downtify.R
 import com.henriquesebastiao.downtify.core.data.settings.LibraryLayout
 import com.henriquesebastiao.downtify.core.data.settings.LibrarySort
+import com.henriquesebastiao.downtify.core.designsystem.component.Artwork
 import com.henriquesebastiao.downtify.core.designsystem.component.CircleButton
 import com.henriquesebastiao.downtify.core.designsystem.component.DowntifyIcons
 import com.henriquesebastiao.downtify.core.designsystem.component.EmptyState
@@ -80,14 +86,18 @@ import com.henriquesebastiao.downtify.core.designsystem.component.IconAvatar
 import com.henriquesebastiao.downtify.core.designsystem.component.PhonePreviews
 import com.henriquesebastiao.downtify.core.designsystem.component.PillTabs
 import com.henriquesebastiao.downtify.core.designsystem.component.ScrollbarTouchWidth
+import com.henriquesebastiao.downtify.core.designsystem.component.Tag
 import com.henriquesebastiao.downtify.core.designsystem.component.VerticalScrollbar
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.designsystem.theme.ListStyle
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
+import com.henriquesebastiao.downtify.core.model.SavedMusicVideo
 import com.henriquesebastiao.downtify.core.model.Track
+import com.henriquesebastiao.downtify.core.model.formatDuration
 import com.henriquesebastiao.downtify.core.network.ServerUrls
 import com.henriquesebastiao.downtify.feature.trash.LocalMoveToTrash
+import com.henriquesebastiao.downtify.feature.videos.LocalWatchVideo
 import com.henriquesebastiao.downtify.ui.common.ArtistCard
 import com.henriquesebastiao.downtify.ui.common.CoverCard
 import com.henriquesebastiao.downtify.ui.common.CoverItem
@@ -109,6 +119,8 @@ data class LibraryNavigation(
     val onPlaylist: (String) -> Unit = {},
     val onLiked: () -> Unit = {},
     val onSimilar: (artist: String, title: String) -> Unit = { _, _ -> },
+    /** Opens a music video full screen, the list it's in playing on after it. */
+    val onWatchVideo: (List<SavedMusicVideo>, Int) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -118,9 +130,10 @@ fun LibraryRoute(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val watch = LocalWatchVideo.current
     LibraryScreen(
         state = state,
-        navigation = navigation,
+        navigation = watch?.let { navigation.copy(onWatchVideo = it) } ?: navigation,
         onSelectTab = viewModel::selectTab,
         onSort = viewModel::setSort,
         onSortDescending = viewModel::setSortDescending,
@@ -202,6 +215,7 @@ fun LibraryScreen(
                                 LibraryTab.Artists -> Artists(state, navigation)
                                 LibraryTab.Playlists -> Playlists(state, navigation)
                                 LibraryTab.Songs -> Songs(state, onPlaySong, trackActions)
+                                LibraryTab.Videos -> Videos(state.videos, navigation.onWatchVideo)
                             }
                         }
                     }
@@ -285,8 +299,8 @@ private fun Toolbar(
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
             val sortLabel = stringResource(R.string.library_sort, stringResource(state.sort.label))
-            if (state.tab == LibraryTab.Songs) {
-                // Songs are always a list: the sort stands alone.
+            if (state.tab == LibraryTab.Songs || state.tab == LibraryTab.Videos) {
+                // Songs are always a list, videos a grid of pictures: the sort stands alone.
                 ToolbarButton(DowntifyIcons.Sort, sortLabel, IconButtonDefaults.shapes()) { sorting = true }
             } else {
                 val grid = state.layout == LibraryLayout.Grid
@@ -649,12 +663,101 @@ private fun Empty(title: Int) {
     }
 }
 
+/**
+ * The saved music videos as a grid of their pictures (a frame of each, the cover until the server
+ * has one), with each one's length; a tap watches it full screen, the rest of the list after it.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Videos(tab: VideosTab, onWatch: (List<SavedMusicVideo>, Int) -> Unit) {
+    when {
+        tab.videos.isEmpty() && tab.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            LoadingIndicator()
+        }
+
+        tab.videos.isEmpty() -> LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                EmptyState(
+                    icon = DowntifyIcons.Video,
+                    title = stringResource(
+                        if (tab.failed) R.string.videos_load_failed else R.string.videos_empty_title,
+                    ),
+                    body = if (tab.failed) null else stringResource(R.string.videos_empty_body),
+                    hero = true,
+                )
+            }
+        }
+
+        else -> Box(Modifier.fillMaxSize()) {
+            val grid = rememberLazyGridState()
+            val list = tab.videos.map { it.video }
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(VideoCardMinWidth),
+                state = grid,
+                contentPadding = gridPadding,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                itemsIndexed(tab.videos, key = { _, item -> item.video.file }) { index, item ->
+                    VideoCard(item, onClick = { onWatch(list, index) })
+                }
+            }
+            Scrollbar(grid)
+        }
+    }
+}
+
+@Composable
+private fun VideoCard(item: VideoItem, onClick: () -> Unit) {
+    val video = item.video
+    val watch = stringResource(R.string.videos_watch, video.title)
+    Column(
+        Modifier.clickable(onClickLabel = watch, role = Role.Button, onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Box(contentAlignment = Alignment.BottomEnd) {
+            Artwork(
+                url = item.posterUrl,
+                contentDescription = null,
+                shape = DowntifyShape.Section,
+                placeholderIcon = DowntifyIcons.Video,
+                modifier = Modifier.fillMaxWidth().aspectRatio(VIDEO_ASPECT),
+            )
+            video.durationSeconds?.takeIf { it > 0 }?.let { seconds ->
+                Tag(formatDuration(seconds), small = true, modifier = Modifier.padding(Spacing.sm))
+            }
+        }
+        Column {
+            Text(
+                video.title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (video.artist.isNotBlank()) {
+                Text(
+                    video.artist,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+private val VideoCardMinWidth = 160.dp
+private const val VIDEO_ASPECT = 16f / 9f
+
 private val LibraryTab.label: Int
     get() = when (this) {
         LibraryTab.Albums -> R.string.library_albums
         LibraryTab.Artists -> R.string.library_artists
         LibraryTab.Playlists -> R.string.library_playlists
         LibraryTab.Songs -> R.string.library_songs
+        LibraryTab.Videos -> R.string.library_videos
     }
 
 private val LibrarySort.label: Int
@@ -709,5 +812,38 @@ private fun OrderCardPreview() {
         Surface {
             OrderCard(descending = false, onToggle = {})
         }
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun LibraryVideosPreview() {
+    val videos = PreviewData.tracks.take(3).map { track ->
+        SavedMusicVideo(
+            file = track.file,
+            path = "",
+            posterPath = "",
+            title = track.title,
+            artist = track.artist,
+            album = track.album,
+            trackId = track.id,
+            durationSeconds = track.duration,
+            crop = null,
+        )
+    }
+    DowntifyTheme {
+        LibraryScreen(
+            state = LibraryUiState(
+                loading = false,
+                tab = LibraryTab.Videos,
+                videos = VideosTab(videos = videos.map { VideoItem(it, null) }),
+            ),
+            navigation = LibraryNavigation(),
+            onSelectTab = {},
+            onSort = {},
+            onToggleLayout = {},
+            onRefresh = {},
+            onPlaySong = {},
+        )
     }
 }
