@@ -563,4 +563,11 @@
     <string name="settings_client_certificate_active">Παρουσίαση του «%1$s» από τον χώρο αποθήκευσης διαπιστευτηρίων του Android όταν ο διακομιστής ζητά πιστοποιητικό πελάτη.</string>
     <string name="settings_client_certificate_change">Αλλαγή</string>
     <string name="settings_client_certificate_remove">Αφαίρεση</string>
+    <string name="support_artist">Στηρίξτε τον καλλιτέχνη</string>
+    <string name="support_artist_body">Αγοράστε τη μουσική ή επισκεφθείτε τον ιστότοπο του ίδιου του καλλιτέχνη.</string>
+    <string name="support_artist_in_store">Άνοιγμα στο κατάστημα</string>
+    <string name="support_artist_search">Αναζήτηση «%1$s»</string>
+    <string name="support_artist_website">Επίσημος ιστότοπος</string>
+    <string name="support_artist_failed">Δεν ήταν δυνατή η αναζήτηση στα καταστήματα.</string>
+    <string name="support_artist_note">Το Bandcamp δίνει στον καλλιτέχνη το μεγαλύτερο μέρος κάθε πώλησης. Είναι απλοί σύνδεσμοι: το Downtify δεν πουλά τίποτα και δεν κερδίζει από αυτούς.</string>
 </resources>

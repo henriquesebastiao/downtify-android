@@ -2,6 +2,8 @@ package com.henriquesebastiao.downtify.core.data.catalog
 
 import com.henriquesebastiao.downtify.core.data.ServerResult
 import com.henriquesebastiao.downtify.core.data.callServer
+import com.henriquesebastiao.downtify.core.model.BuyLinks
+import com.henriquesebastiao.downtify.core.model.BuyTarget
 import com.henriquesebastiao.downtify.core.model.RemoteAlbum
 import com.henriquesebastiao.downtify.core.model.RemoteSong
 import com.henriquesebastiao.downtify.core.model.ResolvedLink
@@ -51,6 +53,12 @@ class CatalogRepository @Inject constructor(
     suspend fun resolve(url: String): ServerResult<ResolvedLink> = call { api ->
         CatalogJson.resolved(url, api.resolve(url))
     }
+
+    /** "Support the artist": where to buy [target], in [country]'s iTunes store. Waits for the iTunes lookup. */
+    suspend fun buyLinks(target: BuyTarget, country: String): ServerResult<BuyLinks> =
+        callServer(sessions, apis, patient = true) { api ->
+            api.buyLinks(target.artist, target.title, target.album, country).toModel()
+        }
 
     /**
      * The YouTube video to stream [song] from the server's cache: its own

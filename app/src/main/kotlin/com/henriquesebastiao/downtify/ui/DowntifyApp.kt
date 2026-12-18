@@ -97,6 +97,7 @@ import com.henriquesebastiao.downtify.feature.search.SearchNavigation
 import com.henriquesebastiao.downtify.feature.search.SearchRoute
 import com.henriquesebastiao.downtify.feature.settings.SettingsRoute
 import com.henriquesebastiao.downtify.feature.similar.SimilarRoute as SimilarScreenRoute
+import com.henriquesebastiao.downtify.feature.support.SupportArtistHost
 import com.henriquesebastiao.downtify.feature.trash.MoveToTrashHost
 import com.henriquesebastiao.downtify.feature.trash.MoveToTrashViewModel
 import com.henriquesebastiao.downtify.feature.trash.TrashRoute as TrashScreenRoute
@@ -256,7 +257,9 @@ private fun MainShell() {
                     CompositionLocalProvider(LocalBottomBarsInset provides covered) {
                         Box(Modifier.fillMaxSize().then(content)) {
                             MoveToTrashHost(onMessage = { text -> scope.launch { snackbar.showSnackbar(text) } }) {
-                                AppNavHost(navController, onOpenMenu = { scope.launch { drawerState.open() } })
+                                SupportArtistHost {
+                                    AppNavHost(navController, onOpenMenu = { scope.launch { drawerState.open() } })
+                                }
                             }
                         }
                     }

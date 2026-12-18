@@ -2,6 +2,7 @@ package com.henriquesebastiao.downtify.core.network
 
 import com.henriquesebastiao.downtify.core.network.dto.AuthStatusDto
 import com.henriquesebastiao.downtify.core.network.dto.BlockArtistRequest
+import com.henriquesebastiao.downtify.core.network.dto.BuyLinksDto
 import com.henriquesebastiao.downtify.core.network.dto.DiscoverArtistsDto
 import com.henriquesebastiao.downtify.core.network.dto.DiscoverCollectionsDto
 import com.henriquesebastiao.downtify.core.network.dto.DiscoverRequest
@@ -66,6 +67,18 @@ interface WebApi {
 
     @GET("api/queue")
     suspend fun queue(): JsonArray
+
+    /**
+     * Where to buy a song ([title]), an album ([album], no title) or an artist's music, to support
+     * them; [country] (two letters) picks the iTunes store. The server asks iTunes first.
+     */
+    @GET("api/buy")
+    suspend fun buyLinks(
+        @Query("artist") artist: String,
+        @Query("title") title: String,
+        @Query("album") album: String,
+        @Query("country") country: String,
+    ): BuyLinksDto
 
     @GET("api/podcasts/shows")
     suspend fun podcastShows(): List<PodcastShowDto>

@@ -577,4 +577,11 @@
     <string name="settings_client_certificate_active">Présentation de «\u00A0%1$s\u00A0» depuis le stockage des identifiants d’Android lorsque le serveur demande un certificat client.</string>
     <string name="settings_client_certificate_change">Changer</string>
     <string name="settings_client_certificate_remove">Retirer</string>
+    <string name="support_artist">Soutenir l’artiste</string>
+    <string name="support_artist_body">Achetez la musique, ou visitez le site de l’artiste.</string>
+    <string name="support_artist_in_store">Ouvrir dans la boutique</string>
+    <string name="support_artist_search">Rechercher « %1$s »</string>
+    <string name="support_artist_website">Site officiel</string>
+    <string name="support_artist_failed">Impossible d’interroger les boutiques.</string>
+    <string name="support_artist_note">Bandcamp reverse l’essentiel de chaque vente à l’artiste. Ce sont de simples liens : Downtify ne vend rien et n’en tire aucun revenu.</string>
 </resources>
