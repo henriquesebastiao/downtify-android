@@ -133,6 +133,7 @@ import kotlinx.coroutines.launch
 fun DowntifyApp(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val appState by viewModel.appState.collectAsStateWithLifecycle()
     val pairingRequest by viewModel.pairingRequest.collectAsStateWithLifecycle()
+    val artworkChanges by viewModel.artworkChanges.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         when (val state = appState) {
             AppState.Loading -> Unit
@@ -145,7 +146,11 @@ fun DowntifyApp(viewModel: MainViewModel, modifier: Modifier = Modifier) {
             is AppState.Paired -> {
                 // Opening a pairing link while paired does nothing: unpair in Settings first.
                 LaunchedEffect(pairingRequest) { if (pairingRequest != null) viewModel.consumePairingRequest() }
-                CompositionLocalProvider(LocalCoverUrls provides remember(state.baseUrl) { CoverUrls(state.baseUrl) }) {
+                // Rebuilds when a cover is pinned or dropped, so every screen loads the new picture.
+                val covers = remember(state.baseUrl, artworkChanges) {
+                    CoverUrls(state.baseUrl, viewModel::cover)
+                }
+                CompositionLocalProvider(LocalCoverUrls provides covers) {
                     MainShell()
                 }
             }
@@ -376,6 +381,7 @@ private fun AppNavHost(navController: NavHostController, onOpenMenu: () -> Unit)
                     when (item.type) {
                         PlaybackContextType.Album -> toAlbum(item.refId)
                         PlaybackContextType.Playlist -> toPlaylist(item.refId)
+                        PlaybackContextType.Songs -> navController.navigateTopLevel(TopLevelDestination.Library)
                         else -> navController.navigate(LikedRoute)
                     }
                 },

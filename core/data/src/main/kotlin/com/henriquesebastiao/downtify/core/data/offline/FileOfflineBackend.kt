@@ -88,10 +88,17 @@ internal class FileOfflineBackend(private val root: File, private val onChanged:
         override fun inputStream(): InputStream = FileInputStream(file)
         override fun outputStream(append: Boolean): OutputStream {
             file.parentFile?.mkdirs()
-            return object : FilterOutputStream(FileOutputStream(file, append)) {
+            val stream = FileOutputStream(file, append)
+            if (path.startsWith("${OfflinePaths.PARTS}/")) return stream
+            // FilterOutputStream defaults bulk writes to 1-byte syscalls unless write(byte[], ...) is forwarded.
+            return object : FilterOutputStream(stream) {
+                override fun write(b: ByteArray) = out.write(b)
+
+                override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+
                 override fun close() {
                     super.close()
-                    if (!path.startsWith("${OfflinePaths.PARTS}/")) onChanged(file)
+                    onChanged(file)
                 }
             }
         }

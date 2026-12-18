@@ -287,6 +287,7 @@
     <string name="downloads_status_missing">Not in the library anymore</string>
     <string name="downloads_options">Options for %1$s</string>
     <string name="downloads_remove">Remove from this phone</string>
+    <string name="downloads_all_songs">All songs</string>
     <string name="downloads_downloaded">Downloaded</string>
     <string name="collection_download">Download</string>
     <string name="collection_downloading">Downloading %1$d of %2$d</string>
@@ -306,6 +307,23 @@
     <string name="settings_offline_directory_reset">Use default download folder</string>
     <string name="settings_offline_directory_moving">Moving offline music…</string>
     <string name="settings_offline_directory_error">Could not move offline music. Check folder access and try again.</string>
+    <string name="settings_download_all">Download all songs</string>
+    <string name="settings_download_all_empty">No songs in your library yet</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">Save %1$d song (%2$s) to this phone</item>
+        <item quantity="other">Save all %1$d songs (%2$s) to this phone</item>
+    </plurals>
+    <string name="settings_all_songs_kept">All songs kept offline</string>
+    <string name="settings_all_songs_kept_body">Kept in sync with the server · tap to remove</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d song on this phone · %2$s · tap to remove</item>
+        <item quantity="other">%1$d songs on this phone · %2$s · tap to remove</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">Library exceeds storage limit</string>
+    <string name="settings_download_all_over_limit_body">Your library is %1$s, which is larger than your %2$s offline storage limit. Remove the limit to download everything?</string>
+    <string name="settings_download_all_over_limit_confirm">Remove limit &amp; download</string>
+    <string name="settings_remove_all_songs_title">Stop keeping all songs offline?</string>
+    <string name="settings_remove_all_songs_body">Songs not kept through an album, playlist, or Liked songs will be removed from this phone.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

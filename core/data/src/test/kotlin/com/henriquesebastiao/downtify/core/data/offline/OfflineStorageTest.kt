@@ -61,9 +61,25 @@ class OfflineStorageTest {
         var published: File? = null
         val backend = FileOfflineBackend(temporary.root, onChanged = { published = it })
 
-        backend.target("Playlists/Mix.m3u").outputStream(false).use { it.write(1) }
+        backend.target("Playlists/Mix.m3u").outputStream(false).use {
+            it.write("hello".toByteArray(), 1, 3)
+        }
 
         assertEquals(File(temporary.root, "Playlists/Mix.m3u"), published)
+        assertEquals("ell", File(temporary.root, "Playlists/Mix.m3u").readText())
+    }
+
+    @Test
+    fun `part writes return an unbuffered raw FileOutputStream without FilterOutputStream overhead`() {
+        var published: File? = null
+        val backend = FileOfflineBackend(temporary.root, onChanged = { published = it })
+
+        backend.target(OfflinePaths.part("track")).outputStream(false).use { stream ->
+            assertEquals(java.io.FileOutputStream::class.java, stream.javaClass)
+            stream.write(byteArrayOf(1, 2, 3, 4))
+        }
+
+        assertNull(published)
     }
 
     @Test

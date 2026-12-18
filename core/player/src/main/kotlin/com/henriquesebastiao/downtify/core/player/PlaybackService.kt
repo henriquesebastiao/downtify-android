@@ -195,7 +195,7 @@ class PlaybackService : MediaLibraryService() {
         keepLikeButtonCurrent(player)
         stopWhenSignedOut(player)
         removeDeletedLibraryTracks(player)
-        persistence = PlaybackPersistence(player, playback, sessions, scope).also { it.start() }
+        persistence = PlaybackPersistence(player, playback, sessions, scope, offline::cover).also { it.start() }
     }
 
     /**
@@ -433,7 +433,7 @@ class PlaybackService : MediaLibraryService() {
                     ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
                 addToQueue(
                     session.player as ExoPlayer,
-                    MediaItems.from(track, sessions.current?.baseUrl, queued = true),
+                    MediaItems.from(track, sessions.current?.baseUrl, queued = true, cover = offline::cover),
                 )
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
@@ -478,7 +478,7 @@ class PlaybackService : MediaLibraryService() {
                             return@mapNotNull item.buildUpon().setUri(MediaItems.streamUri(videoId)).build()
                         }
                         snapshot?.byId?.get(item.mediaId)?.let {
-                            MediaItems.from(it, baseUrl, MediaItems.isQueued(item))
+                            MediaItems.from(it, baseUrl, MediaItems.isQueued(item), cover = offline::cover)
                         } ?: item.takeIf {
                             it.mediaId.isNotEmpty()
                         }?.let { it.buildUpon().setUri(MediaItems.uriFor(it.mediaId)).build() }

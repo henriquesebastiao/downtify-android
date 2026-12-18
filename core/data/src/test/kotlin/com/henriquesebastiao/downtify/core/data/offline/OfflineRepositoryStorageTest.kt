@@ -121,6 +121,7 @@ class OfflineRepositoryStorageTest {
             storage = storage,
             sessions = mockk<SessionStore>(relaxed = true),
             loudness = mockk<LoudnessProfiles>(relaxed = true),
+            extras = mockk<OfflineExtras>(relaxed = true),
             client = OkHttpClient(),
             scope = backgroundScope,
         )

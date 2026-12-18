@@ -402,7 +402,7 @@ private data class NowRow(val title: String, val artist: String, val artworkUrl:
 @Composable
 private fun nowPlayingRow(state: PlayerState): NowRow? {
     state.track?.let { track ->
-        val cover = LocalCoverUrls.current.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL)
+        val cover = LocalCoverUrls.current.track(track, ServerUrls.COVER_SMALL)
         return NowRow(track.displayTitle, track.displayArtist, cover)
     }
     return state.stream?.let { NowRow(it.title, it.artist, it.coverUrl.ifBlank { null }) }

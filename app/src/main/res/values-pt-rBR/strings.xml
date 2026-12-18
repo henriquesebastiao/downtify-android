@@ -295,6 +295,7 @@
     <string name="downloads_status_missing">Não está mais na biblioteca</string>
     <string name="downloads_options">Opções para %1$s</string>
     <string name="downloads_remove">Remover deste celular</string>
+    <string name="downloads_all_songs">Todas as músicas</string>
     <string name="downloads_downloaded">Baixado</string>
     <string name="collection_download">Baixar</string>
     <string name="collection_downloading">Baixando %1$d de %2$d</string>
@@ -313,6 +314,25 @@
     <string name="settings_offline_directory_reset">Usar pasta de downloads padrão</string>
     <string name="settings_offline_directory_moving">Movendo músicas offline…</string>
     <string name="settings_offline_directory_error">Não foi possível mover as músicas offline. Verifique o acesso à pasta e tente novamente.</string>
+    <string name="settings_download_all">Baixar todas as músicas</string>
+    <string name="settings_download_all_empty">Nenhuma música na sua biblioteca ainda</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">Salvar %1$d música (%2$s) neste celular</item>
+        <item quantity="many">Salvar %1$d de músicas (%2$s) neste celular</item>
+        <item quantity="other">Salvar todas as %1$d músicas (%2$s) neste celular</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Todas as músicas offline</string>
+    <string name="settings_all_songs_kept_body">Mantido em sincronia com o servidor · toque para remover</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d música neste celular · %2$s · toque para remover</item>
+        <item quantity="many">%1$d de músicas neste celular · %2$s · toque para remover</item>
+        <item quantity="other">%1$d músicas neste celular · %2$s · toque para remover</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">A biblioteca excede o limite</string>
+    <string name="settings_download_all_over_limit_body">Sua biblioteca tem %1$s, mais que seu limite de armazenamento offline de %2$s. Remover o limite para baixar tudo?</string>
+    <string name="settings_download_all_over_limit_confirm">Remover limite e baixar</string>
+    <string name="settings_remove_all_songs_title">Parar de manter todas as músicas offline?</string>
+    <string name="settings_remove_all_songs_body">As músicas que não estiverem salvas por um álbum, playlist ou Músicas curtidas serão removidas deste celular.</string>
 
     <!-- Settings -->
     <string name="settings_title">Configurações</string>

@@ -19,12 +19,13 @@ Shipped:
 - Kept collections follow the library: a song added to a kept album on the server downloads, a removed one is deleted; liking a song with Liked songs kept downloads it.
 - A storage limit (default 8 GB, Settings › Downloads). Collections fill it oldest first; what doesn't fit is shown as "doesn't fit the storage limit", and lowering the limit deletes the newest collections' songs first. Nothing is evicted silently.
 - Playback reads the offline copy first ("Playing from this phone" in Now Playing); the library works fully offline.
+- Lyrics and pictures come with the download: the track's lyrics (`GET /api/v1/tracks/{id}/lyrics`) and one 600 px cover per album and artist (`…/cover?size=600`) are saved in the app's own storage (`files/offline-artwork/`). The lyrics sheet, album and artist cards, Now Playing and the notification's artwork work with the server down; a song downloaded before this change fetches them on the next sync run.
 - Changing to another server deletes the previous server's offline copies.
 
 Left for later:
 
 - Offline copies are always the original file. A "download quality" setting (a transcoded copy for big FLAC libraries) would use the same URL with `format`/`bitrate`.
-- Covers of offline albums rely on Coil's disk cache (256 MB); they aren't pinned with the audio, so a long-unseen album can show a placeholder while offline.
+- Playlist covers aren't pinned: a playlist with its own cover shows the placeholder offline (its songs' covers are pinned).
 - Downloads run as ordinary WorkManager work, not a foreground service: on a big collection Android may pause them when the app is in the background for long, and they resume on the next run. A progress notification (foreground `dataSync`, or a user-initiated data transfer job) would make them steadier.
 - The "On the server" half of the Downloads board (the server's download queue) belongs to phase 3.
 - `:feature:downloads` wasn't split into its own module: the data layer lives in `:core:data` (`offline/`), which the player needs too, so the screen alone didn't earn a module.

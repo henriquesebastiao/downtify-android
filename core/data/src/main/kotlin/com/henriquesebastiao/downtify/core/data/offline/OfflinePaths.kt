@@ -24,6 +24,9 @@ object OfflinePaths {
 
     fun part(trackId: String): String = "$PARTS/${shortHash(trackId)}.part"
 
+    /** A short, stable file name for [value]: track ids and artwork keys. */
+    internal fun hash(value: String): String = shortHash(value)
+
     private fun component(value: String, fallback: String): String {
         val safe = value.replace(INVALID_CHARACTERS, "_")
             .replace(WHITESPACE, " ")

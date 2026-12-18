@@ -286,6 +286,7 @@
     <string name="downloads_status_missing">Artık kitaplıkta değil</string>
     <string name="downloads_options">%1$s için seçenekler</string>
     <string name="downloads_remove">Bu telefondan kaldır</string>
+    <string name="downloads_all_songs">Tüm şarkılar</string>
     <string name="downloads_downloaded">İndirildi</string>
     <string name="collection_download">İndir</string>
     <string name="collection_downloading">%1$d / %2$d indiriliyor</string>
@@ -304,6 +305,23 @@
     <string name="settings_offline_directory_reset">Varsayılan indirme klasörünü kullan</string>
     <string name="settings_offline_directory_moving">Çevrimdışı müzik taşınıyor…</string>
     <string name="settings_offline_directory_error">Çevrimdışı müzik taşınamadı. Klasör erişimini kontrol edip tekrar deneyin.</string>
+    <string name="settings_download_all">Tüm şarkıları indir</string>
+    <string name="settings_download_all_empty">Kitaplığınızda henüz şarkı yok</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">%1$d şarkıyı (%2$s) bu telefona kaydet</item>
+        <item quantity="other">Tüm %1$d şarkıyı (%2$s) bu telefona kaydet</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Tüm şarkılar çevrimdışı tutuluyor</string>
+    <string name="settings_all_songs_kept_body">Sunucuyla eşitlenmiş · kaldırmak için dokunun</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">Bu telefonda %1$d şarkı · %2$s · kaldırmak için dokunun</item>
+        <item quantity="other">Bu telefonda %1$d şarkı · %2$s · kaldırmak için dokunun</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">Kitaplık depolama sınırını aşıyor</string>
+    <string name="settings_download_all_over_limit_body">Kitaplığınız %1$s boyutunda ve %2$s çevrimdışı depolama sınırınızdan büyük. Her şeyi indirmek için sınır kaldırılsın mı?</string>
+    <string name="settings_download_all_over_limit_confirm">Sınırı kaldır ve indir</string>
+    <string name="settings_remove_all_songs_title">Tüm şarkılar çevrimdışı tutulmasın mı?</string>
+    <string name="settings_remove_all_songs_body">Bir albüm, çalma listesi veya Beğenilen şarkılar aracılığıyla tutulmayan şarkılar bu telefondan kaldırılacak.</string>
 
     <!-- Settings -->
     <string name="settings_title">Ayarlar</string>

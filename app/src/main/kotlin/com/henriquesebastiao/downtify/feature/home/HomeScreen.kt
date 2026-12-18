@@ -440,7 +440,7 @@ private fun RecentlyAdded(albums: List<Album>, onOpenAlbum: (String) -> Unit, on
                 CoverCard(
                     title = album.title,
                     subtitle = albumSubtitle(album),
-                    coverUrl = covers.track(album.coverTrackId),
+                    coverUrl = covers.album(album.id, album.coverTrackId),
                     onClick = { onOpenAlbum(album.id) },
                     shape = DowntifyShape.Artwork,
                     modifier = Modifier.width(172.dp),

@@ -287,7 +287,7 @@ private fun Results(
                         stringResource(R.string.search_kind_album),
                         albumSubtitle(album),
                     ),
-                    coverUrl = covers.track(album.coverTrackId, ServerUrls.COVER_SMALL),
+                    coverUrl = covers.album(album.id, album.coverTrackId, ServerUrls.COVER_SMALL),
                     onClick = { navigation.onAlbum(album.id) },
                 )
             }
@@ -300,7 +300,7 @@ private fun Results(
                         stringResource(R.string.search_kind_artist),
                         artistSubtitle(artist),
                     ),
-                    coverUrl = covers.track(artist.coverTrackId, ServerUrls.COVER_SMALL),
+                    coverUrl = covers.artist(artist.id, artist.coverTrackId, ServerUrls.COVER_SMALL),
                     onClick = { navigation.onArtist(artist.id) },
                     round = true,
                     placeholderIcon = DowntifyIcons.Artist,
@@ -325,7 +325,7 @@ private fun Results(
                     track = track,
                     onClick = { onPlaySong(index) },
                     modifier = Modifier.padding(horizontal = Spacing.screen),
-                    coverUrl = covers.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL),
+                    coverUrl = covers.track(track, ServerUrls.COVER_SMALL),
                     isCurrent = track.id == state.currentTrackId,
                     isPlaying = state.isPlaying,
                     actions = trackActions,

@@ -286,6 +286,7 @@
     <string name="downloads_status_missing">Вече не е в библиотеката</string>
     <string name="downloads_options">Опции за %1$s</string>
     <string name="downloads_remove">Премахни от този телефон</string>
+    <string name="downloads_all_songs">Всички песни</string>
     <string name="downloads_downloaded">Изтеглено</string>
     <string name="collection_download">Изтегли</string>
     <string name="collection_downloading">Изтегляне на %1$d от %2$d</string>
@@ -304,6 +305,23 @@
     <string name="settings_offline_directory_reset">Използване на папката по подразбиране</string>
     <string name="settings_offline_directory_moving">Преместване на офлайн музиката…</string>
     <string name="settings_offline_directory_error">Неуспешно преместване на офлайн музиката. Проверете достъпа до папката и опитайте отново.</string>
+    <string name="settings_download_all">Изтегли всички песни</string>
+    <string name="settings_download_all_empty">Все още няма песни в библиотеката</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">Запази %1$d песен (%2$s) на този телефон</item>
+        <item quantity="other">Запази всички %1$d песни (%2$s) на този телефон</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Всички песни са офлайн</string>
+    <string name="settings_all_songs_kept_body">Синхронизирано със сървъра · докосни за премахване</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d песен на този телефон · %2$s · докосни за премахване</item>
+        <item quantity="other">%1$d песни на този телефон · %2$s · докосни за премахване</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">Библиотеката надвишава лимита</string>
+    <string name="settings_download_all_over_limit_body">Библиотеката ти е %1$s, което е повече от лимита за офлайн хранилище от %2$s. Да премахна ли лимита, за да изтегля всичко?</string>
+    <string name="settings_download_all_over_limit_confirm">Премахни лимита и изтегли</string>
+    <string name="settings_remove_all_songs_title">Да спра ли пазенето на всички песни офлайн?</string>
+    <string name="settings_remove_all_songs_body">Песните, които не са запазени чрез албум, плейлист или Харесани песни, ще бъдат премахнати от този телефон.</string>
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>

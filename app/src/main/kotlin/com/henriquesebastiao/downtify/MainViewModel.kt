@@ -2,6 +2,7 @@ package com.henriquesebastiao.downtify
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
 import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
 import com.henriquesebastiao.downtify.core.data.settings.UserSettings
@@ -25,10 +26,19 @@ sealed interface AppState {
 }
 
 @HiltViewModel
-class MainViewModel @Inject constructor(private val server: ServerRepository, settings: SettingsRepository) :
-    ViewModel() {
+class MainViewModel @Inject constructor(
+    private val server: ServerRepository,
+    settings: SettingsRepository,
+    private val offline: OfflineRepository,
+) : ViewModel() {
     private val loaded = MutableStateFlow(false)
     private val pendingPairing = MutableStateFlow<PairingPayload?>(null)
+
+    /** Changes when a cover is pinned with an offline copy or dropped, so covers are loaded again. */
+    val artworkChanges: StateFlow<Long> = offline.artworkChanges
+
+    /** A pinned cover for [key] (a track id, `album:<id>` or `artist:<id>`), or null. */
+    fun cover(key: String): String? = offline.cover(key)
 
     val settings: StateFlow<UserSettings?> = settings.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)

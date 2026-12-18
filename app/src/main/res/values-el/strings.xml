@@ -286,6 +286,7 @@
     <string name="downloads_status_missing">Δεν υπάρχει πια στη βιβλιοθήκη</string>
     <string name="downloads_options">Επιλογές για %1$s</string>
     <string name="downloads_remove">Αφαίρεση από αυτό το τηλέφωνο</string>
+    <string name="downloads_all_songs">Όλα τα τραγούδια</string>
     <string name="downloads_downloaded">Λήφθηκε</string>
     <string name="collection_download">Λήψη</string>
     <string name="collection_downloading">Λήψη %1$d από %2$d</string>
@@ -304,6 +305,23 @@
     <string name="settings_offline_directory_reset">Χρήση προεπιλεγμένου φακέλου λήψεων</string>
     <string name="settings_offline_directory_moving">Μεταφορά μουσικής εκτός σύνδεσης…</string>
     <string name="settings_offline_directory_error">Αδυναμία μεταφοράς μουσικής εκτός σύνδεσης. Ελέγξτε την πρόσβαση στον φάκελο και δοκιμάστε ξανά.</string>
+    <string name="settings_download_all">Λήψη όλων των τραγουδιών</string>
+    <string name="settings_download_all_empty">Δεν υπάρχουν ακόμα τραγούδια στη βιβλιοθήκη</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">Αποθήκευση %1$d τραγουδιού (%2$s) σε αυτό το τηλέφωνο</item>
+        <item quantity="other">Αποθήκευση όλων των %1$d τραγουδιών (%2$s) σε αυτό το τηλέφωνο</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Όλα τα τραγούδια εκτός σύνδεσης</string>
+    <string name="settings_all_songs_kept_body">Σε συγχρονισμό με τον διακομιστή · πατήστε για αφαίρεση</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d τραγούδι σε αυτό το τηλέφωνο · %2$s · πατήστε για αφαίρεση</item>
+        <item quantity="other">%1$d τραγούδια σε αυτό το τηλέφωνο · %2$s · πατήστε για αφαίρεση</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">Η βιβλιοθήκη υπερβαίνει το όριο</string>
+    <string name="settings_download_all_over_limit_body">Η βιβλιοθήκη σου είναι %1$s, μεγαλύτερη από το όριο αποθήκευσης εκτός σύνδεσης (%2$s). Να αφαιρεθεί το όριο για λήψη όλων;</string>
+    <string name="settings_download_all_over_limit_confirm">Αφαίρεση ορίου και λήψη</string>
+    <string name="settings_remove_all_songs_title">Να σταματήσει η διατήρηση όλων εκτός σύνδεσης;</string>
+    <string name="settings_remove_all_songs_body">Τραγούδια που δεν διατηρούνται μέσω άλμπουμ, λίστας ή Αγαπημένων τραγουδιών θα αφαιρεθούν από αυτό το τηλέφωνο.</string>
 
     <!-- Settings -->
     <string name="settings_title">Ρυθμίσεις</string>

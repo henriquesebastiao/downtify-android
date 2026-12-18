@@ -295,6 +295,7 @@
     <string name="downloads_status_missing">Plus dans la bibliothèque</string>
     <string name="downloads_options">Options pour %1$s</string>
     <string name="downloads_remove">Retirer de ce téléphone</string>
+    <string name="downloads_all_songs">Tous les titres</string>
     <string name="downloads_downloaded">Téléchargé</string>
     <string name="collection_download">Télécharger</string>
     <string name="collection_downloading">Téléchargement de %1$d sur %2$d</string>
@@ -313,6 +314,25 @@
     <string name="settings_offline_directory_reset">Utiliser le dossier de téléchargement par défaut</string>
     <string name="settings_offline_directory_moving">Déplacement de la musique hors ligne…</string>
     <string name="settings_offline_directory_error">Impossible de déplacer la musique hors ligne. Vérifiez l’accès au dossier et réessayez.</string>
+    <string name="settings_download_all">Télécharger tous les titres</string>
+    <string name="settings_download_all_empty">Aucun titre dans votre bibliothèque pour l’instant</string>
+    <plurals name="settings_download_all_summary">
+        <item quantity="one">Enregistrer %1$d titre (%2$s) sur ce téléphone</item>
+        <item quantity="many">Enregistrer %1$d de titres (%2$s) sur ce téléphone</item>
+        <item quantity="other">Enregistrer les %1$d titres (%2$s) sur ce téléphone</item>
+    </plurals>
+    <string name="settings_all_songs_kept">Tous les titres hors ligne</string>
+    <string name="settings_all_songs_kept_body">Gardés synchronisés avec le serveur · appuyer pour retirer</string>
+    <plurals name="settings_all_songs_done">
+        <item quantity="one">%1$d titre sur ce téléphone · %2$s · appuyer pour retirer</item>
+        <item quantity="many">%1$d de titres sur ce téléphone · %2$s · appuyer pour retirer</item>
+        <item quantity="other">%1$d titres sur ce téléphone · %2$s · appuyer pour retirer</item>
+    </plurals>
+    <string name="settings_download_all_over_limit_title">La bibliothèque dépasse la limite</string>
+    <string name="settings_download_all_over_limit_body">Votre bibliothèque fait %1$s, soit plus que votre limite de stockage hors ligne de %2$s. Retirer la limite pour tout télécharger ?</string>
+    <string name="settings_download_all_over_limit_confirm">Retirer la limite et télécharger</string>
+    <string name="settings_remove_all_songs_title">Ne plus tout garder hors ligne ?</string>
+    <string name="settings_remove_all_songs_body">Les titres qui ne sont pas gardés via un album, une playlist ou Titres likés seront retirés de ce téléphone.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>

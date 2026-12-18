@@ -11,12 +11,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.henriquesebastiao.downtify.core.data.offline.DownloadActivity
 import com.henriquesebastiao.downtify.core.data.offline.OfflineLocationChange
 import com.henriquesebastiao.downtify.core.data.settings.ThemeMode
 import com.henriquesebastiao.downtify.core.data.settings.UserSettings
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.model.AppFont
 import com.henriquesebastiao.downtify.core.model.NormalizationLevel
+import com.henriquesebastiao.downtify.core.model.OfflineProgress
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -203,5 +205,51 @@ class SettingsScreenTest {
         show(state = SettingsUiState(locationChange = OfflineLocationChange.Failed(Throwable("denied"))))
         compose.onNodeWithText("Could not move offline music. Check folder access and try again.")
             .performScrollTo().assertExists()
+    }
+
+    @Test
+    fun downloadAllSongsStartsImmediatelyWhenWithinLimit() {
+        var removeLimit: Boolean? = null
+        show(
+            state = SettingsUiState(librarySongCount = 12, libraryBytes = 500_000_000L),
+            actions = SettingsActions(onDownloadAllSongs = { removeLimit = it }),
+        )
+        compose.onNodeWithText("Download all songs").performScrollTo().performClick()
+        assertEquals(false, removeLimit)
+    }
+
+    @Test
+    fun downloadAllSongsAsksToRemoveLimitWhenLibraryExceedsLimit() {
+        var removeLimit: Boolean? = null
+        show(
+            state = SettingsUiState(
+                settings = UserSettings(offlineLimitBytes = 1_000_000_000L),
+                librarySongCount = 40,
+                libraryBytes = 2_000_000_000L,
+            ),
+            actions = SettingsActions(onDownloadAllSongs = { removeLimit = it }),
+        )
+        compose.onNodeWithText("Download all songs").performScrollTo().performClick()
+        compose.onNodeWithText("Library exceeds storage limit").assertExists()
+        compose.onNodeWithText("Remove limit & download").performClick()
+        assertEquals(true, removeLimit)
+    }
+
+    @Test
+    fun keptAllSongsShowsProgressAndConfirmsRemoval() {
+        var removed = false
+        show(
+            state = SettingsUiState(
+                keepAllSongs = true,
+                allSongsProgress = OfflineProgress(total = 10, downloaded = 4, bytes = 400_000_000L, overLimit = 0),
+                downloadActivity = DownloadActivity.Downloading,
+            ),
+            actions = SettingsActions(onRemoveAllSongs = { removed = true }),
+        )
+        compose.onNodeWithText("Downloading 4 of 10").performScrollTo().assertExists()
+        compose.onNodeWithText("All songs kept offline").performClick()
+        compose.onNodeWithText("Stop keeping all songs offline?").assertExists()
+        compose.onNodeWithText("Remove").performClick()
+        assertEquals(true, removed)
     }
 }

@@ -237,7 +237,7 @@ fun CollectionScreen(
                             } else {
                                 null
                             },
-                            coverUrl = covers.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL),
+                            coverUrl = covers.track(track, ServerUrls.COVER_SMALL),
                             isCurrent = track.id == state.currentTrackId && state.isCurrentContext,
                             isPlaying = state.isPlaying,
                             isLiked = track.id in state.likedIds,

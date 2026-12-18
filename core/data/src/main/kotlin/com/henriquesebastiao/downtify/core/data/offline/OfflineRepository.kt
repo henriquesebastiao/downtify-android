@@ -95,6 +95,7 @@ sealed interface OfflineLocationChange {
 }
 
 @Singleton
+@Suppress("LongParameterList") // The offline download needs all of these; splitting it would split one plan.
 class OfflineRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val db: DowntifyDatabase,
@@ -103,12 +104,19 @@ class OfflineRepository @Inject constructor(
     private val storage: OfflineStorage,
     private val sessions: SessionStore,
     private val loudness: LoudnessProfiles,
+    private val extras: OfflineExtras,
     @StreamingClient client: OkHttpClient,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val downloader = TrackDownloader(client)
     private val dao = db.offline()
     private val locationMutex = Mutex()
+
+    /** Bumped when a pinned cover is added or dropped, so the UI loads covers again. */
+    val artworkChanges: StateFlow<Long> = extras.changes
+
+    /** A `file://` URL for a pinned cover key: a track id, `album:<id>` or `artist:<id>`. */
+    fun cover(key: String): String? = extras.cover(key)
 
     val state: StateFlow<OfflineState?> = combine(
         library.library.filterNotNull(),
@@ -245,8 +253,12 @@ class OfflineRepository @Inject constructor(
     fun partialBytes(): Long = storage.partialBytes()
 
     internal suspend fun downloadNext(handled: Set<String>): Step {
-        val plan = state.filterNotNull().first().plan
-        val track = plan.toDownload.firstOrNull { it.id !in handled } ?: return Step.Done
+        val current = state.filterNotNull().first()
+        pendingExtras(current, handled)?.let { track ->
+            extras.pin(track)
+            return Step.Handled(track.id)
+        }
+        val track = current.plan.toDownload.firstOrNull { it.id !in handled } ?: return Step.Done
         val session = sessions.current ?: return Step.Done
         if (storage.freeBytes() < track.size + FREE_SPACE_MARGIN) return Step.OutOfSpace
         val part = storage.part(track.id)
@@ -263,6 +275,7 @@ class OfflineRepository @Inject constructor(
             is TrackDownloader.Result.Complete -> {
                 commit(track, part, result.bytes)?.let { audio ->
                     loudness.bindDownloaded(track.id, audio, result.etag, result.bytes)
+                    extras.pin(track)
                 }
                 Step.Handled(track.id)
             }
@@ -277,6 +290,18 @@ class OfflineRepository @Inject constructor(
                 Step.Retry
             }
         }
+    }
+
+    /**
+     * A kept track already on the phone whose extras never finished - a copy
+     * downloaded before lyrics and covers were pinned, or one whose fetch was
+     * cut short.
+     */
+    private fun pendingExtras(state: OfflineState, handled: Set<String>): Track? {
+        val trackId = state.files.keys
+            .firstOrNull { it in state.plan.keep && it !in handled && !extras.pinned(it) }
+            ?: return null
+        return library.library.value?.byId?.get(trackId)
     }
 
     internal sealed interface Step {
@@ -328,6 +353,7 @@ class OfflineRepository @Inject constructor(
         if (plan.toDelete.isNotEmpty()) {
             withContext(Dispatchers.IO) {
                 plan.toDelete.forEach { id -> state.files[id]?.let { storage.delete(it.fileName) } }
+                extras.sweep(keptTracks(plan))
             }
             dao.deleteFiles(plan.toDelete.toList())
             syncPlaylists(state)
@@ -338,9 +364,19 @@ class OfflineRepository @Inject constructor(
             plan.toDownload.mapTo(keep) { OfflinePaths.part(it.id) }
             keep += storage.playlistPaths()
             storage.sweep(keep)
+            extras.sweep(keptTracks(plan))
         }
         syncPlaylists(state)
-        schedule(plan.toDownload.mapTo(mutableSetOf()) { it.id }, state.wifiOnly)
+        val missingExtras = state.files.keys.filterTo(mutableSetOf()) {
+            it in plan.keep && !extras.pinned(it)
+        }
+        schedule(plan.toDownload.mapTo(mutableSetOf()) { it.id } + missingExtras, state.wifiOnly)
+    }
+
+    /** The library tracks a plan keeps offline, whose extras stay pinned. */
+    private fun keptTracks(plan: OfflinePlan): List<Track> {
+        val snapshot = library.library.value ?: return emptyList()
+        return plan.keep.mapNotNull(snapshot.byId::get)
     }
 
     private suspend fun syncPlaylists(state: OfflineState) = withContext(Dispatchers.IO) {
@@ -390,7 +426,10 @@ class OfflineRepository @Inject constructor(
         val missing = withContext(Dispatchers.IO) {
             dao.files().filterNot { storage.usable(it.fileName, it.bytes) }
         }
-        if (missing.isNotEmpty()) dao.deleteFiles(missing.map { it.trackId })
+        if (missing.isNotEmpty()) {
+            dao.deleteFiles(missing.map { it.trackId })
+            withContext(Dispatchers.IO) { missing.forEach { extras.delete(it.trackId) } }
+        }
     }
 
     companion object {
@@ -439,6 +478,8 @@ class OfflineRepository @Inject constructor(
                     (playlists.firstOrNull { it.name == c.refId }?.let { snapshot.tracks(it.trackIds) } ?: emptyList())
 
             PlaybackContextType.Liked -> "" to snapshot.tracks(liked)
+
+            PlaybackContextType.Songs -> "" to snapshot.tracks
 
             else -> "" to emptyList()
         }

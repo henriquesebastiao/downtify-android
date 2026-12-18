@@ -2,8 +2,12 @@ package com.henriquesebastiao.downtify.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
+import com.henriquesebastiao.downtify.core.data.library.LibrarySnapshot
+import com.henriquesebastiao.downtify.core.data.offline.DownloadActivity
 import com.henriquesebastiao.downtify.core.data.offline.OfflineLocationChange
 import com.henriquesebastiao.downtify.core.data.offline.OfflineRepository
+import com.henriquesebastiao.downtify.core.data.offline.OfflineState
 import com.henriquesebastiao.downtify.core.data.session.ConnectionState
 import com.henriquesebastiao.downtify.core.data.session.ServerRepository
 import com.henriquesebastiao.downtify.core.data.settings.SettingsRepository
@@ -11,6 +15,9 @@ import com.henriquesebastiao.downtify.core.data.settings.ThemeMode
 import com.henriquesebastiao.downtify.core.data.settings.UserSettings
 import com.henriquesebastiao.downtify.core.model.AppFont
 import com.henriquesebastiao.downtify.core.model.NormalizationLevel
+import com.henriquesebastiao.downtify.core.model.OfflinePlanner
+import com.henriquesebastiao.downtify.core.model.OfflineProgress
+import com.henriquesebastiao.downtify.core.model.PlaybackContextType
 import com.henriquesebastiao.downtify.core.model.StreamFormat
 import com.henriquesebastiao.downtify.core.model.StreamQuality
 import com.henriquesebastiao.downtify.core.model.Transcoding
@@ -19,6 +26,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,6 +44,11 @@ data class SettingsUiState(
     val offlineUsedBytes: Long = 0,
     val offlineDirectory: String = "",
     val locationChange: OfflineLocationChange = OfflineLocationChange.Idle,
+    val keepAllSongs: Boolean = false,
+    val allSongsProgress: OfflineProgress? = null,
+    val downloadActivity: DownloadActivity = DownloadActivity.Idle,
+    val librarySongCount: Int = 0,
+    val libraryBytes: Long = 0,
     val clientCertificate: String? = null,
 )
 
@@ -44,6 +57,7 @@ class SettingsViewModel @Inject constructor(
     private val server: ServerRepository,
     private val settings: SettingsRepository,
     private val offline: OfflineRepository,
+    private val library: LibraryRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -51,9 +65,18 @@ class SettingsViewModel @Inject constructor(
         server.serverInfo,
         server.connection,
         settings.settings,
-        combine(offline.state, offline.locationChange, ::Pair),
-    ) { (session, clientCert), info, connection, prefs, (offlineState, locationChange) ->
+        combine(
+            offline.state,
+            offline.locationChange,
+            offline.activity.onStart { emit(DownloadActivity.Idle) },
+            library.library,
+        ) { offlineState, locationChange, activity, snapshot ->
+            OfflineSummary(offlineState, locationChange, activity, snapshot)
+        },
+    ) { (session, clientCert), info, connection, prefs, summary ->
         val transcoding = info?.capabilities?.transcoding ?: Transcoding()
+        val offlineState = summary.offlineState
+        val tracks = summary.snapshot?.tracks.orEmpty()
         SettingsUiState(
             serverName = session?.serverName.orEmpty().ifBlank { info?.name.orEmpty() },
             username = session?.username.orEmpty(),
@@ -67,7 +90,12 @@ class SettingsViewModel @Inject constructor(
             qualityOptions = qualityOptions(transcoding),
             offlineUsedBytes = offlineState?.usedBytes ?: 0,
             offlineDirectory = offline.locationLabel(),
-            locationChange = locationChange,
+            locationChange = summary.locationChange,
+            keepAllSongs = offlineState?.isKept(PlaybackContextType.Songs, "") == true,
+            allSongsProgress = offlineState?.kept(PlaybackContextType.Songs, "")?.progress,
+            downloadActivity = summary.activity,
+            librarySongCount = tracks.size,
+            libraryBytes = tracks.sumOf { it.size.coerceAtLeast(0) },
             clientCertificate = clientCert,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
@@ -88,6 +116,11 @@ class SettingsViewModel @Inject constructor(
     fun setDownloadWifiOnly(value: Boolean) = launch { settings.setDownloadWifiOnly(value) }
     fun setOfflineLimit(bytes: Long) = launch { settings.setOfflineLimit(bytes) }
     fun setOfflineDirectory(uri: String?) = launch { offline.setDirectory(uri) }
+    fun downloadAllSongs(removeLimit: Boolean = false) = launch {
+        if (removeLimit) settings.setOfflineLimit(OfflinePlanner.UNLIMITED)
+        offline.setKept(PlaybackContextType.Songs, "", keep = true)
+    }
+    fun removeAllSongs() = launch { offline.setKept(PlaybackContextType.Songs, "", keep = false) }
     fun setReadAhead(tracks: Int) = launch { settings.setReadAhead(tracks) }
     fun setStreamCacheMb(mb: Int) = launch { settings.setStreamCacheMb(mb) }
     fun setReadAheadMobile(enabled: Boolean) = launch { settings.setReadAheadMobile(enabled) }
@@ -100,6 +133,13 @@ class SettingsViewModel @Inject constructor(
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
     }
+
+    private data class OfflineSummary(
+        val offlineState: OfflineState?,
+        val locationChange: OfflineLocationChange,
+        val activity: DownloadActivity,
+        val snapshot: LibrarySnapshot?,
+    )
 
     companion object {
         private const val STOP_TIMEOUT_MS = 5_000L

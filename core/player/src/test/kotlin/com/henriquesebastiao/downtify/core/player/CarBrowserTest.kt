@@ -59,6 +59,7 @@ class CarBrowserTest {
         every { repository.likedIds } returns MutableStateFlow(listOf("a"))
         val offline = mockk<OfflineRepository>()
         every { offline.state } returns MutableStateFlow<OfflineState?>(null)
+        every { offline.cover(any()) } returns null
         val sessions = mockk<SessionStore>()
         every { sessions.current } answers { paired.value }
         every { sessions.session } returns paired
