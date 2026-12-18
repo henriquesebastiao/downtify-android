@@ -304,6 +304,12 @@
     <string name="collection_remove_confirm">Remover</string>
     <string name="settings_downloads">Downloads</string>
     <string name="settings_signed_in_as">Conectado como %1$s</string>
+    <string name="settings_storage">Armazenamento</string>
+    <string name="settings_storage_used">%1$s de %2$s usados</string>
+    <string name="settings_storage_downloaded">%1$s baixados</string>
+    <string name="settings_storage_left">%1$s livres</string>
+    <string name="settings_storage_unlimited">Sem limite</string>
+    <string name="settings_storage_full">Seu espaço acabou: novos downloads são recusados até você apagar alguns dos seus downloads ou um admin te dar mais espaço.</string>
     <string name="settings_download_wifi_only">Baixar só no Wi-Fi</string>
     <string name="settings_download_wifi_only_body">As cópias offline esperam o Wi-Fi</string>
     <string name="settings_offline_limit">Limite de armazenamento offline</string>
@@ -577,10 +583,4 @@
     <string name="settings_client_certificate_active">Apresentando “%1$s” do armazenamento de credenciais do Android quando o servidor solicita um certificado de cliente.</string>
     <string name="settings_client_certificate_change">Alterar</string>
     <string name="settings_client_certificate_remove">Remover</string>
-    <string name="settings_storage">Armazenamento</string>
-    <string name="settings_storage_used">%1$s de %2$s usados</string>
-    <string name="settings_storage_downloaded">%1$s baixados</string>
-    <string name="settings_storage_left">%1$s livres</string>
-    <string name="settings_storage_unlimited">Sem limite</string>
-    <string name="settings_storage_full">Seu espaço acabou: novos downloads são recusados até você apagar alguns dos seus downloads ou um admin te dar mais espaço.</string>
 </resources>

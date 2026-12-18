@@ -295,6 +295,12 @@
     <string name="collection_remove_confirm">Kaldır</string>
     <string name="settings_downloads">İndirmeler</string>
     <string name="settings_signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="settings_storage">Depolama</string>
+    <string name="settings_storage_used">%1$s / %2$s kullanıldı</string>
+    <string name="settings_storage_downloaded">%1$s indirildi</string>
+    <string name="settings_storage_left">%1$s kaldı</string>
+    <string name="settings_storage_unlimited">Sınırsız</string>
+    <string name="settings_storage_full">Alanın doldu: indirmelerinden bazılarını silene ya da bir yönetici sana daha fazla alan verene kadar yeni indirmeler reddedilir.</string>
     <string name="settings_download_wifi_only">Yalnızca Wi-Fi\'de indir</string>
     <string name="settings_download_wifi_only_body">Çevrimdışı kopyalar Wi-Fi\'yi bekler</string>
     <string name="settings_offline_limit">Çevrimdışı depolama sınırı</string>
@@ -563,10 +569,4 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
-    <string name="settings_storage">Depolama</string>
-    <string name="settings_storage_used">%1$s / %2$s kullanıldı</string>
-    <string name="settings_storage_downloaded">%1$s indirildi</string>
-    <string name="settings_storage_left">%1$s kaldı</string>
-    <string name="settings_storage_unlimited">Sınırsız</string>
-    <string name="settings_storage_full">Alanın doldu: indirmelerinden bazılarını silene ya da bir yönetici sana daha fazla alan verene kadar yeni indirmeler reddedilir.</string>
 </resources>
