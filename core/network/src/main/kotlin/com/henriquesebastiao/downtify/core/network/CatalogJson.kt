@@ -10,6 +10,7 @@ import com.henriquesebastiao.downtify.core.model.ServerJobStatus
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -45,6 +46,7 @@ object CatalogJson {
             previewUrl = obj.string("preview_url"),
             year = obj.string("year"),
             raw = obj.toString(),
+            explicit = obj.flag("explicit"),
         )
     }
 
@@ -118,6 +120,8 @@ object CatalogJson {
         is JsonPrimitive -> v.contentOrNull.orEmpty().let { if (it == "null") "" else it }
         else -> ""
     }
+
+    private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
     private fun JsonObject.number(key: String): Double? = (this[key] as? JsonPrimitive)?.let { p ->
         p.doubleOrNull ?: p.contentOrNull?.toDoubleOrNull()

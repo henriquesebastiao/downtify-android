@@ -121,6 +121,7 @@
     <string name="collection_shuffle">Τυχαία σειρά</string>
     <string name="collection_not_found">Αυτό δεν υπάρχει πια στη βιβλιοθήκη σου.</string>
     <string name="track_more">Περισσότερες επιλογές για %1$s</string>
+    <string name="explicit">Ακατάλληλο</string>
     <string name="track_like">Προσθήκη στα Αγαπημένα τραγούδια</string>
     <string name="track_unlike">Αφαίρεση από τα Αγαπημένα τραγούδια</string>
     <string name="track_go_to_album">Μετάβαση στο άλμπουμ</string>

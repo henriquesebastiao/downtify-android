@@ -18,6 +18,7 @@ data class QueueEntry(
     val artist: String,
     val queued: Boolean = false,
     val artworkUrl: String? = null,
+    val explicit: Boolean = false,
 )
 
 /** A podcast episode playing (or loaded), as its media item describes it. */
@@ -43,6 +44,7 @@ data class PlayingStream(
     val artist: String,
     val coverUrl: String,
     val raw: String,
+    val explicit: Boolean = false,
 )
 
 /** What the mini player and Now Playing show. */

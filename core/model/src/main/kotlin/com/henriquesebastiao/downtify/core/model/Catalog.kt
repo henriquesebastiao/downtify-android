@@ -41,6 +41,8 @@ data class RemoteSong(
     val previewUrl: String,
     val year: String,
     val raw: String,
+    /** The provider marks it explicit. */
+    val explicit: Boolean = false,
 ) {
     val artist: String get() = artists.joinToString(", ")
 }

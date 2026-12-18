@@ -123,6 +123,7 @@
     <string name="collection_shuffle">Aleatorio</string>
     <string name="collection_not_found">Esto ya no está en tu biblioteca.</string>
     <string name="track_more">Más opciones para %1$s</string>
+    <string name="explicit">Explícito</string>
     <string name="track_like">Añadir a Canciones que me gustan</string>
     <string name="track_unlike">Quitar de Canciones que me gustan</string>
     <string name="track_go_to_album">Ir al álbum</string>

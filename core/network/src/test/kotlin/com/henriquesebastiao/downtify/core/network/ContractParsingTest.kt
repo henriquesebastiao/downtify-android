@@ -31,6 +31,20 @@ class ContractParsingTest {
     }
 
     @Test
+    fun `a library track carries its explicit flag, false when absent`() {
+        val page = NetworkJson.decodeFromString<LibraryPageDto>(
+            """
+            {"cursor":5,"full":true,"tracks":[
+              {"id":"a1","file":"A/B/x.mp3","title":"Bad Words","explicit":true},
+              {"id":"a2","file":"A/B/y.mp3","title":"Night Drive"}
+            ],"deleted":[]}
+            """.trimIndent(),
+        ).toModel()
+        assertTrue(page.tracks[0].explicit)
+        assertFalse(page.tracks[1].explicit)
+    }
+
+    @Test
     fun `a stopped activity report sends an empty track`() {
         val stopped = NetworkJson.encodeToString(
             PlaybackActivityRequest.serializer(),

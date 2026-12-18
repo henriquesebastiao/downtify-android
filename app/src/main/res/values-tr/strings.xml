@@ -121,6 +121,7 @@
     <string name="collection_shuffle">Karıştır</string>
     <string name="collection_not_found">Bu artık kitaplığında değil.</string>
     <string name="track_more">%1$s için diğer seçenekler</string>
+    <string name="explicit">Açık içerik</string>
     <string name="track_like">Beğenilen şarkılara ekle</string>
     <string name="track_unlike">Beğenilen şarkılardan kaldır</string>
     <string name="track_go_to_album">Albüme git</string>

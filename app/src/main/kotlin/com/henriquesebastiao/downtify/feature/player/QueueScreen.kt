@@ -76,6 +76,7 @@ import com.henriquesebastiao.downtify.core.player.QueueEntry
 import com.henriquesebastiao.downtify.ui.common.LocalCoverUrls
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 import com.henriquesebastiao.downtify.ui.common.SwipeToRemove
+import com.henriquesebastiao.downtify.ui.common.explicitMark
 import kotlinx.coroutines.delay
 
 /** What the queue can ask for, besides the playback controls. */
@@ -130,6 +131,7 @@ fun QueueScreen(
                         QueueRow(
                             title = now.title,
                             artist = now.artist,
+                            explicit = now.explicit,
                             artworkUrl = now.artworkUrl,
                             current = true,
                             onClick = controls.onTogglePlay,
@@ -200,6 +202,7 @@ private fun LazyListScope.entries(
             QueueRow(
                 title = entry.title,
                 artist = entry.artist,
+                explicit = entry.explicit,
                 artworkUrl = artworkOf(entry),
                 current = false,
                 onClick = { actions.onSkipTo(entry.index) },
@@ -396,16 +399,16 @@ private fun rememberQueueReorder(
 
 private const val FRAME_MS = 16L
 
-private data class NowRow(val title: String, val artist: String, val artworkUrl: String?)
+private data class NowRow(val title: String, val artist: String, val artworkUrl: String?, val explicit: Boolean)
 
 /** The playing item's row: a library song, or a song streaming from the server (not in the library). */
 @Composable
 private fun nowPlayingRow(state: PlayerState): NowRow? {
     state.track?.let { track ->
         val cover = LocalCoverUrls.current.track(track.id.takeIf { track.hasCover }, ServerUrls.COVER_SMALL)
-        return NowRow(track.displayTitle, track.displayArtist, cover)
+        return NowRow(track.displayTitle, track.displayArtist, cover, track.explicit)
     }
-    return state.stream?.let { NowRow(it.title, it.artist, it.coverUrl.ifBlank { null }) }
+    return state.stream?.let { NowRow(it.title, it.artist, it.coverUrl.ifBlank { null }, it.explicit) }
 }
 
 /**
@@ -497,6 +500,7 @@ private fun QueueHeader(text: String, actionLabel: String? = null, onAction: (()
 private fun QueueRow(
     title: String,
     artist: String,
+    explicit: Boolean,
     artworkUrl: String?,
     current: Boolean,
     onClick: () -> Unit,
@@ -509,6 +513,7 @@ private fun QueueRow(
         onClick = onClick,
         active = current,
         containerColor = containerColor,
+        titleBadge = explicitMark(explicit, contentColor = containerColor),
         leading = { Artwork(url = artworkUrl, contentDescription = null, modifier = Modifier.size(64.dp)) },
         trailing = trailing,
     )

@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,6 +52,15 @@ class CatalogJsonTest {
         assertEquals(227, song.durationSeconds)
         assertEquals("https://p.scdn.co/mp3-preview/abc", song.previewUrl)
         assertEquals(CatalogSource.Spotify, song.source)
+        assertFalse(song.explicit)
+    }
+
+    @Test
+    fun readsTheExplicitFlag() {
+        assertTrue(CatalogJson.song(obj(ytSong.replace("\"explicit\":false", "\"explicit\":true")))!!.explicit)
+        assertFalse(CatalogJson.song(obj(ytSong))!!.explicit)
+        // Lenient: a string is not a flag.
+        assertFalse(CatalogJson.song(obj("""{"url":"https://x","explicit":"yes"}"""))!!.explicit)
     }
 
     @Test

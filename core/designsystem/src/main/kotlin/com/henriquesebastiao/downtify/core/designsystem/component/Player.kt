@@ -87,6 +87,7 @@ fun MiniPlayerCard(
     modifier: Modifier = Modifier,
     attached: Boolean = false,
     coverModifier: Modifier = Modifier,
+    titleBadge: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -127,11 +128,18 @@ fun MiniPlayerCard(
                     modifier = Modifier.size(52.dp).then(coverModifier),
                 )
                 Column(Modifier.weight(1f)) {
-                    MarqueeText(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        MarqueeText(
+                            title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        titleBadge?.invoke()
+                    }
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodyMedium,

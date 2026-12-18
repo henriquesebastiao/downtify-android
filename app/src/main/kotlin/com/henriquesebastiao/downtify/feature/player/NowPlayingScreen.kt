@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,6 +76,7 @@ import com.henriquesebastiao.downtify.core.player.PlaybackError
 import com.henriquesebastiao.downtify.core.player.PlayerState
 import com.henriquesebastiao.downtify.core.player.PlayingEpisode
 import com.henriquesebastiao.downtify.core.player.RepeatMode
+import com.henriquesebastiao.downtify.ui.common.ExplicitMark
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 
 /** Everything Now Playing can ask for. */
@@ -172,6 +174,7 @@ fun NowPlayingScreen(
                     }
                     TitleBlock(
                         title = track?.displayTitle ?: stream?.title ?: episode?.title.orEmpty(),
+                        explicit = track?.explicit == true || stream?.explicit == true,
                         artist = track?.displayArtist ?: stream?.artist ?: episode?.showName.orEmpty(),
                         onArtist = when {
                             episode != null -> ({ actions.onGoToShow(episode.showId) })
@@ -310,9 +313,23 @@ private fun HeaderButton(icon: Int, label: String, onClick: () -> Unit, shape: S
  * at both ends, so it stays readable.
  */
 @Composable
-private fun TitleBlock(title: String, artist: String, onArtist: (() -> Unit)?) {
+private fun TitleBlock(title: String, explicit: Boolean, artist: String, onArtist: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        MarqueeText(title, style = MaterialTheme.typography.headlineMediumEmphasized)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            MarqueeText(
+                title,
+                style = MaterialTheme.typography.headlineMediumEmphasized,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (explicit) {
+                // On the cover's colors: the title's color, softened like the artist line, under the background.
+                ExplicitMark(
+                    large = true,
+                    color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA),
+                    contentColor = MaterialTheme.colorScheme.primaryContainer,
+                )
+            }
+        }
         MarqueeText(
             artist,
             style = MaterialTheme.typography.titleLarge,

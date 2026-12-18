@@ -41,6 +41,7 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
  * [shape] comes from the list's [ListStyle]; the row looks the same pressed or not, but ripples.
  * [compact] tightens it for long lists (the library's songs, with a 56 dp cover). [titleColor] and
  * [subtitleColor] override the colors above, for a row on a container of its own (what's playing).
+ * [titleBadge] sits right after the title, which gives way to it (an [ExplicitBadge]).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -64,6 +65,7 @@ fun MediaListItem(
     titleColor: Color = Color.Unspecified,
     subtitleColor: Color = Color.Unspecified,
     extra: (@Composable () -> Unit)? = null,
+    titleBadge: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -126,18 +128,32 @@ fun MediaListItem(
         },
         modifier = modifier,
     ) {
-        Text(
-            title,
-            style = if (active) typography.titleMediumEmphasized else typography.titleMedium,
-            color = when {
-                titleColor.isSpecified -> titleColor
-                active -> scheme.primary
-                dimmed -> scheme.onSurfaceVariant
-                else -> Color.Unspecified
-            },
-            maxLines = titleLines,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val titleText: @Composable (Modifier) -> Unit = { textModifier ->
+            Text(
+                title,
+                style = if (active) typography.titleMediumEmphasized else typography.titleMedium,
+                color = when {
+                    titleColor.isSpecified -> titleColor
+                    active -> scheme.primary
+                    dimmed -> scheme.onSurfaceVariant
+                    else -> Color.Unspecified
+                },
+                maxLines = titleLines,
+                overflow = TextOverflow.Ellipsis,
+                modifier = textModifier,
+            )
+        }
+        if (titleBadge == null) {
+            titleText(Modifier)
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                titleText(Modifier.weight(1f, fill = false))
+                titleBadge()
+            }
+        }
     }
 }
 
@@ -159,6 +175,7 @@ private fun MediaListItemPreview() {
                     onClick = {},
                     leading = art,
                     active = true,
+                    titleBadge = { ExplicitBadge("Explicit") },
                     trailing = {
                         PlayingBars()
                         CircleButton(DowntifyIcons.MoreVert, "More", {})

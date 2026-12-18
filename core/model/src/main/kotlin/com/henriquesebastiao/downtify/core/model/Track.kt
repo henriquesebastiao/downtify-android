@@ -31,6 +31,8 @@ data class Track(
     val added: Long,
     val hasCover: Boolean,
     val playlists: List<String>,
+    /** Tagged explicit by the server (`explicit: true` in the feed; absent means not). */
+    val explicit: Boolean = false,
 ) {
     /** What to show as the title: the tag, else the file name without extension. */
     val displayTitle: String

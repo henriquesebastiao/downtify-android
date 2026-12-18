@@ -122,6 +122,7 @@
     <string name="collection_shuffle">Shuffle</string>
     <string name="collection_not_found">This isn\'t in your library anymore.</string>
     <string name="track_more">More options for %1$s</string>
+    <string name="explicit">Explicit</string>
     <string name="track_like">Add to Liked songs</string>
     <string name="track_unlike">Remove from Liked songs</string>
     <string name="track_go_to_album">Go to album</string>
