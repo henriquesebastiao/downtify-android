@@ -316,6 +316,17 @@
     <string name="settings_playback">Αναπαραγωγή</string>
     <string name="settings_normalize_volume">Κανονικοποίηση έντασης</string>
     <string name="settings_normalize_volume_hint">Παίζει τα τραγούδια σε παρόμοια ένταση με τις μετρήσεις του διακομιστή, από το επόμενο τραγούδι. Τα τραγούδια χωρίς μέτρηση κρατούν την αρχική τους ένταση.</string>
+    <string name="settings_music_videos">Αναπαραγωγή βίντεο κλιπ</string>
+    <string name="settings_music_videos_hint">Όταν ένα τραγούδι έχει βίντεο κλιπ, το «Παίζει τώρα» το δείχνει ως φόντο, σκουρόχρωμο και χωρίς ήχο — το εξώφυλλο, οι στίχοι και το τραγούδι μένουν ως έχουν.</string>
+    <string name="library_videos">Βίντεο</string>
+    <string name="videos_listen">Άκου το τραγούδι</string>
+    <string name="videos_failed">Αυτό το βίντεο δεν παίχτηκε</string>
+    <string name="videos_load_failed">Δεν φορτώθηκαν τα βίντεο</string>
+    <string name="videos_empty_title">Δεν υπάρχουν ακόμη βίντεο κλιπ</string>
+    <string name="videos_empty_body">Αποθήκευσε το βίντεο κλιπ ενός τραγουδιού από τα αποτελέσματα αναζήτησης στην ιστοσελίδα ή κάνε κάθε λήψη να φέρνει και το βίντεό της.</string>
+    <string name="videos_watch">Δες το %1$s</string>
+    <string name="videos_next">Επόμενο βίντεο</string>
+    <string name="videos_previous">Προηγούμενο βίντεο</string>
     <string name="settings_quality_wifi">Ποιότητα ροής μέσω Wi-Fi</string>
     <string name="settings_quality_mobile">Ποιότητα ροής με δεδομένα κινητής</string>
     <string name="settings_quality_no_transcoding">Ο διακομιστής δεν μπορεί να κάνει μετατροπή κωδικοποίησης (χωρίς ffmpeg): τα αρχεία παίζουν όπως είναι.</string>
@@ -563,15 +574,4 @@
     <string name="settings_client_certificate_active">Παρουσίαση του «%1$s» από τον χώρο αποθήκευσης διαπιστευτηρίων του Android όταν ο διακομιστής ζητά πιστοποιητικό πελάτη.</string>
     <string name="settings_client_certificate_change">Αλλαγή</string>
     <string name="settings_client_certificate_remove">Αφαίρεση</string>
-    <string name="settings_music_videos">Αναπαραγωγή βίντεο κλιπ</string>
-    <string name="settings_music_videos_hint">Όταν ένα τραγούδι έχει βίντεο κλιπ, το «Παίζει τώρα» το δείχνει ως φόντο, σκουρόχρωμο και χωρίς ήχο — το εξώφυλλο, οι στίχοι και το τραγούδι μένουν ως έχουν.</string>
-    <string name="library_videos">Βίντεο</string>
-    <string name="videos_listen">Άκου το τραγούδι</string>
-    <string name="videos_failed">Αυτό το βίντεο δεν παίχτηκε</string>
-    <string name="videos_load_failed">Δεν φορτώθηκαν τα βίντεο</string>
-    <string name="videos_empty_title">Δεν υπάρχουν ακόμη βίντεο κλιπ</string>
-    <string name="videos_empty_body">Αποθήκευσε το βίντεο κλιπ ενός τραγουδιού από τα αποτελέσματα αναζήτησης στην ιστοσελίδα ή κάνε κάθε λήψη να φέρνει και το βίντεό της.</string>
-    <string name="videos_watch">Δες το %1$s</string>
-    <string name="videos_next">Επόμενο βίντεο</string>
-    <string name="videos_previous">Προηγούμενο βίντεο</string>
 </resources>

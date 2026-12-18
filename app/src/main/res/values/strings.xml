@@ -318,6 +318,17 @@
     <string name="settings_playback">Playback</string>
     <string name="settings_normalize_volume">Normalize volume</string>
     <string name="settings_normalize_volume_hint">Plays songs at a similar loudness, using the server’s measurements, from the next song. Songs without a measurement keep their original volume.</string>
+    <string name="settings_music_videos">Play music videos</string>
+    <string name="settings_music_videos_hint">When a song has a music video, Now playing shows it as the background, darkened and without sound — the cover, the lyrics and the song stay as they are.</string>
+    <string name="library_videos">Videos</string>
+    <string name="videos_listen">Listen to the song</string>
+    <string name="videos_failed">This video didn’t play</string>
+    <string name="videos_load_failed">Couldn’t load the videos</string>
+    <string name="videos_empty_title">No music videos yet</string>
+    <string name="videos_empty_body">Save a song’s music video from the search results on the web page, or have every download bring its video along.</string>
+    <string name="videos_watch">Watch %1$s</string>
+    <string name="videos_next">Next video</string>
+    <string name="videos_previous">Previous video</string>
     <string name="settings_quality_wifi">Streaming quality on Wi-Fi</string>
     <string name="settings_quality_mobile">Streaming quality on mobile data</string>
     <string name="settings_quality_no_transcoding">The server can\'t transcode (no ffmpeg): files stream as they are.</string>
@@ -571,15 +582,4 @@
     <string name="settings_client_certificate_active">Presenting “%1$s” from Android’s credential storage when the server asks for a client certificate.</string>
     <string name="settings_client_certificate_change">Change</string>
     <string name="settings_client_certificate_remove">Remove</string>
-    <string name="settings_music_videos">Play music videos</string>
-    <string name="settings_music_videos_hint">When a song has a music video, Now playing shows it as the background, darkened and without sound — the cover, the lyrics and the song stay as they are.</string>
-    <string name="library_videos">Videos</string>
-    <string name="videos_listen">Listen to the song</string>
-    <string name="videos_failed">This video didn’t play</string>
-    <string name="videos_load_failed">Couldn’t load the videos</string>
-    <string name="videos_empty_title">No music videos yet</string>
-    <string name="videos_empty_body">Save a song’s music video from the search results on the web page, or have every download bring its video along.</string>
-    <string name="videos_watch">Watch %1$s</string>
-    <string name="videos_next">Next video</string>
-    <string name="videos_previous">Previous video</string>
 </resources>

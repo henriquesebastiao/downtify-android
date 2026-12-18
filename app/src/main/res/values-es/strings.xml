@@ -325,6 +325,17 @@
     <string name="settings_playback">Reproducción</string>
     <string name="settings_normalize_volume">Normalizar el volumen</string>
     <string name="settings_normalize_volume_hint">Reproduce las canciones con un volumen parecido según las mediciones del servidor, desde la siguiente canción. Las canciones sin medición mantienen su volumen original.</string>
+    <string name="settings_music_videos">Reproducir videoclips</string>
+    <string name="settings_music_videos_hint">Cuando una canción tiene videoclip, Reproduciendo lo muestra de fondo, oscurecido y sin sonido: la portada, la letra y la canción siguen igual.</string>
+    <string name="library_videos">Vídeos</string>
+    <string name="videos_listen">Escuchar la canción</string>
+    <string name="videos_failed">Este vídeo no se reprodujo</string>
+    <string name="videos_load_failed">No se pudieron cargar los vídeos</string>
+    <string name="videos_empty_title">Aún no hay videoclips</string>
+    <string name="videos_empty_body">Guarda el videoclip de una canción desde los resultados de búsqueda de la página web, o haz que cada descarga traiga su vídeo.</string>
+    <string name="videos_watch">Ver %1$s</string>
+    <string name="videos_next">Vídeo siguiente</string>
+    <string name="videos_previous">Vídeo anterior</string>
     <string name="settings_quality_wifi">Calidad de reproducción con Wi-Fi</string>
     <string name="settings_quality_mobile">Calidad de reproducción con datos móviles</string>
     <string name="settings_quality_no_transcoding">El servidor no puede transcodificar (sin ffmpeg): los archivos se reproducen tal cual.</string>
@@ -577,15 +588,4 @@
     <string name="settings_client_certificate_active">Se presenta «%1$s» del almacén de credenciales de Android cuando el servidor pide un certificado de cliente.</string>
     <string name="settings_client_certificate_change">Cambiar</string>
     <string name="settings_client_certificate_remove">Quitar</string>
-    <string name="settings_music_videos">Reproducir videoclips</string>
-    <string name="settings_music_videos_hint">Cuando una canción tiene videoclip, Reproduciendo lo muestra de fondo, oscurecido y sin sonido: la portada, la letra y la canción siguen igual.</string>
-    <string name="library_videos">Vídeos</string>
-    <string name="videos_listen">Escuchar la canción</string>
-    <string name="videos_failed">Este vídeo no se reprodujo</string>
-    <string name="videos_load_failed">No se pudieron cargar los vídeos</string>
-    <string name="videos_empty_title">Aún no hay videoclips</string>
-    <string name="videos_empty_body">Guarda el videoclip de una canción desde los resultados de búsqueda de la página web, o haz que cada descarga traiga su vídeo.</string>
-    <string name="videos_watch">Ver %1$s</string>
-    <string name="videos_next">Vídeo siguiente</string>
-    <string name="videos_previous">Vídeo anterior</string>
 </resources>

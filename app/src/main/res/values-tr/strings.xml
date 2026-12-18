@@ -316,6 +316,17 @@
     <string name="settings_playback">Oynatma</string>
     <string name="settings_normalize_volume">Ses seviyesini normalleştir</string>
     <string name="settings_normalize_volume_hint">Sunucunun ölçümlerini kullanarak şarkıları bir sonraki şarkıdan itibaren benzer ses seviyesinde çalar. Ölçümü olmayan şarkılar özgün ses seviyelerini korur.</string>
+    <string name="settings_music_videos">Müzik videolarını oynat</string>
+    <string name="settings_music_videos_hint">Bir şarkının müzik videosu varsa Şimdi çalıyor onu arka planda, karartılmış ve sessiz gösterir — kapak, sözler ve şarkı olduğu gibi kalır.</string>
+    <string name="library_videos">Videolar</string>
+    <string name="videos_listen">Şarkıyı dinle</string>
+    <string name="videos_failed">Bu video oynatılamadı</string>
+    <string name="videos_load_failed">Videolar yüklenemedi</string>
+    <string name="videos_empty_title">Henüz müzik videosu yok</string>
+    <string name="videos_empty_body">Web sayfasındaki arama sonuçlarından bir şarkının müzik videosunu kaydet ya da her indirmenin videosunu da getirmesini sağla.</string>
+    <string name="videos_watch">%1$s izle</string>
+    <string name="videos_next">Sonraki video</string>
+    <string name="videos_previous">Önceki video</string>
     <string name="settings_quality_wifi">Wi-Fi\'de akış kalitesi</string>
     <string name="settings_quality_mobile">Mobil veride akış kalitesi</string>
     <string name="settings_quality_no_transcoding">Sunucu kod dönüştüremiyor (ffmpeg yok): dosyalar olduğu gibi akar.</string>
@@ -563,15 +574,4 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
-    <string name="settings_music_videos">Müzik videolarını oynat</string>
-    <string name="settings_music_videos_hint">Bir şarkının müzik videosu varsa Şimdi çalıyor onu arka planda, karartılmış ve sessiz gösterir — kapak, sözler ve şarkı olduğu gibi kalır.</string>
-    <string name="library_videos">Videolar</string>
-    <string name="videos_listen">Şarkıyı dinle</string>
-    <string name="videos_failed">Bu video oynatılamadı</string>
-    <string name="videos_load_failed">Videolar yüklenemedi</string>
-    <string name="videos_empty_title">Henüz müzik videosu yok</string>
-    <string name="videos_empty_body">Web sayfasındaki arama sonuçlarından bir şarkının müzik videosunu kaydet ya da her indirmenin videosunu da getirmesini sağla.</string>
-    <string name="videos_watch">%1$s izle</string>
-    <string name="videos_next">Sonraki video</string>
-    <string name="videos_previous">Önceki video</string>
 </resources>

@@ -316,6 +316,17 @@
     <string name="settings_playback">Lejátszás</string>
     <string name="settings_normalize_volume">Hangerő normalizálása</string>
     <string name="settings_normalize_volume_hint">A szerver mérései alapján hasonló hangerővel játssza le a dalokat, a következő daltól. A mérés nélküli dalok megtartják eredeti hangerejüket.</string>
+    <string name="settings_music_videos">Videoklipek lejátszása</string>
+    <string name="settings_music_videos_hint">Ha egy dalhoz van videoklip, a Most szól háttérként mutatja, elsötétítve és hang nélkül – a borító, a dalszöveg és a dal változatlan marad.</string>
+    <string name="library_videos">Videók</string>
+    <string name="videos_listen">A dal meghallgatása</string>
+    <string name="videos_failed">Ez a videó nem játszódott le</string>
+    <string name="videos_load_failed">Nem sikerült betölteni a videókat</string>
+    <string name="videos_empty_title">Még nincsenek videoklipek</string>
+    <string name="videos_empty_body">Ments el egy dal videoklipjét a weboldal keresési találataiból, vagy hozza magával minden letöltés a videóját.</string>
+    <string name="videos_watch">%1$s megtekintése</string>
+    <string name="videos_next">Következő videó</string>
+    <string name="videos_previous">Előző videó</string>
     <string name="settings_quality_wifi">Streamelési minőség Wi-Fi-n</string>
     <string name="settings_quality_mobile">Streamelési minőség mobiladaton</string>
     <string name="settings_quality_no_transcoding">A szerver nem tud átkódolni (nincs ffmpeg): a fájlok eredeti formában streamelnek.</string>
@@ -563,15 +574,4 @@
     <string name="settings_client_certificate_active">A(z) „%1$s” bemutatása az Android hitelesítőadat-tárából, amikor a szerver ügyféltanúsítványt kér.</string>
     <string name="settings_client_certificate_change">Módosítás</string>
     <string name="settings_client_certificate_remove">Eltávolítás</string>
-    <string name="settings_music_videos">Videoklipek lejátszása</string>
-    <string name="settings_music_videos_hint">Ha egy dalhoz van videoklip, a Most szól háttérként mutatja, elsötétítve és hang nélkül – a borító, a dalszöveg és a dal változatlan marad.</string>
-    <string name="library_videos">Videók</string>
-    <string name="videos_listen">A dal meghallgatása</string>
-    <string name="videos_failed">Ez a videó nem játszódott le</string>
-    <string name="videos_load_failed">Nem sikerült betölteni a videókat</string>
-    <string name="videos_empty_title">Még nincsenek videoklipek</string>
-    <string name="videos_empty_body">Ments el egy dal videoklipjét a weboldal keresési találataiból, vagy hozza magával minden letöltés a videóját.</string>
-    <string name="videos_watch">%1$s megtekintése</string>
-    <string name="videos_next">Következő videó</string>
-    <string name="videos_previous">Előző videó</string>
 </resources>
