@@ -123,6 +123,7 @@
     <string name="collection_shuffle">Aleatorio</string>
     <string name="collection_not_found">Esto ya no está en tu biblioteca.</string>
     <string name="track_more">Más opciones para %1$s</string>
+    <string name="explicit">Explícito</string>
     <string name="track_like">Añadir a Canciones que me gustan</string>
     <string name="track_unlike">Quitar de Canciones que me gustan</string>
     <string name="track_go_to_album">Ir al álbum</string>
@@ -577,5 +578,4 @@
     <string name="settings_client_certificate_active">Se presenta «%1$s» del almacén de credenciales de Android cuando el servidor pide un certificado de cliente.</string>
     <string name="settings_client_certificate_change">Cambiar</string>
     <string name="settings_client_certificate_remove">Quitar</string>
-    <string name="explicit">Explícito</string>
 </resources>

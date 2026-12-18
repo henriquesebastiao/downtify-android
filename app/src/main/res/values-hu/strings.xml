@@ -121,6 +121,7 @@
     <string name="collection_shuffle">Keverés</string>
     <string name="collection_not_found">Ez már nincs a könyvtáradban.</string>
     <string name="track_more">További lehetőségek: %1$s</string>
+    <string name="explicit">Explicit</string>
     <string name="track_like">Hozzáadás a Kedvelt dalokhoz</string>
     <string name="track_unlike">Eltávolítás a Kedvelt dalok közül</string>
     <string name="track_go_to_album">Ugrás az albumra</string>
@@ -563,5 +564,4 @@
     <string name="settings_client_certificate_active">A(z) „%1$s” bemutatása az Android hitelesítőadat-tárából, amikor a szerver ügyféltanúsítványt kér.</string>
     <string name="settings_client_certificate_change">Módosítás</string>
     <string name="settings_client_certificate_remove">Eltávolítás</string>
-    <string name="explicit">Explicit</string>
 </resources>

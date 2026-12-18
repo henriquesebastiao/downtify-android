@@ -123,6 +123,7 @@
     <string name="collection_shuffle">Aléatoire</string>
     <string name="collection_not_found">Cet élément n’est plus dans votre bibliothèque.</string>
     <string name="track_more">Plus d’options pour %1$s</string>
+    <string name="explicit">Explicite</string>
     <string name="track_like">Ajouter aux Titres likés</string>
     <string name="track_unlike">Retirer des Titres likés</string>
     <string name="track_go_to_album">Aller à l’album</string>
@@ -577,5 +578,4 @@
     <string name="settings_client_certificate_active">Présentation de «\u00A0%1$s\u00A0» depuis le stockage des identifiants d’Android lorsque le serveur demande un certificat client.</string>
     <string name="settings_client_certificate_change">Changer</string>
     <string name="settings_client_certificate_remove">Retirer</string>
-    <string name="explicit">Explicite</string>
 </resources>
