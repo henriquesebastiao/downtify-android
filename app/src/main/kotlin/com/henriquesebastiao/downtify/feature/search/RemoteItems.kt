@@ -59,6 +59,7 @@ import com.henriquesebastiao.downtify.core.model.ServerJob
 import com.henriquesebastiao.downtify.core.model.ServerJobStatus
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.model.formatDuration
+import com.henriquesebastiao.downtify.ui.common.explicitMark
 
 /**
  * A song the server can download, as a card of a separated list: tapping anywhere plays it in
@@ -91,6 +92,7 @@ internal fun RemoteSongRow(
         onClick = onPlay,
         active = playing,
         supportingLeading = { SourceLabel(song.source) },
+        titleBadge = explicitMark(song.explicit),
         leading = { PlayCover(song, playing, isPlaying, resolving, onPlay) },
         trailing = {
             if (job?.status == ServerJobStatus.Done) {

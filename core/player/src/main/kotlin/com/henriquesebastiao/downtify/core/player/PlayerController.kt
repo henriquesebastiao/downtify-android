@@ -375,6 +375,7 @@ class PlayerController @Inject constructor(
             artist = item.mediaMetadata.artist?.toString().orEmpty(),
             queued = MediaItems.isQueued(item),
             artworkUrl = item.mediaMetadata.artworkUri?.toString(),
+            explicit = MediaItems.isExplicit(item),
         )
     }
 

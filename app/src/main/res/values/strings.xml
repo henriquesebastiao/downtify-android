@@ -571,4 +571,5 @@
     <string name="settings_client_certificate_active">Presenting “%1$s” from Android’s credential storage when the server asks for a client certificate.</string>
     <string name="settings_client_certificate_change">Change</string>
     <string name="settings_client_certificate_remove">Remove</string>
+    <string name="explicit">Explicit</string>
 </resources>

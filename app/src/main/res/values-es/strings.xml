@@ -577,4 +577,5 @@
     <string name="settings_client_certificate_active">Se presenta «%1$s» del almacén de credenciales de Android cuando el servidor pide un certificado de cliente.</string>
     <string name="settings_client_certificate_change">Cambiar</string>
     <string name="settings_client_certificate_remove">Quitar</string>
+    <string name="explicit">Explícito</string>
 </resources>

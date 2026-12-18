@@ -1,6 +1,7 @@
 package com.henriquesebastiao.downtify.feature.player
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
 import com.henriquesebastiao.downtify.core.player.PlayerState
 import com.henriquesebastiao.downtify.core.player.PlayingStream
+import com.henriquesebastiao.downtify.ui.common.ExplicitMark
 import com.henriquesebastiao.downtify.ui.common.PreviewData
 
 /**
@@ -52,6 +54,16 @@ fun MiniPlayer(
             attached = attached,
             coverModifier = coverModifier,
             modifier = modifier,
+            titleBadge = if (track?.explicit == true || stream?.explicit == true) {
+                {
+                    ExplicitMark(
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = BADGE_ALPHA),
+                        contentColor = MaterialTheme.colorScheme.primaryContainer,
+                    )
+                }
+            } else {
+                null
+            },
         ) {
             if (episode != null) {
                 MiniPlayerButton(DowntifyIcons.SkipBack, stringResource(R.string.player_skip_back), onSkipBack)
@@ -110,3 +122,5 @@ private fun MiniPlayerStreamPreview() {
         }
     }
 }
+
+private const val BADGE_ALPHA = 0.8f

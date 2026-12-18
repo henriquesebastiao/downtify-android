@@ -192,6 +192,7 @@ data class TrackDto(
     val added: Long = 0,
     @SerialName("has_cover") val hasCover: Boolean = false,
     val playlists: List<String> = emptyList(),
+    val explicit: Boolean = false,
 ) {
     fun toModel() = Track(
         id = id,
@@ -214,6 +215,7 @@ data class TrackDto(
         added = added,
         hasCover = hasCover,
         playlists = playlists,
+        explicit = explicit,
     )
 }
 

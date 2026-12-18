@@ -563,4 +563,5 @@
     <string name="settings_client_certificate_active">A(z) „%1$s” bemutatása az Android hitelesítőadat-tárából, amikor a szerver ügyféltanúsítványt kér.</string>
     <string name="settings_client_certificate_change">Módosítás</string>
     <string name="settings_client_certificate_remove">Eltávolítás</string>
+    <string name="explicit">Explicit</string>
 </resources>

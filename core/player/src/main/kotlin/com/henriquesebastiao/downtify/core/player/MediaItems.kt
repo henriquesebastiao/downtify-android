@@ -33,6 +33,9 @@ object MediaItems {
     private const val EXTRA_QUEUED = "downtify.queued"
     private const val EXTRA_HAS_COVER = "downtify.has_cover"
 
+    /** Android Auto and other media browsers draw their explicit mark from this (a long, 1 = explicit). */
+    private const val EXTRA_IS_EXPLICIT = "android.media.IS_EXPLICIT"
+
     private const val EXTRA_ORIGINAL_ARTWORK = "downtify.original_artwork"
 
     fun originalArtwork(item: MediaItem): Uri? =
@@ -88,6 +91,7 @@ object MediaItems {
                     Bundle().apply {
                         putBoolean(EXTRA_QUEUED, queued)
                         putBoolean(EXTRA_HAS_COVER, track.hasCover)
+                        if (track.explicit) putLong(EXTRA_IS_EXPLICIT, 1L)
                     },
                 )
                 .build(),
@@ -188,8 +192,12 @@ object MediaItems {
                 EXTRA_HAS_COVER,
             ) ?: (metadata.artworkUri != null),
             playlists = emptyList(),
+            explicit = isExplicit(item),
         )
     }
+
+    /** Whether [item] carries the explicit mark (library tracks and streamed songs). */
+    fun isExplicit(item: MediaItem): Boolean = item.mediaMetadata.extras?.getLong(EXTRA_IS_EXPLICIT) == 1L
 
     /**
      * A downloaded podcast episode, played from the server's file (`/downloads/...`). The address also
@@ -251,6 +259,7 @@ object MediaItems {
                         Bundle().apply {
                             putString(EXTRA_VIDEO_ID, videoId)
                             putString(EXTRA_RAW, song.raw)
+                            if (song.explicit) putLong(EXTRA_IS_EXPLICIT, 1L)
                         },
                     )
                     .build(),
@@ -268,6 +277,7 @@ object MediaItems {
             artist = item.mediaMetadata.artist?.toString().orEmpty(),
             coverUrl = originalArtwork(item)?.toString().orEmpty(),
             raw = extras?.getString(EXTRA_RAW).orEmpty(),
+            explicit = isExplicit(item),
         )
     }
 

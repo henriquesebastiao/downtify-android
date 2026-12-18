@@ -14,6 +14,7 @@ object PreviewData {
         number: Int,
         year: String,
         seconds: Double,
+        explicit: Boolean = false,
     ) = Track(
         id = id, file = "$artist - $title.flac", title = title, artist = artist,
         artists = listOf(
@@ -23,11 +24,12 @@ object PreviewData {
         albumArtist = artist, albumId = "alb-$album", artistId = "art-$artist", trackNumber = number, year = year,
         duration = seconds, codec = "flac", bitrate = 912_000, sampleRate = 44_100, channels = 2, size = 30_000_000,
         added = 1_789_600_000L + number, hasCover = true, playlists = emptyList(),
+        explicit = explicit,
     )
 
     val tracks = listOf(
         track("t1", "Low Tide", "Kenji Aoki", "Glass Harbor", 1, "2023", 221.0),
-        track("t2", "Undertow", "Kenji Aoki", "Glass Harbor", 2, "2023", 239.0),
+        track("t2", "Undertow", "Kenji Aoki", "Glass Harbor", 2, "2023", 239.0, explicit = true),
         track("t3", "Salt & Glass", "Kenji Aoki", "Glass Harbor", 3, "2023", 252.0),
         track("t4", "Harbor Lights", "Kenji Aoki", "Glass Harbor", 4, "2023", 208.0),
         track("t5", "Paper Lanterns", "Kenji Aoki", "Glass Harbor", 5, "2023", 306.0),

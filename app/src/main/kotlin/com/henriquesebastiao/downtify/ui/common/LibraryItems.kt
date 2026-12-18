@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,7 @@ import com.henriquesebastiao.downtify.R
 import com.henriquesebastiao.downtify.core.designsystem.component.Artwork
 import com.henriquesebastiao.downtify.core.designsystem.component.CircleButton
 import com.henriquesebastiao.downtify.core.designsystem.component.DowntifyIcons
+import com.henriquesebastiao.downtify.core.designsystem.component.ExplicitBadge
 import com.henriquesebastiao.downtify.core.designsystem.component.MediaListItem
 import com.henriquesebastiao.downtify.core.designsystem.component.PlayingBars
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
@@ -180,6 +182,7 @@ fun TrackItem(
             compact = compact,
             titleColor = content,
             subtitleColor = supporting,
+            titleBadge = explicitMark(track.explicit, color = supporting, contentColor = container),
             modifier = itemModifier,
             leading = {
                 if (showCover) {
@@ -397,3 +400,35 @@ fun ArtistCard(name: String, coverUrl: String?, onClick: () -> Unit, modifier: M
 fun songsCount(count: Int): String = pluralStringResource(R.plurals.songs_count, count, count)
 
 val ScreenPadding = Spacing.screen
+
+/**
+ * The explicit "E" for a [MediaListItem]'s `titleBadge`, or null when the song isn't [explicit].
+ * [color] and [contentColor] default to the row's muted text over the list card's color.
+ */
+fun explicitMark(
+    explicit: Boolean,
+    color: Color = Color.Unspecified,
+    contentColor: Color = Color.Unspecified,
+): (@Composable () -> Unit)? = if (explicit) {
+    { ExplicitMark(color = color, contentColor = contentColor) }
+} else {
+    null
+}
+
+/** [ExplicitBadge] with the app's "Explicit" label for TalkBack. */
+@Composable
+fun ExplicitMark(
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+    color: Color = Color.Unspecified,
+    contentColor: Color = Color.Unspecified,
+) {
+    val scheme = MaterialTheme.colorScheme
+    ExplicitBadge(
+        contentDescription = stringResource(R.string.explicit),
+        modifier = modifier,
+        large = large,
+        color = color.takeOrElse { scheme.onSurfaceVariant },
+        contentColor = contentColor.takeOrElse { scheme.surfaceContainer },
+    )
+}
