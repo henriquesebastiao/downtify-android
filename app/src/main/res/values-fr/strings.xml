@@ -98,6 +98,26 @@
     <string name="library_empty_albums">Aucun album pour l’instant</string>
     <string name="library_empty_artists">Aucun artiste pour l’instant</string>
     <string name="library_empty_playlists">Aucune playlist pour l’instant</string>
+    <string name="playlist_new">Nouveau</string>
+    <string name="playlist_following">Suivie</string>
+    <string name="playlist_follow">Suivre</string>
+    <string name="playlist_followed">Vous suivez « %1$s »</string>
+    <string name="playlist_unfollowed">Vous ne suivez plus « %1$s »</string>
+    <string name="playlist_by">par %1$s</string>
+    <string name="playlists_shared_with_me">Partagées avec moi</string>
+    <string name="playlists_public">Playlists publiques</string>
+    <string name="playlist_hide_track">Masquer de la playlist</string>
+    <string name="playlist_hidden_track">Masqué de « %1$s »</string>
+    <string name="playlist_hidden_hint">Les titres que vous avez masqués de cette playlist. Ils restent dehors quand elle se synchronise avec sa source, et restent dans votre bibliothèque.</string>
+    <string name="playlist_hidden_gone">N’est plus dans votre bibliothèque</string>
+    <string name="playlist_unhide">Afficher à nouveau</string>
+    <string name="playlist_unhidden">De retour dans « %1$s »</string>
+    <string name="playlist_unhidden_later">Il revient dans « %1$s » quand la playlist télécharge ce qui lui manque</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d titre masqué</item>
+        <item quantity="other">%1$d titres masqués</item>
+        <item quantity="many">%1$d titres masqués</item>
+    </plurals>
     <string name="library_empty_songs">Aucun titre pour l’instant</string>
     <string name="library_empty_body">Tirez vers le bas pour synchroniser avec le serveur.</string>
 
@@ -577,24 +597,4 @@
     <string name="settings_client_certificate_active">Présentation de «\u00A0%1$s\u00A0» depuis le stockage des identifiants d’Android lorsque le serveur demande un certificat client.</string>
     <string name="settings_client_certificate_change">Changer</string>
     <string name="settings_client_certificate_remove">Retirer</string>
-    <string name="playlist_new">Nouveau</string>
-    <string name="playlist_following">Suivie</string>
-    <string name="playlist_follow">Suivre</string>
-    <string name="playlist_followed">Vous suivez « %1$s »</string>
-    <string name="playlist_unfollowed">Vous ne suivez plus « %1$s »</string>
-    <string name="playlist_by">par %1$s</string>
-    <string name="playlists_shared_with_me">Partagées avec moi</string>
-    <string name="playlists_public">Playlists publiques</string>
-    <string name="playlist_hide_track">Masquer de la playlist</string>
-    <string name="playlist_hidden_track">Masqué de « %1$s »</string>
-    <string name="playlist_hidden_hint">Les titres que vous avez masqués de cette playlist. Ils restent dehors quand elle se synchronise avec sa source, et restent dans votre bibliothèque.</string>
-    <string name="playlist_hidden_gone">N’est plus dans votre bibliothèque</string>
-    <string name="playlist_unhide">Afficher à nouveau</string>
-    <string name="playlist_unhidden">De retour dans « %1$s »</string>
-    <string name="playlist_unhidden_later">Il revient dans « %1$s » quand la playlist télécharge ce qui lui manque</string>
-    <plurals name="playlist_hidden_title">
-        <item quantity="one">%1$d titre masqué</item>
-        <item quantity="other">%1$d titres masqués</item>
-        <item quantity="many">%1$d titres masqués</item>
-    </plurals>
 </resources>

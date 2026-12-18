@@ -98,6 +98,25 @@
     <string name="library_empty_albums">Още няма албуми</string>
     <string name="library_empty_artists">Още няма изпълнители</string>
     <string name="library_empty_playlists">Още няма плейлисти</string>
+    <string name="playlist_new">Нов</string>
+    <string name="playlist_following">Следва се</string>
+    <string name="playlist_follow">Следвай</string>
+    <string name="playlist_followed">Следваш „%1$s“</string>
+    <string name="playlist_unfollowed">Спря да следваш „%1$s“</string>
+    <string name="playlist_by">от %1$s</string>
+    <string name="playlists_shared_with_me">Споделени с мен</string>
+    <string name="playlists_public">Публични плейлисти</string>
+    <string name="playlist_hide_track">Скрий от плейлиста</string>
+    <string name="playlist_hidden_track">Скрита от „%1$s“</string>
+    <string name="playlist_hidden_hint">Песни, които сте скрили от този плейлист. Те остават извън него, когато се синхронизира с източника си, и остават в библиотеката ви.</string>
+    <string name="playlist_hidden_gone">Вече не е в библиотеката ви</string>
+    <string name="playlist_unhide">Покажи отново</string>
+    <string name="playlist_unhidden">Отново в „%1$s“</string>
+    <string name="playlist_unhidden_later">Тя ще се върне в „%1$s“, когато плейлистът изтегли липсващото</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d скрита песен</item>
+        <item quantity="other">%1$d скрити песни</item>
+    </plurals>
     <string name="library_empty_songs">Още няма песни</string>
     <string name="library_empty_body">Дръпни надолу, за да синхронизираш със сървъра.</string>
 
@@ -563,23 +582,4 @@
     <string name="settings_client_certificate_active">Представя „%1$s“ от хранилището за идентификационни данни на Android, когато сървърът поиска клиентски сертификат.</string>
     <string name="settings_client_certificate_change">Промени</string>
     <string name="settings_client_certificate_remove">Премахни</string>
-    <string name="playlist_new">Нов</string>
-    <string name="playlist_following">Следва се</string>
-    <string name="playlist_follow">Следвай</string>
-    <string name="playlist_followed">Следваш „%1$s“</string>
-    <string name="playlist_unfollowed">Спря да следваш „%1$s“</string>
-    <string name="playlist_by">от %1$s</string>
-    <string name="playlists_shared_with_me">Споделени с мен</string>
-    <string name="playlists_public">Публични плейлисти</string>
-    <string name="playlist_hide_track">Скрий от плейлиста</string>
-    <string name="playlist_hidden_track">Скрита от „%1$s“</string>
-    <string name="playlist_hidden_hint">Песни, които сте скрили от този плейлист. Те остават извън него, когато се синхронизира с източника си, и остават в библиотеката ви.</string>
-    <string name="playlist_hidden_gone">Вече не е в библиотеката ви</string>
-    <string name="playlist_unhide">Покажи отново</string>
-    <string name="playlist_unhidden">Отново в „%1$s“</string>
-    <string name="playlist_unhidden_later">Тя ще се върне в „%1$s“, когато плейлистът изтегли липсващото</string>
-    <plurals name="playlist_hidden_title">
-        <item quantity="one">%1$d скрита песен</item>
-        <item quantity="other">%1$d скрити песни</item>
-    </plurals>
 </resources>

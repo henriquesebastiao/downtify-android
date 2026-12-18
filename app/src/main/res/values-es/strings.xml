@@ -98,6 +98,26 @@
     <string name="library_empty_albums">Aún no hay álbumes</string>
     <string name="library_empty_artists">Aún no hay artistas</string>
     <string name="library_empty_playlists">Aún no hay listas</string>
+    <string name="playlist_new">Nueva</string>
+    <string name="playlist_following">Siguiendo</string>
+    <string name="playlist_follow">Seguir</string>
+    <string name="playlist_followed">Siguiendo “%1$s”</string>
+    <string name="playlist_unfollowed">Has dejado de seguir “%1$s”</string>
+    <string name="playlist_by">de %1$s</string>
+    <string name="playlists_shared_with_me">Compartidas conmigo</string>
+    <string name="playlists_public">Listas públicas</string>
+    <string name="playlist_hide_track">Ocultar de la lista</string>
+    <string name="playlist_hidden_track">Oculta de “%1$s”</string>
+    <string name="playlist_hidden_hint">Canciones que ocultaste de esta lista. Siguen fuera cuando se sincroniza con su origen y siguen en tu biblioteca.</string>
+    <string name="playlist_hidden_gone">Ya no está en tu biblioteca</string>
+    <string name="playlist_unhide">Mostrar de nuevo</string>
+    <string name="playlist_unhidden">De vuelta en “%1$s”</string>
+    <string name="playlist_unhidden_later">Vuelve a “%1$s” cuando la lista descargue lo que le falta</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d canción oculta</item>
+        <item quantity="other">%1$d canciones ocultas</item>
+        <item quantity="many">%1$d canciones ocultas</item>
+    </plurals>
     <string name="library_empty_songs">Aún no hay canciones</string>
     <string name="library_empty_body">Desliza hacia abajo para sincronizar con el servidor.</string>
 
@@ -577,24 +597,4 @@
     <string name="settings_client_certificate_active">Se presenta «%1$s» del almacén de credenciales de Android cuando el servidor pide un certificado de cliente.</string>
     <string name="settings_client_certificate_change">Cambiar</string>
     <string name="settings_client_certificate_remove">Quitar</string>
-    <string name="playlist_new">Nueva</string>
-    <string name="playlist_following">Siguiendo</string>
-    <string name="playlist_follow">Seguir</string>
-    <string name="playlist_followed">Siguiendo “%1$s”</string>
-    <string name="playlist_unfollowed">Has dejado de seguir “%1$s”</string>
-    <string name="playlist_by">de %1$s</string>
-    <string name="playlists_shared_with_me">Compartidas conmigo</string>
-    <string name="playlists_public">Listas públicas</string>
-    <string name="playlist_hide_track">Ocultar de la lista</string>
-    <string name="playlist_hidden_track">Oculta de “%1$s”</string>
-    <string name="playlist_hidden_hint">Canciones que ocultaste de esta lista. Siguen fuera cuando se sincroniza con su origen y siguen en tu biblioteca.</string>
-    <string name="playlist_hidden_gone">Ya no está en tu biblioteca</string>
-    <string name="playlist_unhide">Mostrar de nuevo</string>
-    <string name="playlist_unhidden">De vuelta en “%1$s”</string>
-    <string name="playlist_unhidden_later">Vuelve a “%1$s” cuando la lista descargue lo que le falta</string>
-    <plurals name="playlist_hidden_title">
-        <item quantity="one">%1$d canción oculta</item>
-        <item quantity="other">%1$d canciones ocultas</item>
-        <item quantity="many">%1$d canciones ocultas</item>
-    </plurals>
 </resources>

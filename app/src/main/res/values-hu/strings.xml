@@ -98,6 +98,25 @@
     <string name="library_empty_albums">Még nincs album</string>
     <string name="library_empty_artists">Még nincs előadó</string>
     <string name="library_empty_playlists">Még nincs lejátszási lista</string>
+    <string name="playlist_new">Új</string>
+    <string name="playlist_following">Követve</string>
+    <string name="playlist_follow">Követés</string>
+    <string name="playlist_followed">Követed: „%1$s”</string>
+    <string name="playlist_unfollowed">Már nem követed: „%1$s”</string>
+    <string name="playlist_by">%1$s listája</string>
+    <string name="playlists_shared_with_me">Velem megosztott</string>
+    <string name="playlists_public">Nyilvános listák</string>
+    <string name="playlist_hide_track">Elrejtés a listáról</string>
+    <string name="playlist_hidden_track">Elrejtve: „%1$s”</string>
+    <string name="playlist_hidden_hint">A listáról elrejtett számaid. Kimaradnak, amikor a lista szinkronizál a forrásával, és a könyvtáradban maradnak.</string>
+    <string name="playlist_hidden_gone">Már nincs a könyvtáradban</string>
+    <string name="playlist_unhide">Megjelenítés újra</string>
+    <string name="playlist_unhidden">Újra itt: „%1$s”</string>
+    <string name="playlist_unhidden_later">Visszakerül ide: „%1$s”, amikor a lista letölti, ami hiányzik belőle</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d elrejtett szám</item>
+        <item quantity="other">%1$d elrejtett szám</item>
+    </plurals>
     <string name="library_empty_songs">Még nincs dal</string>
     <string name="library_empty_body">Húzd lefelé a szerverrel való szinkronizáláshoz.</string>
 
@@ -563,23 +582,4 @@
     <string name="settings_client_certificate_active">A(z) „%1$s” bemutatása az Android hitelesítőadat-tárából, amikor a szerver ügyféltanúsítványt kér.</string>
     <string name="settings_client_certificate_change">Módosítás</string>
     <string name="settings_client_certificate_remove">Eltávolítás</string>
-    <string name="playlist_new">Új</string>
-    <string name="playlist_following">Követve</string>
-    <string name="playlist_follow">Követés</string>
-    <string name="playlist_followed">Követed: „%1$s”</string>
-    <string name="playlist_unfollowed">Már nem követed: „%1$s”</string>
-    <string name="playlist_by">%1$s listája</string>
-    <string name="playlists_shared_with_me">Velem megosztott</string>
-    <string name="playlists_public">Nyilvános listák</string>
-    <string name="playlist_hide_track">Elrejtés a listáról</string>
-    <string name="playlist_hidden_track">Elrejtve: „%1$s”</string>
-    <string name="playlist_hidden_hint">A listáról elrejtett számaid. Kimaradnak, amikor a lista szinkronizál a forrásával, és a könyvtáradban maradnak.</string>
-    <string name="playlist_hidden_gone">Már nincs a könyvtáradban</string>
-    <string name="playlist_unhide">Megjelenítés újra</string>
-    <string name="playlist_unhidden">Újra itt: „%1$s”</string>
-    <string name="playlist_unhidden_later">Visszakerül ide: „%1$s”, amikor a lista letölti, ami hiányzik belőle</string>
-    <plurals name="playlist_hidden_title">
-        <item quantity="one">%1$d elrejtett szám</item>
-        <item quantity="other">%1$d elrejtett szám</item>
-    </plurals>
 </resources>

@@ -99,6 +99,25 @@
     <string name="library_empty_albums">No albums yet</string>
     <string name="library_empty_artists">No artists yet</string>
     <string name="library_empty_playlists">No playlists yet</string>
+    <string name="playlist_new">New</string>
+    <string name="playlist_following">Following</string>
+    <string name="playlist_follow">Follow</string>
+    <string name="playlist_followed">Following “%1$s”</string>
+    <string name="playlist_unfollowed">Stopped following “%1$s”</string>
+    <string name="playlist_by">by %1$s</string>
+    <string name="playlists_shared_with_me">Shared with me</string>
+    <string name="playlists_public">Public playlists</string>
+    <string name="playlist_hide_track">Hide from playlist</string>
+    <string name="playlist_hidden_track">Hidden from “%1$s”</string>
+    <string name="playlist_hidden_hint">Songs you hid from this playlist. They stay out when it syncs with its source, and stay in your library.</string>
+    <string name="playlist_hidden_gone">No longer in your library</string>
+    <string name="playlist_unhide">Show again</string>
+    <string name="playlist_unhidden">Back in “%1$s”</string>
+    <string name="playlist_unhidden_later">It returns to “%1$s” when the playlist downloads what it’s missing</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d hidden song</item>
+        <item quantity="other">%1$d hidden songs</item>
+    </plurals>
     <string name="library_empty_songs">No songs yet</string>
     <string name="library_empty_body">Pull down to sync with the server.</string>
 
@@ -571,23 +590,4 @@
     <string name="settings_client_certificate_active">Presenting “%1$s” from Android’s credential storage when the server asks for a client certificate.</string>
     <string name="settings_client_certificate_change">Change</string>
     <string name="settings_client_certificate_remove">Remove</string>
-    <string name="playlist_new">New</string>
-    <string name="playlist_following">Following</string>
-    <string name="playlist_follow">Follow</string>
-    <string name="playlist_followed">Following “%1$s”</string>
-    <string name="playlist_unfollowed">Stopped following “%1$s”</string>
-    <string name="playlist_by">by %1$s</string>
-    <string name="playlists_shared_with_me">Shared with me</string>
-    <string name="playlists_public">Public playlists</string>
-    <string name="playlist_hide_track">Hide from playlist</string>
-    <string name="playlist_hidden_track">Hidden from “%1$s”</string>
-    <string name="playlist_hidden_hint">Songs you hid from this playlist. They stay out when it syncs with its source, and stay in your library.</string>
-    <string name="playlist_hidden_gone">No longer in your library</string>
-    <string name="playlist_unhide">Show again</string>
-    <string name="playlist_unhidden">Back in “%1$s”</string>
-    <string name="playlist_unhidden_later">It returns to “%1$s” when the playlist downloads what it’s missing</string>
-    <plurals name="playlist_hidden_title">
-        <item quantity="one">%1$d hidden song</item>
-        <item quantity="other">%1$d hidden songs</item>
-    </plurals>
 </resources>
