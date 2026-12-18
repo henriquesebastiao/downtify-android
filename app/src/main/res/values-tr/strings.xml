@@ -563,4 +563,23 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
+    <string name="playlist_new">Yeni</string>
+    <string name="playlist_following">Takip ediliyor</string>
+    <string name="playlist_follow">Takip et</string>
+    <string name="playlist_followed">“%1$s” takip ediliyor</string>
+    <string name="playlist_unfollowed">“%1$s” takibi bırakıldı</string>
+    <string name="playlist_by">%1$s tarafından</string>
+    <string name="playlists_shared_with_me">Benimle paylaşılanlar</string>
+    <string name="playlists_public">Herkese açık listeler</string>
+    <string name="playlist_hide_track">Listeden gizle</string>
+    <string name="playlist_hidden_track">“%1$s” listesinden gizlendi</string>
+    <string name="playlist_hidden_hint">Bu listeden gizlediğin şarkılar. Liste kaynağıyla eşitlendiğinde dışarıda kalır ve kitaplığında durmaya devam eder.</string>
+    <string name="playlist_hidden_gone">Artık kitaplığında değil</string>
+    <string name="playlist_unhide">Tekrar göster</string>
+    <string name="playlist_unhidden">“%1$s” listesine geri döndü</string>
+    <string name="playlist_unhidden_later">Liste eksiklerini indirdiğinde “%1$s” listesine geri döner</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d gizli şarkı</item>
+        <item quantity="other">%1$d gizli şarkı</item>
+    </plurals>
 </resources>

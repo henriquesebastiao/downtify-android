@@ -563,4 +563,23 @@
     <string name="settings_client_certificate_active">Παρουσίαση του «%1$s» από τον χώρο αποθήκευσης διαπιστευτηρίων του Android όταν ο διακομιστής ζητά πιστοποιητικό πελάτη.</string>
     <string name="settings_client_certificate_change">Αλλαγή</string>
     <string name="settings_client_certificate_remove">Αφαίρεση</string>
+    <string name="playlist_new">Νέα</string>
+    <string name="playlist_following">Ακολουθείται</string>
+    <string name="playlist_follow">Ακολούθηση</string>
+    <string name="playlist_followed">Ακολουθείς τη «%1$s»</string>
+    <string name="playlist_unfollowed">Σταμάτησες να ακολουθείς τη «%1$s»</string>
+    <string name="playlist_by">από %1$s</string>
+    <string name="playlists_shared_with_me">Κοινοποιημένες σε μένα</string>
+    <string name="playlists_public">Δημόσιες λίστες</string>
+    <string name="playlist_hide_track">Απόκρυψη από τη λίστα</string>
+    <string name="playlist_hidden_track">Κρύφτηκε από τη «%1$s»</string>
+    <string name="playlist_hidden_hint">Τραγούδια που κρύψατε από αυτή τη λίστα. Μένουν εκτός όταν συγχρονίζεται με την πηγή της και μένουν στη βιβλιοθήκη σας.</string>
+    <string name="playlist_hidden_gone">Δεν είναι πια στη βιβλιοθήκη σας</string>
+    <string name="playlist_unhide">Εμφάνιση ξανά</string>
+    <string name="playlist_unhidden">Ξανά στη «%1$s»</string>
+    <string name="playlist_unhidden_later">Επιστρέφει στη «%1$s» όταν η λίστα κατεβάσει ό,τι της λείπει</string>
+    <plurals name="playlist_hidden_title">
+        <item quantity="one">%1$d κρυμμένο τραγούδι</item>
+        <item quantity="other">%1$d κρυμμένα τραγούδια</item>
+    </plurals>
 </resources>

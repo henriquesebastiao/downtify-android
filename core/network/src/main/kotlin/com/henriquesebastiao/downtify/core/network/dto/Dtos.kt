@@ -5,6 +5,7 @@ import com.henriquesebastiao.downtify.core.model.LibraryPage
 import com.henriquesebastiao.downtify.core.model.LrcParser
 import com.henriquesebastiao.downtify.core.model.Lyrics
 import com.henriquesebastiao.downtify.core.model.Playlist
+import com.henriquesebastiao.downtify.core.model.PlaylistVisibility
 import com.henriquesebastiao.downtify.core.model.ServerInfo
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.model.Transcoding
@@ -226,8 +227,34 @@ data class PlaylistDto(
     @SerialName("track_ids") val trackIds: List<String> = emptyList(),
     val favorite: Boolean? = null,
     @SerialName("display_name") val displayName: String = "",
+    /** A playlist made in the library's own list (not imported). */
+    val manual: Boolean = false,
+    val owner: String = "",
+    val visibility: String = "",
+    /** Servers before sharing don't say: everything was the caller's. */
+    val mine: Boolean = true,
+    val followed: Boolean = false,
+    @SerialName("shared_with_me") val sharedWithMe: Boolean = false,
+    val new: Boolean = false,
+    @SerialName("hidden_count") val hiddenCount: Int = 0,
 ) {
-    fun toModel() = Playlist(name, liked, cover, trackIds, favorite == true, displayName, favorite != null)
+    fun toModel() = Playlist(
+        name = name,
+        liked = liked,
+        cover = cover,
+        trackIds = trackIds,
+        favorite = favorite == true,
+        displayName = displayName,
+        favoriteSupported = favorite != null,
+        manual = manual,
+        mine = mine,
+        owner = owner,
+        visibility = PlaylistVisibility.of(visibility),
+        followed = followed,
+        sharedWithMe = sharedWithMe,
+        isNew = new,
+        hiddenCount = hiddenCount,
+    )
 }
 
 @Serializable

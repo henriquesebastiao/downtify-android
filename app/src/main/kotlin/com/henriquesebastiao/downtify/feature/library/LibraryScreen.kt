@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -80,11 +81,14 @@ import com.henriquesebastiao.downtify.core.designsystem.component.IconAvatar
 import com.henriquesebastiao.downtify.core.designsystem.component.PhonePreviews
 import com.henriquesebastiao.downtify.core.designsystem.component.PillTabs
 import com.henriquesebastiao.downtify.core.designsystem.component.ScrollbarTouchWidth
+import com.henriquesebastiao.downtify.core.designsystem.component.Tag
+import com.henriquesebastiao.downtify.core.designsystem.component.TagTone
 import com.henriquesebastiao.downtify.core.designsystem.component.VerticalScrollbar
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.designsystem.theme.ListStyle
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
+import com.henriquesebastiao.downtify.core.model.PlaylistSection
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.network.ServerUrls
 import com.henriquesebastiao.downtify.feature.trash.LocalMoveToTrash
@@ -571,6 +575,11 @@ private fun Playlists(state: LibraryUiState, navigation: LibraryNavigation) {
     fun placeholder(item: PlaylistItem) =
         if (item.playlist == null) DowntifyIcons.FavoriteFilled else DowntifyIcons.Playlist
 
+    // The user's own first; other people's apart and labelled with their owner, as the web app does.
+    val sections = PlaylistSection.entries.associateWith { section ->
+        state.playlists.filter { (it.playlist?.section ?: PlaylistSection.Mine) == section }
+    }
+
     Box(Modifier.fillMaxSize()) {
         if (state.layout == LibraryLayout.Grid) {
             val grid = rememberLazyGridState()
@@ -582,33 +591,92 @@ private fun Playlists(state: LibraryUiState, navigation: LibraryNavigation) {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(state.playlists, key = { it.playlist?.name ?: "" }) { item ->
-                    CoverCard(
-                        title = item.playlist?.title ?: liked,
-                        subtitle = songsCount(item.count),
-                        coverUrl = cover(item, 300),
-                        onClick = { open(item) },
-                        placeholderIcon = placeholder(item),
-                    )
+                sections.forEach { (section, items) ->
+                    if (items.isEmpty()) return@forEach
+                    section.title?.let { title ->
+                        item(key = "header-$section", span = { GridItemSpan(maxLineSpan) }) {
+                            PlaylistSectionHeader(stringResource(title))
+                        }
+                    }
+                    items(items, key = { it.playlist?.name ?: "" }) { item ->
+                        CoverCard(
+                            title = item.playlist?.title ?: liked,
+                            subtitle = playlistSubtitle(item, withMarks = true),
+                            coverUrl = cover(item, 300),
+                            onClick = { open(item) },
+                            placeholderIcon = placeholder(item),
+                        )
+                    }
                 }
             }
             Scrollbar(grid)
         } else {
             val list = rememberLazyListState()
             LazyColumn(Modifier.fillMaxSize(), list, contentPadding = listPadding, verticalArrangement = listGap) {
-                items(state.playlists, key = { it.playlist?.name ?: "" }) { item ->
-                    CoverItem(
-                        title = item.playlist?.title ?: liked,
-                        subtitle = songsCount(item.count),
-                        coverUrl = cover(item, 150),
-                        onClick = { open(item) },
-                        placeholderIcon = placeholder(item),
-                    )
+                sections.forEach { (section, items) ->
+                    if (items.isEmpty()) return@forEach
+                    section.title?.let { title ->
+                        item(key = "header-$section") { PlaylistSectionHeader(stringResource(title)) }
+                    }
+                    items(items, key = { it.playlist?.name ?: "" }) { item ->
+                        val playlist = item.playlist
+                        CoverItem(
+                            title = playlist?.title ?: liked,
+                            subtitle = playlistSubtitle(item, withMarks = false),
+                            coverUrl = cover(item, 150),
+                            onClick = { open(item) },
+                            placeholderIcon = placeholder(item),
+                            trailing = playlist?.takeIf { it.isNew || it.followed }?.let { marked ->
+                                {
+                                    if (marked.isNew) {
+                                        Tag(stringResource(R.string.playlist_new), tone = TagTone.Primary, small = true)
+                                    } else {
+                                        Tag(stringResource(R.string.playlist_following), small = true)
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
             Scrollbar(list)
         }
     }
+}
+
+/** The heading over other people's playlists; the user's own need none. */
+private val PlaylistSection.title: Int?
+    get() = when (this) {
+        PlaylistSection.Mine -> null
+        PlaylistSection.SharedWithMe -> R.string.playlists_shared_with_me
+        PlaylistSection.Public -> R.string.playlists_public
+    }
+
+@Composable
+private fun PlaylistSectionHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMediumEmphasized,
+        modifier = Modifier.padding(top = Spacing.lg, bottom = Spacing.xs).semantics { heading() },
+    )
+}
+
+/**
+ * "12 songs", or for someone else's playlist "by maria · 12 songs". On a grid card, where there is no
+ * room for a tag, [withMarks] puts "New" or "Following" in front.
+ */
+@Composable
+private fun playlistSubtitle(item: PlaylistItem, withMarks: Boolean): String {
+    val playlist = item.playlist
+    val parts = buildList {
+        if (withMarks && playlist?.isNew == true) add(stringResource(R.string.playlist_new))
+        if (withMarks && playlist?.followed == true) add(stringResource(R.string.playlist_following))
+        if (playlist != null && !playlist.mine && playlist.owner.isNotBlank()) {
+            add(stringResource(R.string.playlist_by, playlist.owner))
+        }
+        add(songsCount(item.count))
+    }
+    return parts.joinToString(" · ")
 }
 
 @Composable

@@ -8,6 +8,7 @@ import com.henriquesebastiao.downtify.core.model.OfflineCollection
 import com.henriquesebastiao.downtify.core.model.OfflineFile
 import com.henriquesebastiao.downtify.core.model.PlaybackContextType
 import com.henriquesebastiao.downtify.core.model.Playlist
+import com.henriquesebastiao.downtify.core.model.PlaylistVisibility
 import com.henriquesebastiao.downtify.core.model.RecentContext
 import com.henriquesebastiao.downtify.core.model.Track
 
@@ -64,8 +65,27 @@ data class PlaylistEntity(
     @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
     @ColumnInfo(defaultValue = "''") val displayName: String = "",
     @ColumnInfo(defaultValue = "0") val favoriteSupported: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val manual: Boolean = false,
+    // Rows from before sharing were all the caller's; the next refresh says otherwise.
+    @ColumnInfo(defaultValue = "1") val mine: Boolean = true,
+    @ColumnInfo(defaultValue = "''") val owner: String = "",
+    @ColumnInfo(defaultValue = "'private'") val visibility: String = PlaylistVisibility.Private.wireName,
+    @ColumnInfo(defaultValue = "0") val followed: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val sharedWithMe: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val isNew: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val hiddenCount: Int = 0,
 ) {
-    fun toModel() = Playlist(name, liked, cover, trackIds, favorite, displayName, favoriteSupported)
+    fun toModel() = Playlist(
+        name, liked, cover, trackIds, favorite, displayName, favoriteSupported, manual, mine, owner,
+        PlaylistVisibility.of(visibility), followed, sharedWithMe, isNew, hiddenCount,
+    )
+
+    companion object {
+        fun from(p: Playlist, position: Int) = PlaylistEntity(
+            p.name, p.liked, p.cover, position, p.trackIds, p.favorite, p.displayName, p.favoriteSupported,
+            p.manual, p.mine, p.owner, p.visibility.wireName, p.followed, p.sharedWithMe, p.isNew, p.hiddenCount,
+        )
+    }
 }
 
 @Entity(tableName = "likes")
