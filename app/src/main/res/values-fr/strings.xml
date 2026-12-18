@@ -577,4 +577,10 @@
     <string name="settings_client_certificate_active">Présentation de «\u00A0%1$s\u00A0» depuis le stockage des identifiants d’Android lorsque le serveur demande un certificat client.</string>
     <string name="settings_client_certificate_change">Changer</string>
     <string name="settings_client_certificate_remove">Retirer</string>
+    <string name="settings_storage">Stockage</string>
+    <string name="settings_storage_used">%1$s sur %2$s utilisés</string>
+    <string name="settings_storage_downloaded">%1$s téléchargés</string>
+    <string name="settings_storage_left">%1$s restants</string>
+    <string name="settings_storage_unlimited">Sans limite</string>
+    <string name="settings_storage_full">Vous n’avez plus d’espace : les nouveaux téléchargements sont refusés tant que vous n’avez pas supprimé certains de vos téléchargements ou qu’un admin ne vous en donne pas plus.</string>
 </resources>

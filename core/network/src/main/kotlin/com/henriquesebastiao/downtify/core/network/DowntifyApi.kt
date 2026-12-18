@@ -25,6 +25,7 @@ import com.henriquesebastiao.downtify.core.network.dto.PodcastPlaybackRequest
 import com.henriquesebastiao.downtify.core.network.dto.PodcastShowDto
 import com.henriquesebastiao.downtify.core.network.dto.ServerInfoDto
 import com.henriquesebastiao.downtify.core.network.dto.SignInRequest
+import com.henriquesebastiao.downtify.core.network.dto.StorageQuotaDto
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import retrofit2.Response
@@ -80,6 +81,10 @@ interface DowntifyApi {
 
     @GET("api/me")
     suspend fun me(): MeResponse
+
+    /** The account's downloads and storage quota (servers with quotas; 404 before them). */
+    @GET("api/me/storage")
+    suspend fun myStorage(): StorageQuotaDto
 
     @POST("api/activity/playback")
     suspend fun reportPlayback(@Body body: PlaybackActivityRequest): Response<Unit>

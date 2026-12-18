@@ -563,4 +563,10 @@
     <string name="settings_client_certificate_active">Представя „%1$s“ от хранилището за идентификационни данни на Android, когато сървърът поиска клиентски сертификат.</string>
     <string name="settings_client_certificate_change">Промени</string>
     <string name="settings_client_certificate_remove">Премахни</string>
+    <string name="settings_storage">Хранилище</string>
+    <string name="settings_storage_used">Използвани %1$s от %2$s</string>
+    <string name="settings_storage_downloaded">Изтеглени %1$s</string>
+    <string name="settings_storage_left">Остават %1$s</string>
+    <string name="settings_storage_unlimited">Без ограничение</string>
+    <string name="settings_storage_full">Мястото ви свърши: новите изтегляния се отказват, докато не изтриете някои от изтеглянията си или администратор не ви даде повече.</string>
 </resources>

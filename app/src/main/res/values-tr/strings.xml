@@ -563,4 +563,10 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
+    <string name="settings_storage">Depolama</string>
+    <string name="settings_storage_used">%1$s / %2$s kullanıldı</string>
+    <string name="settings_storage_downloaded">%1$s indirildi</string>
+    <string name="settings_storage_left">%1$s kaldı</string>
+    <string name="settings_storage_unlimited">Sınırsız</string>
+    <string name="settings_storage_full">Alanın doldu: indirmelerinden bazılarını silene ya da bir yönetici sana daha fazla alan verene kadar yeni indirmeler reddedilir.</string>
 </resources>

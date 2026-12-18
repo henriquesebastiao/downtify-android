@@ -571,4 +571,10 @@
     <string name="settings_client_certificate_active">Presenting “%1$s” from Android’s credential storage when the server asks for a client certificate.</string>
     <string name="settings_client_certificate_change">Change</string>
     <string name="settings_client_certificate_remove">Remove</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_storage_used">%1$s of %2$s used</string>
+    <string name="settings_storage_downloaded">%1$s downloaded</string>
+    <string name="settings_storage_left">%1$s left</string>
+    <string name="settings_storage_unlimited">No limit</string>
+    <string name="settings_storage_full">You’re out of space: new downloads are refused until you delete some of your downloads or an admin gives you more.</string>
 </resources>

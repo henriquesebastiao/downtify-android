@@ -563,4 +563,10 @@
     <string name="settings_client_certificate_active">Παρουσίαση του «%1$s» από τον χώρο αποθήκευσης διαπιστευτηρίων του Android όταν ο διακομιστής ζητά πιστοποιητικό πελάτη.</string>
     <string name="settings_client_certificate_change">Αλλαγή</string>
     <string name="settings_client_certificate_remove">Αφαίρεση</string>
+    <string name="settings_storage">Αποθηκευτικός χώρος</string>
+    <string name="settings_storage_used">%1$s από %2$s σε χρήση</string>
+    <string name="settings_storage_downloaded">%1$s κατεβασμένα</string>
+    <string name="settings_storage_left">Απομένουν %1$s</string>
+    <string name="settings_storage_unlimited">Χωρίς όριο</string>
+    <string name="settings_storage_full">Ο χώρος σας τελείωσε: οι νέες λήψεις απορρίπτονται μέχρι να διαγράψετε κάποιες από τις λήψεις σας ή να σας δώσει περισσότερο ένας διαχειριστής.</string>
 </resources>

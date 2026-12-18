@@ -577,4 +577,10 @@
     <string name="settings_client_certificate_active">Se presenta «%1$s» del almacén de credenciales de Android cuando el servidor pide un certificado de cliente.</string>
     <string name="settings_client_certificate_change">Cambiar</string>
     <string name="settings_client_certificate_remove">Quitar</string>
+    <string name="settings_storage">Almacenamiento</string>
+    <string name="settings_storage_used">%1$s de %2$s usados</string>
+    <string name="settings_storage_downloaded">%1$s descargados</string>
+    <string name="settings_storage_left">%1$s libres</string>
+    <string name="settings_storage_unlimited">Sin límite</string>
+    <string name="settings_storage_full">Te quedaste sin espacio: las descargas nuevas se rechazan hasta que borres algunas de tus descargas o un admin te dé más.</string>
 </resources>
