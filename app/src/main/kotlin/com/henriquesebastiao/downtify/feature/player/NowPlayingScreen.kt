@@ -112,7 +112,8 @@ data class NowPlayingActions(
  * the library set (like, lyrics, the artist link) and the download button goes away. A finished
  * server job ([ServerJobStatus.Done]) hides the download button at once; like and lyrics appear
  * with the library sync, when there is a track id behind them to act on. [coverModifier] goes on
- * the cover (it flies from and to the mini player's).
+ * the cover (it flies from and to the mini player's). [castButton] goes before lyrics and the
+ * queue ([CastButton], which draws nothing where Cast isn't available).
  */
 @Composable
 fun NowPlayingScreen(
@@ -125,6 +126,7 @@ fun NowPlayingScreen(
     hasLibraryCopy: Boolean = false,
     libraryTrack: Track? = null,
     coverModifier: Modifier = Modifier,
+    castButton: @Composable () -> Unit = {},
 ) {
     val track = state.track
     val episode = state.episode
@@ -155,6 +157,7 @@ fun NowPlayingScreen(
                         actions = actions,
                         lyrics = episode == null && (stream == null || hasLibraryCopy),
                         queue = episode == null,
+                        castButton = castButton,
                     )
                     // The cover takes whatever the rest leaves, square.
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -221,6 +224,7 @@ private fun Header(
     actions: NowPlayingActions,
     lyrics: Boolean,
     queue: Boolean,
+    castButton: @Composable () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().height(64.dp),
@@ -268,6 +272,7 @@ private fun Header(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            castButton()
             if (lyrics) {
                 HeaderButton(
                     DowntifyIcons.Lyrics,

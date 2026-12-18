@@ -79,6 +79,7 @@ import com.henriquesebastiao.downtify.feature.downloads.DownloadsRoute
 import com.henriquesebastiao.downtify.feature.home.HomeRoute
 import com.henriquesebastiao.downtify.feature.library.LibraryNavigation
 import com.henriquesebastiao.downtify.feature.library.LibraryRoute
+import com.henriquesebastiao.downtify.feature.player.CastButton
 import com.henriquesebastiao.downtify.feature.player.ExpandingPlayer
 import com.henriquesebastiao.downtify.feature.player.LyricsScreen
 import com.henriquesebastiao.downtify.feature.player.MiniPlayer
@@ -531,6 +532,7 @@ private fun NowPlayingOverlay(
                 libraryTrack = streamTrack,
                 actions = controls,
                 coverModifier = coverModifier,
+                castButton = { CastButton() },
             )
         },
     )

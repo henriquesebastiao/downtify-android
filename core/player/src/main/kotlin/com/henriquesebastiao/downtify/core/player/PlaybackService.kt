@@ -32,6 +32,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.henriquesebastiao.downtify.core.data.NetworkMonitor
 import com.henriquesebastiao.downtify.core.data.activity.PlaybackActivityReporter
+import com.henriquesebastiao.downtify.core.data.cast.CastUrlSigner
 import com.henriquesebastiao.downtify.core.data.catalog.CatalogRepository
 import com.henriquesebastiao.downtify.core.data.library.LibraryRepository
 import com.henriquesebastiao.downtify.core.data.listens.ListenReporter
@@ -116,7 +117,15 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var syncCoordinator: SyncCoordinator
 
+    @Inject lateinit var cast: CastSupport
+
+    @Inject lateinit var signer: CastUrlSigner
+
     private var session: MediaLibrarySession? = null
+
+    /** The phone's own player; the session's player is it, or Cast wrapped around it. */
+    private lateinit var localPlayer: ExoPlayer
+    private var castConverter: CastMediaItemConverter? = null
     private var artworkTracker: SessionArtworkTracker? = null
     private var listens: ListenTracker? = null
     private var activity: ActivityTracker? = null
@@ -148,7 +157,7 @@ class PlaybackService : MediaLibraryService() {
                 .setAudioOffloadSupportProvider { _, _ -> AudioOffloadSupport.DEFAULT_UNSUPPORTED }
                 .build()
         }
-        val player = ExoPlayer.Builder(this, renderers)
+        val local = ExoPlayer.Builder(this, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(audioDataSource))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
@@ -161,6 +170,12 @@ class PlaybackService : MediaLibraryService() {
             .setSeekForwardIncrementMs(SKIP_FORWARD_MS)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        localPlayer = local
+        val converter =
+            CastMediaItemConverter(signer, sessions, library) { List(local.mediaItemCount, local::getMediaItemAt) }
+        castConverter = converter
+        // Listens, activity and episode progress follow whichever plays; the rest is the phone's.
+        val player = cast.player(local, converter, SKIP_BACK_MS, SKIP_FORWARD_MS)
 
         val callback = SessionCallback()
         session = MediaLibrarySession.Builder(this, player, callback)
@@ -176,7 +191,7 @@ class PlaybackService : MediaLibraryService() {
         syncCoordinator.setMediaServiceActive(true)
         scope.launch {
             withContext(Dispatchers.IO) { sessions.ensureLoaded() }
-            artworkTracker = SessionArtworkTracker(player, artwork, sessions, network, scope).also { it.start() }
+            artworkTracker = SessionArtworkTracker(local, artwork, sessions, network, scope).also { it.start() }
         }
 
         setMediaNotificationProvider(
@@ -186,16 +201,16 @@ class PlaybackService : MediaLibraryService() {
         listens = ListenTracker(player, reporter, scope).also { it.start() }
         activity = ActivityTracker(player, activityReporter, scope).also { it.start() }
         episodes = EpisodeProgressTracker(player, podcasts, scope).also { it.start() }
-        prefetch = StreamPrefetchTracker(player, catalog, scope, enabled = { !readAhead.enabled }).also { it.start() }
+        prefetch = StreamPrefetchTracker(local, catalog, scope, enabled = { !readAhead.enabled }).also { it.start() }
         warmer =
-            TranscodeWarmer(player, resolver, streamingClient, scope, enabled = {
+            TranscodeWarmer(local, resolver, streamingClient, scope, enabled = {
                 !readAhead.enabled
             }).also { it.start() }
-        readAhead.start(player, scope)
+        readAhead.start(local, scope)
         keepLikeButtonCurrent(player)
         stopWhenSignedOut(player)
         removeDeletedLibraryTracks(player)
-        persistence = PlaybackPersistence(player, playback, sessions, scope).also { it.start() }
+        persistence = PlaybackPersistence(local, playback, sessions, scope).also { it.start() }
     }
 
     /**
@@ -301,7 +316,7 @@ class PlaybackService : MediaLibraryService() {
      * the album or playlist — in the shuffled order too, where ExoPlayer alone would put it
      * at a random spot. With nothing loaded it becomes the queue, paused.
      */
-    private fun addToQueue(player: ExoPlayer, item: MediaItem) {
+    private fun addToQueue(player: Player, item: MediaItem) {
         if (player.mediaItemCount == 0) {
             player.setMediaItem(item)
             player.prepare()
@@ -310,7 +325,7 @@ class PlaybackService : MediaLibraryService() {
         val anchor = PlayQueue.anchor(PlayOrder.fromCurrent(player)) {
             MediaItems.isQueued(player.getMediaItemAt(it))
         } ?: return
-        if (player.shuffleModeEnabled) {
+        if (player.shuffleModeEnabled && player is ExoPlayer) {
             val shuffled = PlayOrder.shuffled(player.currentTimeline)
             val newIndex = player.mediaItemCount
             player.addMediaItem(item)
@@ -326,19 +341,25 @@ class PlaybackService : MediaLibraryService() {
      * player's list), marked as queued or not. With shuffle on only the shuffled order
      * changes; otherwise the item moves in the list.
      */
-    private fun moveInQueue(player: ExoPlayer, from: Int, after: Int, queued: Boolean) {
+    private fun moveInQueue(player: Player, from: Int, after: Int, queued: Boolean) {
         val count = player.mediaItemCount
         if (from !in 0 until count || after !in 0 until count || from == after) return
         if (from == player.currentMediaItemIndex) return
         val item = player.getMediaItemAt(from)
         if (MediaItems.isQueued(item) != queued) player.replaceMediaItem(from, MediaItems.withQueued(item, queued))
-        if (player.shuffleModeEnabled) {
+        if (player.shuffleModeEnabled && player is ExoPlayer) {
             val order = PlayQueue.moveAfter(PlayOrder.shuffled(player.currentTimeline), from, after)
             player.setShuffleOrder(DefaultShuffleOrder(order.toIntArray(), Random.nextLong()))
         } else {
             player.moveMediaItem(from, PlayQueue.moveTarget(from, after))
         }
     }
+
+    /**
+     * The player a queue change goes to: the receiver's while casting (where the shuffled order is
+     * its own), else the phone's, which takes a custom shuffled order.
+     */
+    private fun queuePlayer(): Player = session?.player?.takeIf { it.isRemote } ?: localPlayer
 
     private fun likeButton(liked: Boolean): CommandButton =
         CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
@@ -431,15 +452,16 @@ class PlaybackService : MediaLibraryService() {
             if (customCommand.customAction == ACTION_ADD_TO_QUEUE) {
                 val track = args.getString(EXTRA_TRACK_ID)?.let { library.library.value?.byId?.get(it) }
                     ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
-                addToQueue(
-                    session.player as ExoPlayer,
-                    MediaItems.from(track, sessions.current?.baseUrl, queued = true),
-                )
+                val item = MediaItems.from(track, sessions.current?.baseUrl, queued = true)
+                scope.launch {
+                    if (queuePlayer().isRemote) castConverter?.prepare(listOf(item))
+                    addToQueue(queuePlayer(), item)
+                }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
             if (customCommand.customAction == ACTION_MOVE_IN_QUEUE) {
                 moveInQueue(
-                    session.player as ExoPlayer,
+                    queuePlayer(),
                     from = args.getInt(EXTRA_FROM, C.INDEX_UNSET),
                     after = args.getInt(EXTRA_AFTER, C.INDEX_UNSET),
                     queued = args.getBoolean(EXTRA_QUEUED),
@@ -484,6 +506,8 @@ class PlaybackService : MediaLibraryService() {
                         }?.let { it.buildUpon().setUri(MediaItems.uriFor(it.mediaId)).build() }
                     }
                 }
+                // Started while casting: signed now, as the receiver can't wait for it later.
+                if (mediaSession.player.isRemote) castConverter?.prepare(resolved)
                 resolved.toMutableList()
             }
         }

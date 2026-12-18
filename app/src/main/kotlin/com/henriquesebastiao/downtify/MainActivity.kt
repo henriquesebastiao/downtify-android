@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -22,7 +23,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.henriquesebastiao.downtify.core.data.settings.ThemeMode
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyTheme
 import com.henriquesebastiao.downtify.core.model.AppFont
+import com.henriquesebastiao.downtify.core.player.CastSupport
 import com.henriquesebastiao.downtify.core.player.PlayerController
+import com.henriquesebastiao.downtify.feature.player.LocalCastAvailable
 import com.henriquesebastiao.downtify.ui.DowntifyApp
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -37,6 +40,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var player: PlayerController
+
+    @Inject lateinit var cast: CastSupport
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -100,7 +105,9 @@ class MainActivity : ComponentActivity() {
                 font = settings?.font ?: AppFont.Default,
                 floatingNavBar = settings?.floatingNavBar ?: true,
             ) {
-                DowntifyApp(viewModel = viewModel)
+                CompositionLocalProvider(LocalCastAvailable provides cast.available) {
+                    DowntifyApp(viewModel = viewModel)
+                }
             }
         }
     }
