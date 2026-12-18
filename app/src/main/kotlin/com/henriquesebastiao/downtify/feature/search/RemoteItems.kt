@@ -49,6 +49,7 @@ import com.henriquesebastiao.downtify.core.designsystem.component.SourceBadge
 import com.henriquesebastiao.downtify.core.designsystem.component.SourceBrand
 import com.henriquesebastiao.downtify.core.designsystem.theme.DowntifyShape
 import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
+import com.henriquesebastiao.downtify.core.model.BuyTarget
 import com.henriquesebastiao.downtify.core.model.CatalogSource
 import com.henriquesebastiao.downtify.core.model.LinkKind
 import com.henriquesebastiao.downtify.core.model.RemoteAlbum
@@ -59,6 +60,7 @@ import com.henriquesebastiao.downtify.core.model.ServerJob
 import com.henriquesebastiao.downtify.core.model.ServerJobStatus
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.model.formatDuration
+import com.henriquesebastiao.downtify.feature.support.LocalSupportArtist
 
 /**
  * A song the server can download, as a card of a separated list: tapping anywhere plays it in
@@ -211,6 +213,18 @@ private fun RemoteSongMenu(
                     onClick = {
                         open = false
                         onShowLyrics(libraryTrack)
+                    },
+                )
+            }
+            val support = LocalSupportArtist.current
+            val artist = song.artists.firstOrNull().orEmpty()
+            if (support != null && artist.isNotBlank()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.support_artist)) },
+                    leadingIcon = { Icon(painterResource(DowntifyIcons.Donate), contentDescription = null) },
+                    onClick = {
+                        open = false
+                        support(BuyTarget(artist, title = song.title, album = song.album))
                     },
                 )
             }

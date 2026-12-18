@@ -56,8 +56,10 @@ import com.henriquesebastiao.downtify.core.designsystem.theme.Spacing
 import com.henriquesebastiao.downtify.core.designsystem.theme.morphShape
 import com.henriquesebastiao.downtify.core.model.Album
 import com.henriquesebastiao.downtify.core.model.Artist
+import com.henriquesebastiao.downtify.core.model.BuyTarget
 import com.henriquesebastiao.downtify.core.model.Track
 import com.henriquesebastiao.downtify.core.model.formatDuration
+import com.henriquesebastiao.downtify.feature.support.LocalSupportArtist
 
 /** "Kenji Aoki · 2023" */
 @Composable
@@ -361,6 +363,17 @@ private fun TrackMenu(track: Track, isLiked: Boolean, actions: TrackActions, col
                         },
                     )
                 }
+            }
+            val support = LocalSupportArtist.current
+            if (support != null && track.displayArtist.isNotBlank()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.support_artist)) },
+                    leadingIcon = { Icon(painterResource(DowntifyIcons.Donate), contentDescription = null) },
+                    onClick = {
+                        open = false
+                        support(BuyTarget(track.displayArtist, title = track.displayTitle, album = track.album))
+                    },
+                )
             }
             actions.onMoveToTrash?.let { move ->
                 val danger = MaterialTheme.colorScheme.error

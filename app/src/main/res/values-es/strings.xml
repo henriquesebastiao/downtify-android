@@ -130,6 +130,13 @@
     <string name="track_playing">Reproduciendo</string>
     <string name="track_add_to_queue">Añadir a la cola</string>
     <string name="track_added_to_queue">Añadida a la cola</string>
+    <string name="support_artist">Apoyar al artista</string>
+    <string name="support_artist_body">Compra la música o visita la web del propio artista.</string>
+    <string name="support_artist_in_store">Abrir en la tienda</string>
+    <string name="support_artist_search">Buscar “%1$s”</string>
+    <string name="support_artist_website">Web oficial</string>
+    <string name="support_artist_failed">No se pudo consultar las tiendas.</string>
+    <string name="support_artist_note">Bandcamp entrega al artista la mayor parte de cada venta. Son enlaces normales: Downtify no vende nada ni gana nada con ellos.</string>
     <string name="artist_songs">Canciones</string>
     <string name="artist_albums">Álbumes</string>
 

@@ -128,6 +128,13 @@
     <string name="track_playing">Παίζει</string>
     <string name="track_add_to_queue">Προσθήκη στην ουρά</string>
     <string name="track_added_to_queue">Προστέθηκε στην ουρά</string>
+    <string name="support_artist">Στηρίξτε τον καλλιτέχνη</string>
+    <string name="support_artist_body">Αγοράστε τη μουσική ή επισκεφθείτε τον ιστότοπο του ίδιου του καλλιτέχνη.</string>
+    <string name="support_artist_in_store">Άνοιγμα στο κατάστημα</string>
+    <string name="support_artist_search">Αναζήτηση «%1$s»</string>
+    <string name="support_artist_website">Επίσημος ιστότοπος</string>
+    <string name="support_artist_failed">Δεν ήταν δυνατή η αναζήτηση στα καταστήματα.</string>
+    <string name="support_artist_note">Το Bandcamp δίνει στον καλλιτέχνη το μεγαλύτερο μέρος κάθε πώλησης. Είναι απλοί σύνδεσμοι: το Downtify δεν πουλά τίποτα και δεν κερδίζει από αυτούς.</string>
     <string name="artist_songs">Τραγούδια</string>
     <string name="artist_albums">Άλμπουμ</string>
 

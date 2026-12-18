@@ -128,6 +128,13 @@
     <string name="track_playing">Szól</string>
     <string name="track_add_to_queue">Hozzáadás a sorhoz</string>
     <string name="track_added_to_queue">Hozzáadva a sorhoz</string>
+    <string name="support_artist">Az előadó támogatása</string>
+    <string name="support_artist_body">Vásárold meg a zenét, vagy látogasd meg az előadó saját weboldalát.</string>
+    <string name="support_artist_in_store">Megnyitás a boltban</string>
+    <string name="support_artist_search">Keresés: „%1$s”</string>
+    <string name="support_artist_website">Hivatalos weboldal</string>
+    <string name="support_artist_failed">Nem sikerült lekérdezni a boltokat.</string>
+    <string name="support_artist_note">A Bandcamp minden eladás nagy részét az előadónak adja. Ezek egyszerű linkek: a Downtify nem árul semmit, és nem keres rajtuk.</string>
     <string name="artist_songs">Dalok</string>
     <string name="artist_albums">Albumok</string>
 
