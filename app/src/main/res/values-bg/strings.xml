@@ -128,6 +128,13 @@
     <string name="track_playing">Свири</string>
     <string name="track_add_to_queue">Добави в опашката</string>
     <string name="track_added_to_queue">Добавена в опашката</string>
+    <string name="support_artist">Подкрепете артиста</string>
+    <string name="support_artist_body">Купете музиката или посетете собствения сайт на артиста.</string>
+    <string name="support_artist_in_store">Отвори в магазина</string>
+    <string name="support_artist_search">Търси „%1$s“</string>
+    <string name="support_artist_website">Официален сайт</string>
+    <string name="support_artist_failed">Магазините не можаха да бъдат проверени.</string>
+    <string name="support_artist_note">Bandcamp дава по-голямата част от всяка продажба на артиста. Това са обикновени връзки: Downtify не продава нищо и не печели от тях.</string>
     <string name="artist_songs">Песни</string>
     <string name="artist_albums">Албуми</string>
 
@@ -563,11 +570,4 @@
     <string name="settings_client_certificate_active">Представя „%1$s“ от хранилището за идентификационни данни на Android, когато сървърът поиска клиентски сертификат.</string>
     <string name="settings_client_certificate_change">Промени</string>
     <string name="settings_client_certificate_remove">Премахни</string>
-    <string name="support_artist">Подкрепете артиста</string>
-    <string name="support_artist_body">Купете музиката или посетете собствения сайт на артиста.</string>
-    <string name="support_artist_in_store">Отвори в магазина</string>
-    <string name="support_artist_search">Търси „%1$s“</string>
-    <string name="support_artist_website">Официален сайт</string>
-    <string name="support_artist_failed">Магазините не можаха да бъдат проверени.</string>
-    <string name="support_artist_note">Bandcamp дава по-голямата част от всяка продажба на артиста. Това са обикновени връзки: Downtify не продава нищо и не печели от тях.</string>
 </resources>

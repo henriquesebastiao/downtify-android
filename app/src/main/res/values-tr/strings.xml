@@ -128,6 +128,13 @@
     <string name="track_playing">Çalıyor</string>
     <string name="track_add_to_queue">Sıraya ekle</string>
     <string name="track_added_to_queue">Sıraya eklendi</string>
+    <string name="support_artist">Sanatçıyı destekle</string>
+    <string name="support_artist_body">Müziği satın al ya da sanatçının kendi web sitesini ziyaret et.</string>
+    <string name="support_artist_in_store">Mağazada aç</string>
+    <string name="support_artist_search">“%1$s” ara</string>
+    <string name="support_artist_website">Resmî web sitesi</string>
+    <string name="support_artist_failed">Mağazalarda aranamadı.</string>
+    <string name="support_artist_note">Bandcamp her satışın büyük kısmını sanatçıya verir. Bunlar sıradan bağlantılardır: Downtify bir şey satmaz ve bunlardan kazanç elde etmez.</string>
     <string name="artist_songs">Şarkılar</string>
     <string name="artist_albums">Albümler</string>
 
@@ -563,11 +570,4 @@
     <string name="settings_client_certificate_active">Sunucu bir istemci sertifikası istediğinde Android kimlik bilgisi deposundan “%1$s” sunuluyor.</string>
     <string name="settings_client_certificate_change">Değiştir</string>
     <string name="settings_client_certificate_remove">Kaldır</string>
-    <string name="support_artist">Sanatçıyı destekle</string>
-    <string name="support_artist_body">Müziği satın al ya da sanatçının kendi web sitesini ziyaret et.</string>
-    <string name="support_artist_in_store">Mağazada aç</string>
-    <string name="support_artist_search">“%1$s” ara</string>
-    <string name="support_artist_website">Resmî web sitesi</string>
-    <string name="support_artist_failed">Mağazalarda aranamadı.</string>
-    <string name="support_artist_note">Bandcamp her satışın büyük kısmını sanatçıya verir. Bunlar sıradan bağlantılardır: Downtify bir şey satmaz ve bunlardan kazanç elde etmez.</string>
 </resources>
